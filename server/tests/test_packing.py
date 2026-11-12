@@ -1,0 +1,115 @@
+"""Uç nokta sezgiseli birim testleri.  Çalıştırma:  cd server && python3 -m unittest -v"""
+import random
+import time
+import unittest
+
+from arca.models import Box, Item, Trunk
+from arca.packing import extreme_point_pack, support_fraction
+
+
+def check_valid(tc: unittest.TestCase, result, trunk: Trunk, support_ratio=0.7):
+    """Her çözümde geçerli olması gereken fiziksel kurallar."""
+    boxes = [p.box for p in result.placements]
+    for b in boxes:
+        tc.assertTrue(b.x >= -1e-6 and b.y >= -1e-6 and b.z >= -1e-6, "negatif koordinat")
+        tc.assertTrue(b.x2 <= trunk.W + 1e-6 and b.y2 <= trunk.D + 1e-6 and b.z2 <= trunk.H + 1e-6,
+                      "bagaj dışına taşma")
+        for o in trunk.obstacles:
+            tc.assertFalse(b.overlaps(o), "engelle çakışma")
+    for i in range(len(boxes)):
+        for j in range(i + 1, len(boxes)):
+            tc.assertFalse(boxes[i].overlaps(boxes[j]), f"çakışma: {i}-{j}")
+    # destek: her kutu, kendinden ÖNCE konanların üstüne oturmalı (yükleme sırası)
+    for k, b in enumerate(boxes):
+        below = list(trunk.obstacles) + boxes[:k]
+        tc.assertGreaterEqual(support_fraction(b, below), support_ratio - 1e-6, "havada duran kutu")
+    # her eşya ya yerleşti ya listede
+    tc.assertEqual(len(result.placements) + len(result.unplaced),
+                   len({p.item.id for p in result.placements} | {u.id for u in result.unplaced}))
+
+
+def random_instance(rng: random.Random, n: int):
+    trunk = Trunk("test", W=100, D=90, H=50,
+                  obstacles=(Box(0, 30, 0, 15, 35, 20), Box(85, 30, 0, 15, 35, 20)))  # tekerlek davlumbazları
+    items = []
+    for i in range(n):
+        items.append(Item(f"e{i}", f"eşya{i}",
+                          w=rng.randint(15, 60), d=rng.randint(15, 50), h=rng.randint(10, 40),
+                          upright=rng.random() < 0.2))
+    return trunk, items
+
+
+class TestExtremePoint(unittest.TestCase):
+
+    def test_tek_esya_kosede(self):
+        t = Trunk("t", 100, 100, 100)
+        r = extreme_point_pack([Item("a", "a", 10, 10, 10)], t)
+        self.assertEqual(len(r.placements), 1)
+        b = r.placements[0].box
+        self.assertEqual((b.x, b.y, b.z), (0, 0, 0))
+
+    def test_sigmayan_esya_listelenir(self):
+        t = Trunk("t", 100, 100, 50)
+        r = extreme_point_pack([Item("a", "büyük", 120, 120, 120)], t)
+        self.assertEqual(len(r.placements), 0)
+        self.assertEqual([u.id for u in r.unplaced], ["a"])
+
+    def test_dondurerek_sigar(self):
+        # boy 80 > derinlik 40 → eşya döndürülmeli
+        t = Trunk("t", W=100, D=40, H=50)
+        r = extreme_point_pack([Item("a", "a", w=30, d=80, h=20)], t)
+        self.assertEqual(len(r.placements), 1)
+        check_valid(self, r, t)
+
+    def test_dik_esya_yatirilmaz(self):
+        # yükseklik 60 > bagaj 50: dik durması gereken eşya sığmaz, serbest eşya yatırılır
+        t = Trunk("t", W=100, D=100, H=50)
+        dik = extreme_point_pack([Item("a", "a", 30, 30, 60, upright=True)], t)
+        serbest = extreme_point_pack([Item("a", "a", 30, 30, 60)], t)
+        self.assertEqual(len(dik.placements), 0)
+        self.assertEqual(len(serbest.placements), 1)
+        self.assertLessEqual(serbest.placements[0].box.dz, 50)
+
+    def test_engelle_cakismaz(self):
+        t = Trunk("t", W=100, D=100, H=50, obstacles=(Box(0, 0, 0, 30, 100, 20),))
+        r = extreme_point_pack([Item("a", "a", 50, 50, 30)], t)
+        self.assertEqual(len(r.placements), 1)
+        check_valid(self, r, t)
+
+    def test_engelin_ustune_konabilir(self):
+        # zemin tamamen dolu olmasa bile davlumbazın üstü destek sayılır
+        t = Trunk("t", W=40, D=40, H=60, obstacles=(Box(0, 0, 0, 40, 40, 20),))
+        r = extreme_point_pack([Item("a", "a", 40, 40, 30)], t)
+        self.assertEqual(len(r.placements), 1)
+        self.assertAlmostEqual(r.placements[0].box.z, 20)
+
+    def test_tam_doldurma(self):
+        # 8 adet 50'lik küp 100³ hacmi tamamen doldurur
+        t = Trunk("t", 100, 100, 100)
+        items = [Item(f"k{i}", "küp", 50, 50, 50) for i in range(8)]
+        r = extreme_point_pack(items, t)
+        self.assertEqual(len(r.placements), 8)
+        self.assertAlmostEqual(r.volume_utilization(t), 1.0)
+        check_valid(self, r, t)
+
+    def test_rastgele_ornekler_gecerli(self):
+        rng = random.Random(42)
+        for _ in range(50):
+            t, items = random_instance(rng, rng.randint(3, 15))
+            r = extreme_point_pack(items, t)
+            check_valid(self, r, t)
+
+    def test_15_esya_3_saniyeden_kisa(self):
+        # H2 ön kontrolü (asıl H2 deneyi experiments/H2'de)
+        rng = random.Random(7)
+        worst = 0.0
+        for _ in range(20):
+            t, items = random_instance(rng, 15)
+            start = time.perf_counter()
+            extreme_point_pack(items, t)
+            worst = max(worst, time.perf_counter() - start)
+        self.assertLess(worst, 3.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

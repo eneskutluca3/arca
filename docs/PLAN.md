@@ -19,4 +19,8 @@ Her hafta bir sprint; hafta sonunda çıktı GitHub'a gönderilir.
 - 09.11: Telefon ve Mac güncellendi; 18 Aralık'a kadar sistem güncellemesi yok.
 - 09.11: Uygulama yalnızca iPhone, iOS 27.2+; veri saklama SQLite (Apple SwiftData değil).
 - 12.11: Ölçümde parmakla dokunma yerine ekran ortası nişangah + raycast kullanılacak (doğruluk için).
-- 12.11: Proje klasörü iCloud'a bağlı Dokumente klasöründen çıkarılacak (Git güvenliği).
+- 12.11: Proje klasörü iCloud'dan çıkarıldı → `~/Developer/arca` (Git güvenliği).
+- 12.11: Kutu ölçümü: 3 alt köşe + 1 üst köşe; en/boy yatay uzaklıkla, yükseklik alt köşelerin ortalamasına göre.
+- 12.11: Yerleştirme koordinatları: x = genişlik, y = derinlik (0 = arka), z = yükseklik. Puan (z, y, x): alttan-üste, arkadan-öne → yerleştirme sırası = yükleme sırası.
+- 12.11: Fiziksel destek kuralı: kutu tabanının en az %70'i bir yüzeye oturmalı.
+- 12.11: Python testleri şimdilik standart `unittest` ile (ek kurulum gerektirmez).
