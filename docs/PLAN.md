@@ -1,0 +1,22 @@
+# Arca — Haftalık Plan
+
+Dönem sonu: 18 Aralık 2026. Kapsam formdaki gibi eksiksiz (H1–H6 + A4 homografi ölçümü).
+Her hafta bir sprint; hafta sonunda çıktı GitHub'a gönderilir.
+
+| Hafta | Tarih | Hedef | Biten H | Hafta sonu çıktısı | Yedek plan | Durum |
+|---|---|---|---|---|---|---|
+| 0 | 6–8 Kas | Kurulum: Xcode, GitHub, proje iskeleti | – | Telefonda çalışan boş uygulama | – | ✅ |
+| 1 | 9–15 Kas | **Risk 1:** ARKit ölçümü (iki nokta → kutu en/boy/yükseklik), elle giriş; Python veri modeli + uç nokta sezgiseli; H1 ilk tur; araç ölçü kaynağı araştırması | H1 (ilk tur) | Telefonla ölçülen eşya listesi, eşyaları yerleştiren Python algoritması, H1 tablosu v1 | Hata > ±3 cm ise ortalama alma / yüzey iyileştirme; olmazsa elle giriş ana yöntem, H1 dürüstçe raporlanır | 🟡 Devam |
+| 2 | 16–22 Kas | **Risk 2:** 3B görselleştirme + iPhone → FastAPI bağlantısı; H2 süre testi | H2 | Ölç → gönder → 3B plan akışı | SceneKit zorlarsa three.js sayfası (WKWebView) | ⏳ |
+| 3 | 23–29 Kas | Kısıtlar (ağır alta, kırılgan üste, dik durma, engel kutuları, yükleme sırası), yerel arama, CP-SAT karşılaştırması | H2, H3 | H2/H3 tabloları ve grafikleri | CP-SAT yavaşsa n ≤ 6–8 ve temel kısıtlar | ⏳ |
+| 4 | 30 Kas–6 Ara | 20 araçlık SQLite DB, kendi bagajını ölçme, sığmayan eşya önerileri, **A4 homografi ölçümü**, H4 düzeneği + pilot; 6 Ara özellik dondurma | H5, H6 | Özellikleri tamam uygulama | Veri bulunamazsa izinli araçlarda kendi ölçümümüz | ⏳ |
+| 5 | 7–13 Ara | H4: ≥5 senaryo, sonuç analizi, rapor, sunum, yedek demo videosu | H4 | Final rapor + sunum | Araç yoksa gerçek boyutlu test düzeneği | ⏳ |
+| 6 | 14–18 Ara | Teslim, prova (tampon) | – | Teslim | – | ⏳ |
+
+## Alınan kararlar
+
+- 06.11: Kapsam küçültülmeyecek; A4 homografi de plana dahil.
+- 09.11: Telefon ve Mac güncellendi; 18 Aralık'a kadar sistem güncellemesi yok.
+- 09.11: Uygulama yalnızca iPhone, iOS 27.2+; veri saklama SQLite (Apple SwiftData değil).
+- 12.11: Ölçümde parmakla dokunma yerine ekran ortası nişangah + raycast kullanılacak (doğruluk için).
+- 12.11: Proje klasörü iCloud'a bağlı Dokumente klasöründen çıkarılacak (Git güvenliği).
