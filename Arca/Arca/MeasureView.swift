@@ -144,6 +144,14 @@ struct ARViewContainer: UIViewRepresentable {
 
 struct MeasureView: View {
     @State private var controller = MeasureController()
+    private let onComplete: ((BoxDimensions) -> Void)?
+    private let onCancel: (() -> Void)?
+
+    /// onComplete: ölçüm "Kullan" ile onaylanınca çağrılır. onCancel: "Kapat" ile.
+    init(onComplete: ((BoxDimensions) -> Void)? = nil, onCancel: (() -> Void)? = nil) {
+        self.onComplete = onComplete
+        self.onCancel = onCancel
+    }
 
     var body: some View {
         ZStack {
@@ -159,6 +167,18 @@ struct MeasureView: View {
             }
 
             VStack(spacing: 12) {
+                if let onCancel {
+                    HStack {
+                        Spacer()
+                        Button {
+                            onCancel()
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 32))
+                                .symbolRenderingMode(.hierarchical)
+                        }
+                    }
+                }
                 Spacer()
 
                 if let r = controller.result {
@@ -205,6 +225,15 @@ struct MeasureView: View {
                 dim("En", r.en)
                 dim("Boy", r.boy)
                 dim("Yükseklik", r.yukseklik)
+            }
+            if let onComplete {
+                Button {
+                    onComplete(r)
+                } label: {
+                    Label("Bu ölçüyü kullan", systemImage: "checkmark.circle.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
             }
         }
         .padding()

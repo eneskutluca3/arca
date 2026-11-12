@@ -1,0 +1,103 @@
+//
+//  ItemFormView.swift
+//  Arca
+//
+//  Eşya ekleme / düzenleme formu. AR ölçümünden gelen değerler hazır doldurulur;
+//  AR kullanılamazsa tüm ölçüler elle girilir (yedek yöntem).
+//
+
+import SwiftUI
+
+struct ItemFormView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var item: PackItem
+    private let isNew: Bool
+    private let onSave: (PackItem) -> Void
+
+    init(item: PackItem, isNew: Bool, onSave: @escaping (PackItem) -> Void) {
+        _item = State(initialValue: item)
+        self.isNew = isNew
+        self.onSave = onSave
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Eşya") {
+                    TextField("Ad (ör. Büyük bavul)", text: $item.name)
+                }
+
+                Section {
+                    numberRow("En", value: $item.en)
+                    numberRow("Boy", value: $item.boy)
+                    numberRow("Yükseklik", value: $item.yukseklik)
+                } header: {
+                    Text("Ölçüler (cm)")
+                } footer: {
+                    Text(item.source == .ar ? "Kamerayla ölçüldü. Gerekirse düzeltebilirsiniz."
+                                            : "Elle girildi.")
+                }
+
+                Section("Özellikler") {
+                    numberRow("Ağırlık (kg)", value: $item.agirlik)
+                    Toggle("Kırılgan (üste konsun)", isOn: $item.kirilgan)
+                    Toggle("Dik durmalı (yatırılamaz)", isOn: $item.dikDurmali)
+                }
+
+                if item.source == .ar {
+                    Section {
+                        optionalRow("Gerçek en", value: $item.gercekEn)
+                        optionalRow("Gerçek boy", value: $item.gercekBoy)
+                        optionalRow("Gerçek yükseklik", value: $item.gercekYukseklik)
+                    } header: {
+                        Text("H1 testi · şerit metre ölçüsü")
+                    } footer: {
+                        Text("İsteğe bağlı. Doldurursanız ölçüm hatası H1 tablosuna otomatik yazılır.")
+                    }
+                }
+            }
+            .navigationTitle(isNew ? "Yeni eşya" : "Eşyayı düzenle")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Vazgeç") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Kaydet") {
+                        item.name = item.name.trimmingCharacters(in: .whitespaces)
+                        onSave(item)
+                        dismiss()
+                    }
+                    .disabled(!isValid)
+                }
+            }
+        }
+    }
+
+    private var isValid: Bool {
+        !item.name.trimmingCharacters(in: .whitespaces).isEmpty
+            && item.en > 0 && item.boy > 0 && item.yukseklik > 0 && item.agirlik >= 0
+    }
+
+    private func numberRow(_ title: String, value: Binding<Double>) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            TextField("0", value: value, format: .number)
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: 120)
+        }
+    }
+
+    private func optionalRow(_ title: String, value: Binding<Double?>) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            TextField("—", value: value, format: .number)
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: 120)
+        }
+    }
+}
