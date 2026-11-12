@@ -1,0 +1,28 @@
+# Enes'in yapacakları (bekleyen işler)
+
+Bu dosya, telefon / Mac / fiziksel ölçüm gerektirdiği için yalnızca Enes'in yapabileceği işleri tutar.
+Biten işler [x] ile işaretlenir. Sıra önemlidir: üstteki işler önce.
+
+## Öncelikli (kod doğrulaması — kısa)
+- [ ] **Xcode'da derleme + testler:** Developer → arca → Arca → Arca.xcodeproj aç; cihaz: iPhone 18 Pro simülatörü; **Cmd + U** → 10 test yeşil mi? (Kırmızı varsa ekran görüntüsü)
+- [ ] **Simülatörde deneme:** ▶ → + → Elle ekle → bir eşya ekle → listede görünüyor mu?
+- [ ] **GitHub:** GitHub Desktop → Push origin
+- [ ] Eski klasörü çöpe at: Dokumente → GitHub → arca
+
+## Telefonla (iPhone 13)
+- [ ] **Kutu ölçümü denemesi:** + → Kamerayla ölç → 3 alt köşe + 1 üst köşe → şerit metre değerleriyle karşılaştır (en / boy / yükseklik)
+- [ ] **Kamerayla ölç → Bu ölçüyü kullan → form** akışı çalışıyor mu?
+
+## H1 ölçüm deneyi (yaklaşık 1–1,5 saat)
+- [ ] En uzun kenarı 20–80 cm olan **10 eşya** topla (kutu, bavul, sırt çantası, ayakkabı kutusu, kargo kutusu…)
+- [ ] Her eşyanın en / boy / yüksekliğini **şerit metreyle** ölç
+- [ ] Her eşyayı uygulamada **3 kez** ölç (aynı adla kaydet: ör. "Kutu1"); formdaki "H1 testi · şerit metre ölçüsü" alanlarını doldur
+- [ ] Işık ve yüzey koşulunu not et (iyi/orta ışık, desenli/düz zemin)
+- [ ] Sol üst **H1 verisi** → CSV'yi kendine gönder (AirDrop / Mail) → bana ver
+
+## Sonraki haftalar (zamanı gelince hatırlatılacak)
+- [ ] H4 için: araç erişimi var mı, yoksa test düzeneği mi? (karar)
+- [ ] H4: 5 senaryo testi (manuel yerleştirme vs plan)
+- [ ] H5: kendi bagajını ölçme özelliğini denemek (bir araçta ya da düzenekte)
+- [ ] A4 homografi ölçümünü denemek
+- [ ] Danışmana ara durum göstermek (isteğe bağlı)
