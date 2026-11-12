@@ -7,6 +7,7 @@ Kural: Hiçbir madde atlanmaz; ertelenen iş bu listede kalır ve haftalık öze
 ## Öncelikli (kod doğrulaması — kısa)
 - [x] **Xcode'da derleme + testler:** (12.11: 10 test geçti) Developer → arca → Arca → Arca.xcodeproj aç; cihaz: iPhone 18 Pro simülatörü; **Cmd + U** → 10 test yeşil mi? (Kırmızı varsa ekran görüntüsü)
 - [ ] **Simülatörde deneme:** ▶ → + → Elle ekle → bir eşya ekle → listede görünüyor mu?
+- [ ] **3B plan denemesi (simülatör):** Ana ekranda "3B yerleştirme planı (demo)" → kutular görünüyor mu, ileri/geri oklar çalışıyor mu, parmakla çevirince sahne dönüyor mu? (ekran görüntüsü)
 - [ ] **GitHub:** GitHub Desktop → Push origin (her gün bir kez yeterli; son: 12.11 ✅)
 - [ ] Eski klasörü çöpe at: Dokumente → GitHub → arca
 
