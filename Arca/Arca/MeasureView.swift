@@ -2,7 +2,7 @@
 //  MeasureView.swift
 //  Arca
 //
-//  AR ile iki nokta arası mesafe ölçümü (H1 prototipi, v2).
+//  AR ile kutu ölçümü: 3 alt köşe + 1 üst köşe → en, boy, yükseklik (H1, v3).
 //
 
 import SwiftUI
@@ -13,8 +13,17 @@ import Observation
 
 @Observable
 final class MeasureController {
-    var message = "Telefonu yüzeyin üzerinde yavaşça sağa-sola gezdirin"
+    static let prompts = [
+        "1/4 · Kutunun zemine değen bir ALT köşesine nişan alıp + tuşuna basın",
+        "2/4 · Aynı kenarın diğer ALT köşesi (EN)",
+        "3/4 · Bitişik kenarın ALT köşesi (BOY)",
+        "4/4 · Son köşenin tam ÜSTÜNDEKİ üst köşe (YÜKSEKLİK)"
+    ]
+
+    var message = MeasureController.prompts[0]
+    var live = ""
     var surfaceReady = false
+    var result: BoxDimensions?
 
     @ObservationIgnored weak var arView: ARView?
     @ObservationIgnored private var points: [SIMD3<Float>] = []
@@ -22,8 +31,8 @@ final class MeasureController {
     @ObservationIgnored private var updateSub: Cancellable?
     @ObservationIgnored private var frameCount = 0
 
-    /// Ekranın ortasındaki noktanın 3B konumunu (metre) bulur.
-    /// Önce tanınmış gerçek yüzeyi dener (daha doğru), olmazsa tahmini yüzeyi.
+    /// Ekranın ortasındaki noktanın 3B konumu (metre).
+    /// Önce tanınmış gerçek yüzey (daha doğru), olmazsa tahmini yüzey.
     func centerWorldPoint() -> SIMD3<Float>? {
         guard let arView else { return nil }
         let center = CGPoint(x: arView.bounds.midX, y: arView.bounds.midY)
@@ -37,7 +46,6 @@ final class MeasureController {
         return nil
     }
 
-    /// Her karede çağrılır: nişangah rengini ve canlı mesafeyi günceller.
     func startUpdates() {
         guard let arView else { return }
         updateSub = arView.scene.subscribe(to: SceneEvents.Update.self) { [weak self] _ in
@@ -45,51 +53,66 @@ final class MeasureController {
         }
     }
 
+    /// Saniyede ~10 kez: nişangah rengi ve canlı ölçü önizlemesi
     private func onFrame() {
         frameCount += 1
-        guard frameCount % 6 == 0 else { return }   // saniyede ~10 kez yeterli
+        guard frameCount % 6 == 0 else { return }
         let p = centerWorldPoint()
         let ready = (p != nil)
         if ready != surfaceReady { surfaceReady = ready }
-        if points.count == 1, let p {
-            let d = Geometry.distanceCM(points[0], p)
-            message = String(format: "≈ %.1f cm — ikinci noktada + tuşuna basın", d)
+        guard let p, result == nil else { return }
+
+        switch points.count {
+        case 1: live = String(format: "en ≈ %.1f cm", Geometry.horizontalDistanceCM(points[0], p))
+        case 2: live = String(format: "boy ≈ %.1f cm", Geometry.horizontalDistanceCM(points[1], p))
+        case 3: live = String(format: "yükseklik ≈ %.1f cm", Geometry.heightAboveCM(p, base: points))
+        default: live = ""
         }
     }
 
     func addPointAtCenter() {
-        guard let arView else { return }
+        guard let arView, result == nil else { return }
         guard let p = centerWorldPoint() else {
             message = "Yüzey bulunamadı. Telefonu biraz gezdirin, nişangah yeşil olunca basın."
             return
         }
-        if points.count == 2 { clear() }
         points.append(p)
 
-        let marker = ModelEntity(mesh: .generateSphere(radius: 0.004),
-                                 materials: [SimpleMaterial(color: .systemYellow, isMetallic: false)])
+        // Alt köşeler sarı, üst köşe mavi
+        let color: UIColor = points.count <= 3 ? .systemYellow : .systemBlue
+        let marker = ModelEntity(mesh: .generateSphere(radius: 0.005),
+                                 materials: [SimpleMaterial(color: color, isMetallic: false)])
         let anchor = AnchorEntity(world: p)
         anchor.addChild(marker)
         arView.scene.addAnchor(anchor)
         anchors.append(anchor)
 
-        if points.count == 2 {
-            let d = Geometry.distanceCM(points[0], points[1])
-            message = String(format: "Mesafe: %.1f cm", d)
+        if points.count == 4 {
+            result = Geometry.boxDimensions(points[0], points[1], points[2], top: points[3])
+            message = "Ölçüm tamamlandı"
+            live = ""
         } else {
-            message = "İkinci noktaya nişan alın"
+            message = Self.prompts[points.count]
         }
     }
 
-    func reset() {
-        clear()
-        message = "Nişangah yeşilken + tuşuna basın"
+    /// Son noktayı geri al
+    func undo() {
+        guard !points.isEmpty else { return }
+        result = nil
+        points.removeLast()
+        if let a = anchors.popLast() { arView?.scene.removeAnchor(a) }
+        message = Self.prompts[points.count]
+        live = ""
     }
 
-    private func clear() {
+    func reset() {
         anchors.forEach { arView?.scene.removeAnchor($0) }
         anchors.removeAll()
         points.removeAll()
+        result = nil
+        live = ""
+        message = Self.prompts[0]
     }
 }
 
@@ -102,7 +125,7 @@ struct ARViewContainer: UIViewRepresentable {
         config.planeDetection = [.horizontal, .vertical]
         arView.session.run(config)
 
-        // Apple'ın hazır yönlendirme ekranı: yüzey bulunana kadar "telefonu gezdirin" der
+        // Apple'ın hazır yönlendirme ekranı (yüzey bulunana kadar)
         let coaching = ARCoachingOverlayView()
         coaching.session = arView.session
         coaching.goal = .anyPlane
@@ -128,32 +151,71 @@ struct MeasureView: View {
                 .ignoresSafeArea()
 
             // Nişangah: yeşil = yüzey bulundu, kırmızı = bulunamadı
-            Image(systemName: "plus")
-                .font(.system(size: 34, weight: .light))
-                .foregroundStyle(controller.surfaceReady ? .green : .red)
-                .shadow(radius: 2)
+            if controller.result == nil {
+                Image(systemName: "plus")
+                    .font(.system(size: 34, weight: .light))
+                    .foregroundStyle(controller.surfaceReady ? .green : .red)
+                    .shadow(radius: 2)
+            }
 
-            VStack {
+            VStack(spacing: 12) {
                 Spacer()
-                Text(controller.message)
-                    .font(.headline)
-                    .multilineTextAlignment(.center)
-                    .padding()
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
 
-                HStack(spacing: 24) {
+                if let r = controller.result {
+                    resultCard(r)
+                } else {
+                    VStack(spacing: 6) {
+                        Text(controller.message)
+                            .font(.headline)
+                            .multilineTextAlignment(.center)
+                        if !controller.live.isEmpty {
+                            Text(controller.live)
+                                .font(.title3.monospacedDigit())
+                        }
+                    }
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                }
+
+                HStack(spacing: 20) {
+                    Button("Geri al") { controller.undo() }
+                        .buttonStyle(.bordered)
+                    if controller.result == nil {
+                        Button {
+                            controller.addPointAtCenter()
+                        } label: {
+                            Image(systemName: "plus.circle.fill")
+                                .font(.system(size: 60))
+                        }
+                    }
                     Button("Sıfırla") { controller.reset() }
                         .buttonStyle(.bordered)
-                    Button {
-                        controller.addPointAtCenter()
-                    } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.system(size: 56))
-                    }
                 }
-                .padding(.bottom, 30)
+                .padding(.bottom, 24)
             }
             .padding()
+        }
+    }
+
+    private func resultCard(_ r: BoxDimensions) -> some View {
+        VStack(spacing: 10) {
+            Text("Ölçüm sonucu").font(.headline)
+            HStack(spacing: 24) {
+                dim("En", r.en)
+                dim("Boy", r.boy)
+                dim("Yükseklik", r.yukseklik)
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private func dim(_ title: String, _ value: Float) -> some View {
+        VStack {
+            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(String(format: "%.1f cm", value)).font(.title3.monospacedDigit().bold())
         }
     }
 }
