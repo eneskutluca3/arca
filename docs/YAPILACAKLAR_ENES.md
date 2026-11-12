@@ -4,7 +4,7 @@ Bu dosya, telefon / Mac / fiziksel ölçüm gerektirdiği için yalnızca Enes'i
 Biten işler [x] ile işaretlenir. Sıra önemlidir: üstteki işler önce.
 
 ## Öncelikli (kod doğrulaması — kısa)
-- [ ] **Xcode'da derleme + testler:** Developer → arca → Arca → Arca.xcodeproj aç; cihaz: iPhone 18 Pro simülatörü; **Cmd + U** → 10 test yeşil mi? (Kırmızı varsa ekran görüntüsü)
+- [x] **Xcode'da derleme + testler:** (12.11: 10 test geçti) Developer → arca → Arca → Arca.xcodeproj aç; cihaz: iPhone 18 Pro simülatörü; **Cmd + U** → 10 test yeşil mi? (Kırmızı varsa ekran görüntüsü)
 - [ ] **Simülatörde deneme:** ▶ → + → Elle ekle → bir eşya ekle → listede görünüyor mu?
 - [ ] **GitHub:** GitHub Desktop → Push origin
 - [ ] Eski klasörü çöpe at: Dokumente → GitHub → arca
