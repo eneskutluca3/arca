@@ -38,6 +38,16 @@ struct ItemListView: View {
                 }
                 .onDelete { store.delete(at: $0) }
 
+                Section {
+                    NavigationLink {
+                        PlanView(plan: .demo)
+                    } label: {
+                        Label("3B yerleştirme planı (demo)", systemImage: "cube.transparent")
+                    }
+                } footer: {
+                    Text("Şimdilik algoritmanın örnek çıktısı gösterilir. Servis bağlanınca planınız buradan hesaplanacak.")
+                }
+
                 if !store.items.isEmpty {
                     Section {
                         HStack {
