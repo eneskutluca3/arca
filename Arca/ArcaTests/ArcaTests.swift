@@ -5,6 +5,7 @@
 //  Ölçüm hesaplarının birim testleri (H1 altyapısı).
 //
 
+import Foundation
 import Testing
 @testable import Arca
 
