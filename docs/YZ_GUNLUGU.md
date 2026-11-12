@@ -12,3 +12,6 @@ Kullanılan araç: Claude (Anthropic), sohbet ve kod yazma asistanı olarak.
 | 12.11.2026 | Proje düzeni | İç içe Git deposu ve iCloud eşitleme sorununu tespit etti, düzeltti; README, plan ve bu günlüğü oluşturdu | Klasörün iCloud dışına taşınmasını onayladım |
 | 12.11.2026 | Ölçüm (H1) | Kutu ölçümünü yazdı (3 alt köşe + 1 üst köşe); yatay uzaklık ve ortalama taban yüksekliği formüllerini önerdi; 3 yeni birim testi | Formülleri inceledim; kutu ölçümü testi bekliyor |
 | 12.11.2026 | Algoritma | Uç nokta sezgiselini (Crainic vd. 2008) Python'da yazdı: EP üretimi ve izdüşüm, destek (%70) kontrolü, (z, y, x) puanı; 9 birim testi | Algoritmanın mantığını ve matematiğini öğrendim; test sonuçlarını kontrol ettim |
+| 12.11.2026 | Uygulama | Eşya listesi, elle giriş formu, JSON kalıcılık ve H1 CSV dışa aktarımını yazdı; 4 birim testi | Xcode'da testleri çalıştırdım; 3 derleme hatasını (eksik import) bildirdim, düzeltildi, 10 test geçti |
+| 12.11.2026 | H5 araştırma | Bagaj iç ölçüleri için kaynak araştırması yaptı (üretici kılavuzları, kofferraum.org, ADAC) | Varsayılan modelleme kararını (en dar genişlik + engel kutuları) kabul ettim |
+| 12.11.2026 | Servis | FastAPI servisini (/health, /pack) ve 4 servis testini yazdı | — |

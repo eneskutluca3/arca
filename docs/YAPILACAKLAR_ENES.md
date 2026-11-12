@@ -2,11 +2,12 @@
 
 Bu dosya, telefon / Mac / fiziksel ölçüm gerektirdiği için yalnızca Enes'in yapabileceği işleri tutar.
 Biten işler [x] ile işaretlenir. Sıra önemlidir: üstteki işler önce.
+Kural: Hiçbir madde atlanmaz; ertelenen iş bu listede kalır ve haftalık özette hatırlatılır.
 
 ## Öncelikli (kod doğrulaması — kısa)
 - [x] **Xcode'da derleme + testler:** (12.11: 10 test geçti) Developer → arca → Arca → Arca.xcodeproj aç; cihaz: iPhone 18 Pro simülatörü; **Cmd + U** → 10 test yeşil mi? (Kırmızı varsa ekran görüntüsü)
 - [ ] **Simülatörde deneme:** ▶ → + → Elle ekle → bir eşya ekle → listede görünüyor mu?
-- [ ] **GitHub:** GitHub Desktop → Push origin
+- [ ] **GitHub:** GitHub Desktop → Push origin (her gün bir kez yeterli; son: 12.11 ✅)
 - [ ] Eski klasörü çöpe at: Dokumente → GitHub → arca
 
 ## Telefonla (iPhone 13)
@@ -19,6 +20,11 @@ Biten işler [x] ile işaretlenir. Sıra önemlidir: üstteki işler önce.
 - [ ] Her eşyayı uygulamada **3 kez** ölç (aynı adla kaydet: ör. "Kutu1"); formdaki "H1 testi · şerit metre ölçüsü" alanlarını doldur
 - [ ] Işık ve yüzey koşulunu not et (iyi/orta ışık, desenli/düz zemin)
 - [ ] Sol üst **H1 verisi** → CSV'yi kendine gönder (AirDrop / Mail) → bana ver
+
+## Mac'te servis kurulumu (2. hafta başı, yaklaşık 10 dk — adımları Claude verecek)
+- [ ] Python sanal ortamı (venv) + `pip install -r server/requirements.txt`
+- [ ] Servisi başlatma: `uvicorn arca.api:app --host 0.0.0.0 --port 8000` → tarayıcıda /docs açılıyor mu?
+- [ ] iPhone → Mac bağlantı denemesi (aynı Wi-Fi)
 
 ## Sonraki haftalar (zamanı gelince hatırlatılacak)
 - [ ] H4 için: araç erişimi var mı, yoksa test düzeneği mi? (karar)

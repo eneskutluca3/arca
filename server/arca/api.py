@@ -1,0 +1,102 @@
+"""Arca yerleştirme servisi (FastAPI).
+
+iPhone uygulaması eşya listesini ve bagaj ölçülerini JSON olarak gönderir;
+servis uç nokta sezgiseliyle yerleştirme planını hesaplayıp geri döner.
+
+Çalıştırma (Mac'te, server/ klasöründe):
+    uvicorn arca.api:app --host 0.0.0.0 --port 8000
+Belgeler (tarayıcıda):  http://localhost:8000/docs
+"""
+from __future__ import annotations
+
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
+from .models import Box, Item, Trunk
+from .packing import extreme_point_pack
+
+app = FastAPI(title="Arca yerleştirme servisi", version="0.1.0")
+
+
+# ---------- İstek / yanıt şemaları (cm, kg) ----------
+
+class ObstacleIn(BaseModel):
+    x: float = Field(ge=0)
+    y: float = Field(ge=0)
+    z: float = Field(ge=0)
+    dx: float = Field(gt=0)
+    dy: float = Field(gt=0)
+    dz: float = Field(gt=0)
+
+
+class TrunkIn(BaseModel):
+    name: str = "Bagaj"
+    W: float = Field(gt=0, description="genişlik (x)")
+    D: float = Field(gt=0, description="derinlik (y), 0 = arka koltuk")
+    H: float = Field(gt=0, description="yükseklik (z)")
+    obstacles: list[ObstacleIn] = []
+
+
+class ItemIn(BaseModel):
+    id: str
+    name: str
+    w: float = Field(gt=0)
+    d: float = Field(gt=0)
+    h: float = Field(gt=0)
+    weight: float = Field(default=0, ge=0)
+    fragile: bool = False
+    upright: bool = False
+
+
+class PackRequest(BaseModel):
+    trunk: TrunkIn
+    items: list[ItemIn]
+
+
+class PlacementOut(BaseModel):
+    step: int
+    item_id: str
+    name: str
+    x: float
+    y: float
+    z: float
+    dx: float
+    dy: float
+    dz: float
+
+
+class UnplacedOut(BaseModel):
+    item_id: str
+    name: str
+
+
+class PackResponse(BaseModel):
+    placements: list[PlacementOut]
+    unplaced: list[UnplacedOut]
+    volume_utilization: float
+    elapsed_ms: float
+    algorithm: str = "extreme-point"
+
+
+# ---------- Uç noktalar ----------
+
+@app.get("/health")
+def health() -> dict:
+    return {"status": "ok"}
+
+
+@app.post("/pack", response_model=PackResponse)
+def pack(req: PackRequest) -> PackResponse:
+    trunk = Trunk(req.trunk.name, req.trunk.W, req.trunk.D, req.trunk.H,
+                  tuple(Box(o.x, o.y, o.z, o.dx, o.dy, o.dz) for o in req.trunk.obstacles))
+    items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright) for i in req.items]
+    result = extreme_point_pack(items, trunk)
+    return PackResponse(
+        placements=[PlacementOut(step=p.step, item_id=p.item.id, name=p.item.name,
+                                 x=p.box.x, y=p.box.y, z=p.box.z,
+                                 dx=p.box.dx, dy=p.box.dy, dz=p.box.dz)
+                    for p in result.placements],
+        unplaced=[UnplacedOut(item_id=u.id, name=u.name) for u in result.unplaced],
+        volume_utilization=result.volume_utilization(trunk),
+        elapsed_ms=result.elapsed_s * 1000,
+    )
