@@ -27,11 +27,16 @@ Aday konum şu koşulları sağlamalıdır:
      en az `support_ratio` kadarı (varsayılan %70) altındaki kutuların
      üst yüzlerine oturmalı. (Havada duran kutu gerçek hayatta düşer.)
 
-PUAN
-----
-Geçerli adaylar arasından (z, y, x) sözlük sırasına göre en küçüğü seçilir:
-önce en alçak, sonra en arkadaki, sonra en soldaki konum. Bu, bagajı
-alttan-üste ve arkadan-öne doldurur; yükleme sırası da buna uyar.
+PUAN (merit) — geçerli adaylar arasından en küçük puanlı seçilir
+----------------------------------------------------------------
+  "zyx" (varsayılan): (z, y, x)          → önce en alçak, sonra en arka, sonra en sol
+  "yzx"            : (y, z, x)          → önce arka duvarı doldur (yükleme sırasına uygun)
+  "top"            : (z + h, y, x)      → üst yüzeyi en alçakta tutan konum/yön
+Yerel arama, hangi kuralın o örnekte daha iyi olduğunu da arar.
+
+YÖN TERCİHİ: Bir eşya için tercih edilen yön verilirse önce yalnızca o yön denenir;
+o yönde hiç geçerli konum yoksa diğer yönlere geçilir. Böylece arama, yön
+seçimini de değiştirebilir (puan kuralı tek başına hep aynı yönü seçerdi).
 
 KISITLAR (Constraints)
 ---------------------
@@ -161,9 +166,22 @@ def default_order(items: Sequence[Item]) -> list[Item]:
     return sorted(items, key=lambda it: (it.fragile, -it.weight, -it.volume, it.id))
 
 
+MERITS = ("zyx", "yzx", "top")
+
+
+def _score(merit: str, x: float, y: float, z: float, dz: float) -> tuple[float, float, float]:
+    if merit == "yzx":
+        return (y, z, x)
+    if merit == "top":
+        return (z + dz, y, x)
+    return (z, y, x)
+
+
 def extreme_point_pack(items: Sequence[Item], trunk: Trunk, *,
                        order: Sequence[Item] | None = None,
-                       constraints: Constraints = Constraints()) -> PackingResult:
+                       constraints: Constraints = Constraints(),
+                       merit: str = "zyx",
+                       orientation_pref: dict[str, int] | None = None) -> PackingResult:
     """Eşyaları verilen sırayla uç nokta sezgiseliyle bagaja yerleştirir."""
     t0 = time.perf_counter()
     seq = list(order) if order is not None else default_order(items)
@@ -175,15 +193,23 @@ def extreme_point_pack(items: Sequence[Item], trunk: Trunk, *,
 
     result = PackingResult()
     for item in seq:
+        oris = item.orientations()
+        passes = [oris]
+        if orientation_pref and item.id in orientation_pref:
+            pref = oris[orientation_pref[item.id] % len(oris)]
+            passes = [[pref], oris]           # önce tercih edilen yön, olmazsa hepsi
         best: tuple[tuple[float, float, float], Box] | None = None
-        for (x, y, z) in eps:
-            for (dx, dy, dz) in item.orientations():
-                score = (z, y, x)
-                if best is not None and score >= best[0]:
-                    continue
-                b = Box(x, y, z, dx, dy, dz)
-                if is_valid_position(b, item, trunk, result.placements, constraints):
-                    best = (score, b)
+        for cand_oris in passes:
+            for (x, y, z) in eps:
+                for (dx, dy, dz) in cand_oris:
+                    score = _score(merit, x, y, z, dz)
+                    if best is not None and score >= best[0]:
+                        continue
+                    b = Box(x, y, z, dx, dy, dz)
+                    if is_valid_position(b, item, trunk, result.placements, constraints):
+                        best = (score, b)
+            if best is not None:
+                break
         if best is None:
             result.unplaced.append(item)
             continue

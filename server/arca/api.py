@@ -13,7 +13,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 from .models import Box, Item, Trunk
-from .packing import extreme_point_pack
+from .local_search import local_search_pack
 
 app = FastAPI(title="Arca yerleştirme servisi", version="0.1.0")
 
@@ -51,6 +51,8 @@ class ItemIn(BaseModel):
 class PackRequest(BaseModel):
     trunk: TrunkIn
     items: list[ItemIn]
+    time_limit: float = Field(default=1.0, gt=0, le=2.5,
+                              description="tavlama süre bütçesi (s); H2 için ≤ 2,5")
 
 
 class PlacementOut(BaseModel):
@@ -75,7 +77,8 @@ class PackResponse(BaseModel):
     unplaced: list[UnplacedOut]
     volume_utilization: float
     elapsed_ms: float
-    algorithm: str = "extreme-point"
+    algorithm: str
+    iterations: int
 
 
 # ---------- Uç noktalar ----------
@@ -90,7 +93,7 @@ def pack(req: PackRequest) -> PackResponse:
     trunk = Trunk(req.trunk.name, req.trunk.W, req.trunk.D, req.trunk.H,
                   tuple(Box(o.x, o.y, o.z, o.dx, o.dy, o.dz) for o in req.trunk.obstacles))
     items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright) for i in req.items]
-    result = extreme_point_pack(items, trunk)
+    result = local_search_pack(items, trunk, time_limit=req.time_limit)
     return PackResponse(
         placements=[PlacementOut(step=p.step, item_id=p.item.id, name=p.item.name,
                                  x=p.box.x, y=p.box.y, z=p.box.z,
@@ -99,4 +102,6 @@ def pack(req: PackRequest) -> PackResponse:
         unplaced=[UnplacedOut(item_id=u.id, name=u.name) for u in result.unplaced],
         volume_utilization=result.volume_utilization(trunk),
         elapsed_ms=result.elapsed_s * 1000,
+        algorithm=result.algorithm,
+        iterations=result.iterations,
     )

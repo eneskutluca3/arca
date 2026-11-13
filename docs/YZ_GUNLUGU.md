@@ -17,3 +17,5 @@ Kullanılan araç: Claude (Anthropic), sohbet ve kod yazma asistanı olarak.
 | 12.11.2026 | Servis | FastAPI servisini (/health, /pack) ve 4 servis testini yazdı | — |
 | 13.11.2026 | Algoritma | Kısıtları (kırılgan üste, ağır alta, yükleme sırası) ve yerel aramayı yazdı; 9 yeni test | Kuralların matematiksel tanımını inceledim |
 | 13.11.2026 | H3 | CP-SAT kesin modelini ve H3 deney betiğini yazdı; kolay ve sıkışık iki örnek seti; kesin çözümlerin geçerliliğini ayrıca doğruladı | Sonuçları ve sınırlılıkları (gevşek üst sınır, yerel optimum) inceledim |
+| 13.11.2026 | Algoritma | Yerel aramanın takıldığını tespit etti; arama uzayını sıra + yön tercihi + puan kuralı olarak genişletip benzetimli tavlamaya geçti | Teşhisi ve yaklaşımı onayladım ("en iyisini yapalım") |
+| 13.11.2026 | H2, H3 | H2 deney betiğini yazdı; H2 ve H3 deneylerini yeni algoritmayla yeniden çalıştırdı; servisi yeni algoritmaya bağladı | Sonuçları inceledim |

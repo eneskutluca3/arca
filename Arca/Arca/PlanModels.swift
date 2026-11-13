@@ -39,19 +39,20 @@ struct PackPlan: Codable, Equatable {
 }
 
 extension PackPlan {
-    /// Gerçek algoritma çıktısı (server/arca/packing.py, 12.11.2026) — servis bağlanana kadar demo için.
+    /// Gerçek algoritma çıktısı (uç nokta + benzetimli tavlama, tüm kısıtlar açık, 13.11.2026) — servis bağlanana kadar demo için.
     static let demo = PackPlan(
         trunk: TrunkShape(name: "Örnek kompakt hatchback", W: 100, D: 80, H: 50,
                           obstacles: [.init(x: 0, y: 25, z: 0, dx: 12, dy: 35, dz: 22),
                                       .init(x: 88, y: 25, z: 0, dx: 12, dy: 35, dz: 22)]),
         boxes: [
-            PlannedBox(step: 1, name: "Büyük bavul", x: 12, y: 0, z: 0, dx: 70, dy: 45, dz: 28),
-            PlannedBox(step: 2, name: "Orta bavul", x: 12, y: 45, z: 0, dx: 60, dy: 25, dz: 40),
-            PlannedBox(step: 3, name: "Sırt çantası", x: 0, y: 0, z: 28, dx: 45, dy: 30, dz: 20),
-            PlannedBox(step: 4, name: "Laptop çantası", x: 72, y: 45, z: 0, dx: 8, dy: 30, dz: 42),
-            PlannedBox(step: 5, name: "Ayakkabı kutusu", x: 82, y: 0, z: 0, dx: 13, dy: 22, dz: 35),
+            PlannedBox(step: 1, name: "Orta bavul", x: 0, y: 0, z: 0, dx: 60, dy: 25, dz: 40),
+            PlannedBox(step: 2, name: "Büyük bavul", x: 60, y: 0, z: 0, dx: 28, dy: 70, dz: 45),
+            PlannedBox(step: 3, name: "Sırt çantası", x: 12, y: 25, z: 0, dx: 30, dy: 20, dz: 45),
+            PlannedBox(step: 4, name: "Market kolisi", x: 12, y: 45, z: 0, dx: 40, dy: 30, dz: 30),
+            PlannedBox(step: 5, name: "Laptop çantası", x: 52, y: 25, z: 0, dx: 8, dy: 30, dz: 42),
+            PlannedBox(step: 6, name: "Ayakkabı kutusu", x: 12, y: 45, z: 30, dx: 22, dy: 35, dz: 13),
         ],
-        unplaced: ["Market kolisi", "Kırılgan kutu"],
-        volumeUtilization: 0.512
+        unplaced: ["Kırılgan kutu"],
+        volumeUtilization: 0.606
     )
 }

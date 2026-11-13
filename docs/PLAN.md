@@ -27,3 +27,5 @@ Her hafta bir sprint; hafta sonunda çıktı GitHub'a gönderilir.
 - 13.11: Kısıtlar: kırılganın üstüne oturulamaz; üstteki eşya alttakinden ağır olamaz; her eşya ağızdan itilerek yüklenebilmeli (yükleme sırası).
 - 13.11: Yerel arama: eşya sırasında swap/insert; amaç (hacim, eşya sayısı); 1 s süre (H2 sınırı 3 s).
 - 13.11: CP-SAT yalnızca geometri modeli (gevşetme) → kısıtlı problem için üst sınır. H3 iki sette ölçülür: kolay (her şey sığar) ve sıkışık (doluluk 0,8–1,2).
+- 13.11: Arama: benzetimli tavlama; genler = eşya sırası + her eşyanın tercih edilen yönü + puan kuralı (zyx / yzx / top). Servis varsayılanı 1 s.
+- 13.11: H2 ✅ (en kötü 1,00 s < 3 s). H3 ✅ (ortalama fark: geo 1,33 puan; kısıtlı/üst sınır 4,13 puan). Sonuçlar experiments/H2 ve H3'te.
