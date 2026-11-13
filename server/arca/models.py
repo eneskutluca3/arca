@@ -106,6 +106,8 @@ class PackingResult:
     placements: list[Placement] = field(default_factory=list)
     unplaced: list[Item] = field(default_factory=list)
     elapsed_s: float = 0.0
+    algorithm: str = "extreme-point"
+    iterations: int = 0          # yerel aramada denenen sıra sayısı
 
     @property
     def placed_volume(self) -> float:
