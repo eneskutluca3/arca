@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from .models import Box, Item, Trunk
 from .local_search import local_search_pack
+from .suggest import suggest
 
 app = FastAPI(title="Arca yerleştirme servisi", version="0.1.0")
 
@@ -46,6 +47,7 @@ class ItemIn(BaseModel):
     weight: float = Field(default=0, ge=0)
     fragile: bool = False
     upright: bool = False
+    priority: bool = False   # "mutlaka bagaja"
 
 
 class PackRequest(BaseModel):
@@ -53,6 +55,7 @@ class PackRequest(BaseModel):
     items: list[ItemIn]
     time_limit: float = Field(default=1.0, gt=0, le=2.5,
                               description="tavlama süre bütçesi (s); H2 için ≤ 2,5")
+    suggestions: bool = Field(default=True, description="sığmayanlar için öneri üret (H6)")
 
 
 class PlacementOut(BaseModel):
@@ -72,6 +75,20 @@ class UnplacedOut(BaseModel):
     name: str
 
 
+class RemovalOut(BaseModel):
+    remove_ids: list[str]
+    remove_names: list[str]
+    removed_volume_l: float
+    removed_cabin_place: list[str | None]
+
+
+class SuggestionOut(BaseModel):
+    item_id: str
+    item_name: str
+    cabin_place: str | None
+    removals: list[RemovalOut]
+
+
 class PackResponse(BaseModel):
     placements: list[PlacementOut]
     unplaced: list[UnplacedOut]
@@ -79,6 +96,8 @@ class PackResponse(BaseModel):
     elapsed_ms: float
     algorithm: str
     iterations: int
+    suggestions: list[SuggestionOut] = []
+    suggestions_ms: float = 0.0
 
 
 # ---------- Uç noktalar ----------
@@ -92,8 +111,14 @@ def health() -> dict:
 def pack(req: PackRequest) -> PackResponse:
     trunk = Trunk(req.trunk.name, req.trunk.W, req.trunk.D, req.trunk.H,
                   tuple(Box(o.x, o.y, o.z, o.dx, o.dy, o.dz) for o in req.trunk.obstacles))
-    items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright) for i in req.items]
+    items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright, i.priority) for i in req.items]
     result = local_search_pack(items, trunk, time_limit=req.time_limit)
+    sugg, sugg_ms = [], 0.0
+    if req.suggestions and result.unplaced:
+        import time
+        t0 = time.perf_counter()
+        sugg = suggest(items, trunk, result, time_budget=1.5)
+        sugg_ms = (time.perf_counter() - t0) * 1000
     return PackResponse(
         placements=[PlacementOut(step=p.step, item_id=p.item.id, name=p.item.name,
                                  x=p.box.x, y=p.box.y, z=p.box.z,
@@ -104,4 +129,7 @@ def pack(req: PackRequest) -> PackResponse:
         elapsed_ms=result.elapsed_s * 1000,
         algorithm=result.algorithm,
         iterations=result.iterations,
+        suggestions=[SuggestionOut(item_id=x.item_id, item_name=x.item_name, cabin_place=x.cabin_place,
+                                   removals=[RemovalOut(**vars(o)) for o in x.removals]) for x in sugg],
+        suggestions_ms=sugg_ms,
     )

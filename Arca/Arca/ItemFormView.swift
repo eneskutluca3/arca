@@ -42,6 +42,7 @@ struct ItemFormView: View {
                     numberRow("Ağırlık (kg)", value: $item.agirlik)
                     Toggle("Kırılgan (üste konsun)", isOn: $item.kirilgan)
                     Toggle("Dik durmalı (yatırılamaz)", isOn: $item.dikDurmali)
+                    Toggle("Mutlaka bagaja (öncelikli)", isOn: $item.oncelikli)
                 }
 
                 if item.source == .ar {

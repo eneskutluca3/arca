@@ -31,11 +31,25 @@ struct TrunkShape: Codable, Equatable {
     var obstacles: [Obstacle] = []
 }
 
+/// Sığmayan eşya için öneri (H6)
+struct PlanSuggestion: Codable, Equatable, Identifiable {
+    struct Removal: Codable, Equatable, Hashable {
+        var removeNames: [String]
+        var removedVolumeL: Double
+        var removedCabinPlace: [String?]
+    }
+    var id: String { itemName }
+    var itemName: String
+    var cabinPlace: String?          // hafifse kabinde önerilen yer
+    var removals: [Removal]          // bagaja almak için çıkarılabilecekler
+}
+
 struct PackPlan: Codable, Equatable {
     var trunk: TrunkShape
     var boxes: [PlannedBox]
     var unplaced: [String]
     var volumeUtilization: Double
+    var suggestions: [PlanSuggestion] = []
 }
 
 extension PackPlan {
@@ -53,6 +67,13 @@ extension PackPlan {
             PlannedBox(step: 6, name: "Ayakkabı kutusu", x: 12, y: 45, z: 30, dx: 22, dy: 35, dz: 13),
         ],
         unplaced: ["Kırılgan kutu"],
-        volumeUtilization: 0.606
+        volumeUtilization: 0.606,
+        suggestions: [
+            PlanSuggestion(itemName: "Kırılgan kutu", cabinPlace: "Ön yolcu ayak boşluğu", removals: [
+                .init(removeNames: ["Market kolisi"], removedVolumeL: 36, removedCabinPlace: [nil]),
+                .init(removeNames: ["Orta bavul"], removedVolumeL: 60, removedCabinPlace: [nil]),
+                .init(removeNames: ["Büyük bavul"], removedVolumeL: 88.2, removedCabinPlace: [nil]),
+            ])
+        ]
     )
 }

@@ -79,14 +79,50 @@ struct PlanView: View {
             .font(.subheadline)
 
             if !plan.unplaced.isEmpty {
-                Text("Sığmayanlar: " + plan.unplaced.joined(separator: ", "))
-                    .font(.caption)
-                    .foregroundStyle(.red)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(plan.unplaced, id: \.self) { name in
+                            suggestionCard(name: name,
+                                           suggestion: plan.suggestions.first { $0.itemName == name })
+                        }
+                    }
+                }
+                .frame(maxHeight: 180)
             }
         }
         .padding()
         .background(.bar)
+    }
+
+    // MARK: - Öneri kartı (H6)
+
+    private func suggestionCard(name: String, suggestion: PlanSuggestion?) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("\(name) bagaja sığmadı", systemImage: "exclamationmark.triangle.fill")
+                .font(.subheadline.bold())
+                .foregroundStyle(.orange)
+            if let place = suggestion?.cabinPlace {
+                Label("Kabinde: \(place)", systemImage: "car.side")
+                    .font(.caption)
+            }
+            if let removals = suggestion?.removals, !removals.isEmpty {
+                Text("Bagaja almak için şunlardan birini çıkarın:")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                ForEach(removals, id: \.self) { r in
+                    let cabin = r.removedCabinPlace.compactMap { $0 }
+                    Text("• " + r.removeNames.joined(separator: " + ")
+                         + String(format: " (%.0f L)", r.removedVolumeL)
+                         + (cabin.isEmpty ? "" : " → " + cabin.joined(separator: ", ")))
+                        .font(.caption)
+                }
+            } else if suggestion?.cabinPlace == nil {
+                Text("Öneri bulunamadı.").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
     }
 
     // MARK: - 3B sahne

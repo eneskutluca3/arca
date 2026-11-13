@@ -59,6 +59,7 @@ class Item:
     weight: float = 0.0   # kg
     fragile: bool = False  # kırılgan → üste
     upright: bool = False  # dik durmalı → yüksekliği değişemez
+    priority: bool = False  # kullanıcı "mutlaka bagaja" dedi → önce bunlar sığdırılır
 
     @property
     def volume(self) -> float:

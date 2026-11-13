@@ -39,6 +39,24 @@ class TestAPI(unittest.TestCase):
         r = client.post("/pack", json=body)
         self.assertEqual(r.status_code, 422)   # doğrulama hatası
 
+    def test_oncelik_ve_oneri(self):
+        trunk = {"name": "Örnek", "W": 100, "D": 80, "H": 50, "obstacles": [
+            {"x": 0, "y": 25, "z": 0, "dx": 12, "dy": 35, "dz": 22},
+            {"x": 88, "y": 25, "z": 0, "dx": 12, "dy": 35, "dz": 22}]}
+        items = [{"id": "1", "name": "Büyük bavul", "w": 70, "d": 45, "h": 28, "weight": 18},
+                 {"id": "2", "name": "Orta bavul", "w": 60, "d": 40, "h": 25, "weight": 12},
+                 {"id": "3", "name": "Sırt çantası", "w": 45, "d": 30, "h": 20, "weight": 6},
+                 {"id": "4", "name": "Ayakkabı kutusu", "w": 35, "d": 22, "h": 13, "weight": 1},
+                 {"id": "5", "name": "Market kolisi", "w": 40, "d": 30, "h": 30, "weight": 8},
+                 {"id": "6", "name": "Kırılgan kutu", "w": 30, "d": 30, "h": 30, "weight": 3, "fragile": True},
+                 {"id": "7", "name": "Laptop çantası", "w": 42, "d": 30, "h": 8, "weight": 3}]
+        normal = client.post("/pack", json={"trunk": trunk, "items": items}).json()
+        self.assertEqual([u["name"] for u in normal["unplaced"]], ["Kırılgan kutu"])
+        self.assertEqual(normal["suggestions"][0]["cabin_place"], "Ön yolcu ayak boşluğu")
+        items[5]["priority"] = True
+        oncelikli = client.post("/pack", json={"trunk": trunk, "items": items}).json()
+        self.assertIn("6", [p["item_id"] for p in oncelikli["placements"]])
+
     def test_sure_siniri_asilamaz(self):
         r = client.post("/pack", json={"trunk": TRUNK, "items": [], "time_limit": 10})
         self.assertEqual(r.status_code, 422)

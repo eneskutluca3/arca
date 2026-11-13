@@ -54,7 +54,8 @@ deneylerde "kısıtlı" ve "yalnızca geometri" durumları karşılaştırılır
   7. Dik durma: Dik durması gereken eşyanın yüksekliği değişmez (yön kısıtı,
        Item.orientations içinde).
 
-Başlangıç sırası: kırılganlar sona, sonra ağırdan hafife, sonra büyükten küçüğe.
+Başlangıç sırası: öncelikliler önce, kırılganlar sona, sonra ağırdan hafife, sonra büyükten küçüğe.
+(Öncelikli + kırılgan bir eşya önce konur ama kırılgan kuralı yine geçerlidir.)
 Bu sıra kuralların doğal olarak sağlanmasına yardım eder (ağırlar önce konur → alta düşer).
 """
 from __future__ import annotations
@@ -162,8 +163,8 @@ def _new_extreme_points(b: Box, solids: Sequence[Box]) -> list[tuple[float, floa
 
 
 def default_order(items: Sequence[Item]) -> list[Item]:
-    """Başlangıç sırası: kırılganlar sona; sonra ağırdan hafife; sonra büyükten küçüğe."""
-    return sorted(items, key=lambda it: (it.fragile, -it.weight, -it.volume, it.id))
+    """Başlangıç sırası: öncelikliler önce; kırılganlar sona; ağırdan hafife; büyükten küçüğe."""
+    return sorted(items, key=lambda it: (not it.priority, it.fragile, -it.weight, -it.volume, it.id))
 
 
 MERITS = ("zyx", "yzx", "top")

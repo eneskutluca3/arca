@@ -126,6 +126,7 @@ struct ItemListView: View {
                     if it.agirlik > 0 { tag(String(format: "%.1f kg", it.agirlik), "scalemass") }
                     if it.kirilgan { tag("Kırılgan", "wineglass") }
                     if it.dikDurmali { tag("Dik", "arrow.up.to.line") }
+                    if it.oncelikli { tag("Öncelikli", "star.fill") }
                 }
             }
         }

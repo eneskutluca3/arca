@@ -24,6 +24,7 @@ struct PackItem: Identifiable, Codable, Equatable {
     var agirlik: Double = 0     // kg
     var kirilgan = false        // üste konmalı
     var dikDurmali = false      // yatırılamaz
+    var oncelik: Bool?          // "mutlaka bagaja" (eski kayıtlarda yok → nil = hayır)
     var source: MeasureSource = .manual
     var createdAt = Date()
 
@@ -31,6 +32,11 @@ struct PackItem: Identifiable, Codable, Equatable {
     var gercekEn: Double?
     var gercekBoy: Double?
     var gercekYukseklik: Double?
+
+    var oncelikli: Bool {
+        get { oncelik ?? false }
+        set { oncelik = newValue }
+    }
 
     /// Hacim (litre): cm³ / 1000
     var hacimLitre: Double { en * boy * yukseklik / 1000 }
