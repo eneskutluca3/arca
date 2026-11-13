@@ -33,14 +33,45 @@ Geçerli adaylar arasından (z, y, x) sözlük sırasına göre en küçüğü s
 önce en alçak, sonra en arkadaki, sonra en soldaki konum. Bu, bagajı
 alttan-üste ve arkadan-öne doldurur; yükleme sırası da buna uyar.
 
-Kısıtlar (ağır alta, kırılgan üste) ve yerel arama 3. haftada eklenecek.
+KISITLAR (Constraints)
+---------------------
+Geometrik kurallara ek olarak, bagaja özgü dört kural uygulanır (kapatılabilir;
+deneylerde "kısıtlı" ve "yalnızca geometri" durumları karşılaştırılır):
+  4. Kırılgan üste: Kırılgan bir eşyanın üst yüzüne başka eşya oturamaz.
+       b'nin tabanı, kırılgan p'nin üstüne değiyorsa (z_b = z_p + h_p ve x-y
+       izdüşümleri kesişiyorsa) konum geçersizdir.
+  5. Ağır alta: Bir eşya, kendisinden hafif bir eşyanın üstüne oturamaz.
+       b, p'nin üstüne oturuyorsa  ağırlık(b) ≤ ağırlık(p)  olmalıdır.
+  6. Yükleme sırası: Her eşya, bagaj ağzından (y = D tarafı) düz itilerek
+       yerine konabilmelidir; yani daha önce konmuş hiçbir eşya, b'nin ÖNÜNDE
+       (y_p ≥ y_b + d_b) ve b ile x-z izdüşümü kesişecek şekilde duramaz.
+       Böylece yerleştirme sırası, gerçekte uygulanabilir bir YÜKLEME sırasıdır.
+  7. Dik durma: Dik durması gereken eşyanın yüksekliği değişmez (yön kısıtı,
+       Item.orientations içinde).
+
+Başlangıç sırası: kırılganlar sona, sonra ağırdan hafife, sonra büyükten küçüğe.
+Bu sıra kuralların doğal olarak sağlanmasına yardım eder (ağırlar önce konur → alta düşer).
 """
 from __future__ import annotations
 
 import time
+from dataclasses import dataclass
 from typing import Iterable, Sequence
 
 from .models import EPS, Box, Item, PackingResult, Placement, Trunk
+
+
+@dataclass(frozen=True)
+class Constraints:
+    support_ratio: float = 0.7   # 3. kural (0 → destek kontrolü yok)
+    fragile_top: bool = True     # 4. kural
+    heavy_below: bool = True     # 5. kural
+    loading_order: bool = True   # 6. kural
+
+    @staticmethod
+    def geometry_only() -> "Constraints":
+        """Yalnızca sınır + çakışmama (CP-SAT kesin modeliyle aynı gevşetme)."""
+        return Constraints(support_ratio=0.0, fragile_top=False, heavy_below=False, loading_order=False)
 
 
 def _inside(b: Box, t: Trunk) -> bool:
@@ -61,6 +92,42 @@ def support_fraction(b: Box, solids: Iterable[Box]) -> float:
         return 1.0
     area = sum(_overlap_area_xy(b, s) for s in solids if abs(s.z2 - b.z) <= 1e-3)
     return min(1.0, area / (b.dx * b.dy))
+
+
+def _overlap_1d(a0: float, a1: float, b0: float, b1: float) -> bool:
+    return a0 < b1 - EPS and b0 < a1 - EPS
+
+
+def _rests_on(b: Box, s: Box) -> bool:
+    """b'nin tabanı s'nin üst yüzüne oturuyor mu?"""
+    return abs(s.z2 - b.z) <= 1e-3 and _overlap_area_xy(b, s) > 0
+
+
+def _blocks_loading(p: Box, b: Box) -> bool:
+    """p, b'nin önünde (ağız tarafında) durup b'nin itilerek yüklenmesini engelliyor mu?"""
+    return (p.y >= b.y2 - EPS and _overlap_1d(p.x, p.x2, b.x, b.x2)
+            and _overlap_1d(p.z, p.z2, b.z, b.z2))
+
+
+def is_valid_position(b: Box, item: Item, trunk: Trunk, placed: Sequence[Placement],
+                      c: Constraints) -> bool:
+    """Aday konumun tüm kuralları sağlayıp sağlamadığı (1–6)."""
+    if not _inside(b, trunk):
+        return False
+    if any(b.overlaps(o) for o in trunk.obstacles) or any(b.overlaps(p.box) for p in placed):
+        return False
+    if c.support_ratio > 0:
+        solids = list(trunk.obstacles) + [p.box for p in placed]
+        if support_fraction(b, solids) < c.support_ratio - EPS:
+            return False
+    for p in placed:
+        if c.fragile_top and p.item.fragile and _rests_on(b, p.box):
+            return False
+        if c.heavy_below and _rests_on(b, p.box) and item.weight > p.item.weight + 1e-9:
+            return False
+        if c.loading_order and _blocks_loading(p.box, b):
+            return False
+    return True
 
 
 def _project(p: tuple[float, float, float], axis: int, solids: Sequence[Box]) -> tuple[float, float, float]:
@@ -90,18 +157,18 @@ def _new_extreme_points(b: Box, solids: Sequence[Box]) -> list[tuple[float, floa
 
 
 def default_order(items: Sequence[Item]) -> list[Item]:
-    """Başlangıç sırası: büyük hacimli eşyalar önce (First Fit Decreasing fikri)."""
-    return sorted(items, key=lambda it: (-it.volume, it.id))
+    """Başlangıç sırası: kırılganlar sona; sonra ağırdan hafife; sonra büyükten küçüğe."""
+    return sorted(items, key=lambda it: (it.fragile, -it.weight, -it.volume, it.id))
 
 
 def extreme_point_pack(items: Sequence[Item], trunk: Trunk, *,
                        order: Sequence[Item] | None = None,
-                       support_ratio: float = 0.7) -> PackingResult:
+                       constraints: Constraints = Constraints()) -> PackingResult:
     """Eşyaları verilen sırayla uç nokta sezgiseliyle bagaja yerleştirir."""
     t0 = time.perf_counter()
     seq = list(order) if order is not None else default_order(items)
 
-    solids: list[Box] = list(trunk.obstacles)   # çakışma ve destek için tüm katılar
+    solids: list[Box] = list(trunk.obstacles)   # izdüşüm için tüm katılar
     eps: set[tuple[float, float, float]] = {(0.0, 0.0, 0.0)}
     for o in trunk.obstacles:                    # engellerin üstü/yanı da aday köşe
         eps.update(_new_extreme_points(o, solids))
@@ -111,17 +178,12 @@ def extreme_point_pack(items: Sequence[Item], trunk: Trunk, *,
         best: tuple[tuple[float, float, float], Box] | None = None
         for (x, y, z) in eps:
             for (dx, dy, dz) in item.orientations():
-                b = Box(x, y, z, dx, dy, dz)
                 score = (z, y, x)
                 if best is not None and score >= best[0]:
                     continue
-                if not _inside(b, trunk):
-                    continue
-                if any(b.overlaps(s) for s in solids):
-                    continue
-                if support_fraction(b, solids) < support_ratio - EPS:
-                    continue
-                best = (score, b)
+                b = Box(x, y, z, dx, dy, dz)
+                if is_valid_position(b, item, trunk, result.placements, constraints):
+                    best = (score, b)
         if best is None:
             result.unplaced.append(item)
             continue

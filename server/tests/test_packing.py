@@ -3,8 +3,8 @@ import random
 import time
 import unittest
 
-from arca.models import Box, Item, Trunk
-from arca.packing import extreme_point_pack, support_fraction
+from arca.models import Box, Item, Placement, Trunk
+from arca.packing import Constraints, extreme_point_pack, is_valid_position, support_fraction
 
 
 def check_valid(tc: unittest.TestCase, result, trunk: Trunk, support_ratio=0.7):
@@ -23,6 +23,17 @@ def check_valid(tc: unittest.TestCase, result, trunk: Trunk, support_ratio=0.7):
     for k, b in enumerate(boxes):
         below = list(trunk.obstacles) + boxes[:k]
         tc.assertGreaterEqual(support_fraction(b, below), support_ratio - 1e-6, "havada duran kutu")
+    # kırılgan üste / ağır alta / yükleme sırası (yerleştirme sırasıyla)
+    for k, p in enumerate(result.placements):
+        b = p.box
+        for q in result.placements[:k]:
+            touching = abs(q.box.z2 - b.z) <= 1e-3 and (min(b.x2, q.box.x2) - max(b.x, q.box.x) > 0
+                                                       and min(b.y2, q.box.y2) - max(b.y, q.box.y) > 0)
+            tc.assertFalse(q.item.fragile and touching, "kırılganın üstüne eşya konmuş")
+            tc.assertFalse(touching and p.item.weight > q.item.weight + 1e-9, "ağır eşya hafifin üstünde")
+            blocks = (q.box.y >= b.y2 - 1e-6 and q.box.x < b.x2 - 1e-6 and b.x < q.box.x2 - 1e-6
+                      and q.box.z < b.z2 - 1e-6 and b.z < q.box.z2 - 1e-6)
+            tc.assertFalse(blocks, "yükleme sırası ihlali: önceki eşya önünü kapatıyor")
     # her eşya ya yerleşti ya listede
     tc.assertEqual(len(result.placements) + len(result.unplaced),
                    len({p.item.id for p in result.placements} | {u.id for u in result.unplaced}))
@@ -35,7 +46,8 @@ def random_instance(rng: random.Random, n: int):
     for i in range(n):
         items.append(Item(f"e{i}", f"eşya{i}",
                           w=rng.randint(15, 60), d=rng.randint(15, 50), h=rng.randint(10, 40),
-                          upright=rng.random() < 0.2))
+                          weight=rng.choice([1, 2, 5, 8, 12, 18, 25]),
+                          fragile=rng.random() < 0.15, upright=rng.random() < 0.2))
     return trunk, items
 
 
@@ -109,6 +121,46 @@ class TestExtremePoint(unittest.TestCase):
             extreme_point_pack(items, t)
             worst = max(worst, time.perf_counter() - start)
         self.assertLess(worst, 3.0)
+
+
+class TestConstraints(unittest.TestCase):
+
+    def test_kirilganin_ustune_konmaz(self):
+        t = Trunk("t", W=50, D=50, H=60)
+        kirilgan = Item("k", "kırılgan", 50, 50, 20, weight=5, fragile=True)
+        normal = Item("n", "normal", 50, 50, 20, weight=5)
+        zorla = extreme_point_pack([kirilgan, normal], t, order=[kirilgan, normal])
+        self.assertEqual([u.id for u in zorla.unplaced], ["n"])           # üstüne konamadı
+        dogal = extreme_point_pack([kirilgan, normal], t)                   # varsayılan sıra: kırılgan sona
+        self.assertEqual(len(dogal.placements), 2)
+        self.assertEqual(dogal.placements[-1].item.id, "k")                 # kırılgan en üstte
+
+    def test_agir_hafifin_ustune_konmaz(self):
+        t = Trunk("t", W=50, D=50, H=60)
+        hafif = Item("h", "hafif", 50, 50, 20, weight=2)
+        agir = Item("a", "ağır", 50, 50, 20, weight=20)
+        zorla = extreme_point_pack([hafif, agir], t, order=[hafif, agir])
+        self.assertEqual([u.id for u in zorla.unplaced], ["a"])
+        dogal = extreme_point_pack([hafif, agir], t)                        # ağır önce → alta
+        self.assertEqual(len(dogal.placements), 2)
+        alttaki = min(dogal.placements, key=lambda p: p.box.z)
+        self.assertEqual(alttaki.item.id, "a")
+
+    def test_yukleme_sirasi(self):
+        t = Trunk("t", W=50, D=100, H=30)
+        ondeki = Placement(Item("o", "öndeki", 50, 40, 30), Box(0, 60, 0, 50, 40, 30), step=1)
+        aday = Box(0, 0, 0, 50, 40, 30)                                     # öndekinin arkasına
+        it = Item("a", "aday", 50, 40, 30)
+        self.assertFalse(is_valid_position(aday, it, t, [ondeki], Constraints()))
+        self.assertTrue(is_valid_position(aday, it, t, [ondeki],
+                                          Constraints(loading_order=False)))
+
+    def test_sadece_geometri_havada_duruma_izin_verir(self):
+        t = Trunk("t", W=50, D=50, H=60)
+        havada = Box(0, 0, 30, 20, 20, 20)
+        it = Item("a", "a", 20, 20, 20)
+        self.assertFalse(is_valid_position(havada, it, t, [], Constraints()))
+        self.assertTrue(is_valid_position(havada, it, t, [], Constraints.geometry_only()))
 
 
 if __name__ == "__main__":
