@@ -4,6 +4,7 @@ import time
 import unittest
 
 from arca.models import Box, Item, Placement, Trunk
+from arca.instances import random_instance
 from arca.packing import Constraints, extreme_point_pack, is_valid_position, support_fraction
 
 
@@ -37,18 +38,6 @@ def check_valid(tc: unittest.TestCase, result, trunk: Trunk, support_ratio=0.7):
     # her eşya ya yerleşti ya listede
     tc.assertEqual(len(result.placements) + len(result.unplaced),
                    len({p.item.id for p in result.placements} | {u.id for u in result.unplaced}))
-
-
-def random_instance(rng: random.Random, n: int):
-    trunk = Trunk("test", W=100, D=90, H=50,
-                  obstacles=(Box(0, 30, 0, 15, 35, 20), Box(85, 30, 0, 15, 35, 20)))  # tekerlek davlumbazları
-    items = []
-    for i in range(n):
-        items.append(Item(f"e{i}", f"eşya{i}",
-                          w=rng.randint(15, 60), d=rng.randint(15, 50), h=rng.randint(10, 40),
-                          weight=rng.choice([1, 2, 5, 8, 12, 18, 25]),
-                          fragile=rng.random() < 0.15, upright=rng.random() < 0.2))
-    return trunk, items
 
 
 class TestExtremePoint(unittest.TestCase):

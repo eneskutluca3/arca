@@ -15,3 +15,5 @@ Kullanılan araç: Claude (Anthropic), sohbet ve kod yazma asistanı olarak.
 | 12.11.2026 | Uygulama | Eşya listesi, elle giriş formu, JSON kalıcılık ve H1 CSV dışa aktarımını yazdı; 4 birim testi | Xcode'da testleri çalıştırdım; 3 derleme hatasını (eksik import) bildirdim, düzeltildi, 10 test geçti |
 | 12.11.2026 | H5 araştırma | Bagaj iç ölçüleri için kaynak araştırması yaptı (üretici kılavuzları, kofferraum.org, ADAC) | Varsayılan modelleme kararını (en dar genişlik + engel kutuları) kabul ettim |
 | 12.11.2026 | Servis | FastAPI servisini (/health, /pack) ve 4 servis testini yazdı | — |
+| 13.11.2026 | Algoritma | Kısıtları (kırılgan üste, ağır alta, yükleme sırası) ve yerel aramayı yazdı; 9 yeni test | Kuralların matematiksel tanımını inceledim |
+| 13.11.2026 | H3 | CP-SAT kesin modelini ve H3 deney betiğini yazdı; kolay ve sıkışık iki örnek seti; kesin çözümlerin geçerliliğini ayrıca doğruladı | Sonuçları ve sınırlılıkları (gevşek üst sınır, yerel optimum) inceledim |

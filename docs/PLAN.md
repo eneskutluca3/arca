@@ -8,7 +8,7 @@ Her hafta bir sprint; hafta sonunda çıktı GitHub'a gönderilir.
 | 0 | 6–8 Kas | Kurulum: Xcode, GitHub, proje iskeleti | – | Telefonda çalışan boş uygulama | – | ✅ |
 | 1 | 9–15 Kas | **Risk 1:** ARKit ölçümü (iki nokta → kutu en/boy/yükseklik), elle giriş; Python veri modeli + uç nokta sezgiseli; H1 ilk tur; araç ölçü kaynağı araştırması | H1 (ilk tur) | Telefonla ölçülen eşya listesi, eşyaları yerleştiren Python algoritması, H1 tablosu v1 | Hata > ±3 cm ise ortalama alma / yüzey iyileştirme; olmazsa elle giriş ana yöntem, H1 dürüstçe raporlanır | 🟡 Devam |
 | 2 | 16–22 Kas | **Risk 2:** 3B görselleştirme + iPhone → FastAPI bağlantısı; H2 süre testi | H2 | Ölç → gönder → 3B plan akışı | SceneKit zorlarsa three.js sayfası (WKWebView) | ⏳ |
-| 3 | 23–29 Kas | Kısıtlar (ağır alta, kırılgan üste, dik durma, engel kutuları, yükleme sırası), yerel arama, CP-SAT karşılaştırması | H2, H3 | H2/H3 tabloları ve grafikleri | CP-SAT yavaşsa n ≤ 6–8 ve temel kısıtlar | ⏳ |
+| 3 | 23–29 Kas | Kısıtlar (ağır alta, kırılgan üste, dik durma, engel kutuları, yükleme sırası), yerel arama, CP-SAT karşılaştırması | H2, H3 | H2/H3 tabloları ve grafikleri | CP-SAT yavaşsa n ≤ 6–8 ve temel kısıtlar | 🟢 Öne çekildi: kısıtlar + YA + CP-SAT + H3 ilk sonuç bitti (13.11) |
 | 4 | 30 Kas–6 Ara | 20 araçlık SQLite DB, kendi bagajını ölçme, sığmayan eşya önerileri, **A4 homografi ölçümü**, H4 düzeneği + pilot; 6 Ara özellik dondurma | H5, H6 | Özellikleri tamam uygulama | Veri bulunamazsa izinli araçlarda kendi ölçümümüz | ⏳ |
 | 5 | 7–13 Ara | H4: ≥5 senaryo, sonuç analizi, rapor, sunum, yedek demo videosu | H4 | Final rapor + sunum | Araç yoksa gerçek boyutlu test düzeneği | ⏳ |
 | 6 | 14–18 Ara | Teslim, prova (tampon) | – | Teslim | – | ⏳ |
@@ -24,3 +24,6 @@ Her hafta bir sprint; hafta sonunda çıktı GitHub'a gönderilir.
 - 12.11: Yerleştirme koordinatları: x = genişlik, y = derinlik (0 = arka), z = yükseklik. Puan (z, y, x): alttan-üste, arkadan-öne → yerleştirme sırası = yükleme sırası.
 - 12.11: Fiziksel destek kuralı: kutu tabanının en az %70'i bir yüzeye oturmalı.
 - 12.11: Python testleri şimdilik standart `unittest` ile (ek kurulum gerektirmez).
+- 13.11: Kısıtlar: kırılganın üstüne oturulamaz; üstteki eşya alttakinden ağır olamaz; her eşya ağızdan itilerek yüklenebilmeli (yükleme sırası).
+- 13.11: Yerel arama: eşya sırasında swap/insert; amaç (hacim, eşya sayısı); 1 s süre (H2 sınırı 3 s).
+- 13.11: CP-SAT yalnızca geometri modeli (gevşetme) → kısıtlı problem için üst sınır. H3 iki sette ölçülür: kolay (her şey sığar) ve sıkışık (doluluk 0,8–1,2).

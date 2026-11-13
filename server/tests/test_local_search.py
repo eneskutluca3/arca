@@ -5,7 +5,8 @@ import unittest
 from arca.local_search import local_search_pack, objective
 from arca.models import Item, Trunk
 from arca.packing import Constraints, extreme_point_pack
-from tests.test_packing import check_valid, random_instance
+from arca.instances import random_instance
+from tests.test_packing import check_valid
 
 
 class TestLocalSearch(unittest.TestCase):
