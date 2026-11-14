@@ -79,8 +79,8 @@ enum TrunkSceneBuilder {
         floor.position = SCNVector3(Float(W / 2), -0.006, Float(D - floorL / 2 + 0.01))
         root.addChildNode(floor)
 
-        // Yan duvarlar (yarı saydam ki içerisi görünsün)
-        let wallMat = material(UIColor(white: 0.55, alpha: 1), roughness: 0.9, transparency: 0.18)
+        // Yan duvarlar: çok saydam (görüşü kapatmasın), sınır kenar çizgileriyle belli olur
+        let wallMat = material(UIColor(white: 0.55, alpha: 1), roughness: 0.9, transparency: 0.05)
         for x in [-0.01, W + 0.01] {
             let wall = box(0.02, H, D, wallMat)
             wall.position = SCNVector3(Float(x), Float(H / 2), Float(D / 2))
@@ -98,10 +98,26 @@ enum TrunkSceneBuilder {
         sill.position = SCNVector3(Float(W / 2), -0.04, Float(D + 0.035))
         root.addChildNode(sill)
 
-        // Bagaj rafı hizası (çok saydam)
-        let shelf = box(W, 0.004, D, material(UIColor.white, roughness: 1, transparency: 0.06))
-        shelf.position = SCNVector3(Float(W / 2), Float(H), Float(D / 2))
-        root.addChildNode(shelf)
+        // Bagaj sınırı: yalnızca ince çerçeve çizgileri (raf hizası + dikey köşeler) — üstü açık kalır
+        let edgeMat = material(UIColor(white: 0.85, alpha: 1), roughness: 0.5, transparency: 0.55)
+        let r = 0.003
+        func rod(_ a: SCNVector3, _ b: SCNVector3) {
+            let dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z
+            let len = Double(sqrt(dx * dx + dy * dy + dz * dz))
+            let n = box(abs(dx) > 0 ? len : r, abs(dy) > 0 ? len : r, abs(dz) > 0 ? len : r, edgeMat)
+            n.position = SCNVector3((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2)
+            n.castsShadow = false
+            root.addChildNode(n)
+        }
+        let (w, h, d) = (Float(W), Float(H), Float(D))
+        rod(SCNVector3(0, h, 0), SCNVector3(w, h, 0))          // raf hizası: arka kenar
+        rod(SCNVector3(0, h, d), SCNVector3(w, h, d))          // raf hizası: ağız kenarı
+        rod(SCNVector3(0, h, 0), SCNVector3(0, h, d))          // raf hizası: sol
+        rod(SCNVector3(w, h, 0), SCNVector3(w, h, d))          // raf hizası: sağ
+        for x in [Float(0), w] {
+            rod(SCNVector3(x, 0, d), SCNVector3(x, h, d))      // ağız tarafı dikey köşeler
+            rod(SCNVector3(x, 0, 0), SCNVector3(x, h, 0))      // arka dikey köşeler
+        }
 
         // Davlumbaz kaplamaları (yuvarlatılmış)
         for o in t.obstacles {
