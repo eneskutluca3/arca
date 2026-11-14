@@ -2,13 +2,12 @@
 //  PlanView.swift
 //  Arca
 //
-//  Yerleştirme planının 3B, adım adım gösterimi (H6). SceneKit kullanır.
-//  Her adımda bir eşya eklenir; o adımın eşyası vurgulanır.
+//  Yerleştirme planının 3B, adım adım ve animasyonlu gösterimi (H6). SceneKit kullanır.
 //
-//  Eksen eşlemesi (cm → SceneKit metre):
+//  Eksen eşlemesi (plan cm → SceneKit metre):
 //    plan x (genişlik)  → SceneKit x
 //    plan z (yükseklik) → SceneKit y (yukarı)
-//    plan y (derinlik)  → SceneKit z (bagaj ağzı kameraya bakar)
+//    plan y (derinlik)  → SceneKit z   (0 = arka koltuk, D = bagaj ağzı; ağız kameraya bakar)
 //
 
 import SwiftUI
@@ -16,13 +15,14 @@ import SceneKit
 
 struct PlanView: View {
     let plan: PackPlan
-    @State private var step: Int = 1
+    @State private var step: Int = 0          // 0 = boş bagaj
+    @State private var playing = false
     @State private var scene: SCNScene
     @State private var camera: SCNNode
 
     init(plan: PackPlan) {
         self.plan = plan
-        let (s, cam) = Self.makeScene(plan)
+        let (s, cam) = TrunkSceneBuilder.makeScene(plan)
         _scene = State(initialValue: s)
         _camera = State(initialValue: cam)
     }
@@ -31,50 +31,103 @@ struct PlanView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SceneView(scene: scene,
-                      pointOfView: camera,
-                      options: [.allowsCameraControl, .autoenablesDefaultLighting])
-                .background(Color(.systemGroupedBackground))
-                .onAppear { updateVisibility() }
-                .onChange(of: step) { updateVisibility() }
+            ZStack(alignment: .topTrailing) {
+                SceneView(scene: scene,
+                          pointOfView: camera,
+                          options: [.allowsCameraControl])
+                    .background(LinearGradient(colors: [Color(white: 0.16), Color(white: 0.08)],
+                                               startPoint: .top, endPoint: .bottom))
+                    .onAppear { TrunkSceneBuilder.show(scene: scene, plan: plan, upTo: step, animateStep: nil) }
+                    .onChange(of: step) { old, new in
+                        TrunkSceneBuilder.show(scene: scene, plan: plan, upTo: new,
+                                               animateStep: new > old ? new : nil)
+                    }
 
+                legend
+                    .padding(10)
+            }
             stepPanel
         }
         .navigationTitle(plan.trunk.name)
         .navigationBarTitleDisplayMode(.inline)
+        .task(id: playing) {
+            guard playing else { return }
+            if step >= total { step = 0 }
+            while playing && step < total {
+                try? await Task.sleep(for: .milliseconds(step == 0 ? 300 : 1100))
+                if !playing { break }
+                step += 1
+            }
+            playing = false
+        }
     }
 
-    // MARK: - Alt panel: adım kontrolü ve bilgi
+    // MARK: - Lejant
+
+    private var legend: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label("Arka koltuk", systemImage: "arrow.up").font(.caption2)
+            Label("Bagaj ağzı", systemImage: "arrow.down").font(.caption2)
+        }
+        .padding(8)
+        .foregroundStyle(.white.opacity(0.85))
+        .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 8))
+    }
+
+    // MARK: - Alt panel
 
     private var stepPanel: some View {
         VStack(spacing: 12) {
-            if total > 0 {
-                let b = plan.boxes[step - 1]
-                Text("Adım \(step)/\(total): \(b.name)")
-                    .font(.headline)
-                Text(String(format: "Konum: soldan %.0f cm, arkadan %.0f cm, tabandan %.0f cm",
-                            b.x, b.y, b.z))
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
-
-                HStack(spacing: 24) {
-                    Button { step = max(1, step - 1) } label: {
-                        Image(systemName: "chevron.left.circle.fill").font(.system(size: 40))
+            // Adım bilgisi
+            Group {
+                if step == 0 {
+                    Text(total > 0 ? "Boş bagaj · ▶ ile yüklemeyi izleyin" : "Hiçbir eşya yerleştirilemedi.")
+                        .font(.headline)
+                } else {
+                    let b = plan.boxes[step - 1]
+                    VStack(spacing: 4) {
+                        Text("\(step). \(b.name)").font(.headline)
+                        Text(positionDescription(b))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
                     }
-                    .disabled(step == 1)
-                    Button { step = min(total, step + 1) } label: {
-                        Image(systemName: "chevron.right.circle.fill").font(.system(size: 40))
+                }
+            }
+            .frame(minHeight: 44)
+
+            // İlerleme çubuğu
+            if total > 0 {
+                ProgressView(value: Double(step), total: Double(total))
+                    .tint(.accentColor)
+
+                HStack(spacing: 28) {
+                    Button { playing = false; step = max(0, step - 1) } label: {
+                        Image(systemName: "backward.fill").font(.title2)
+                    }
+                    .disabled(step == 0)
+
+                    Button { playing.toggle() } label: {
+                        Image(systemName: playing ? "pause.circle.fill" : "play.circle.fill")
+                            .font(.system(size: 48))
+                    }
+
+                    Button { playing = false; step = min(total, step + 1) } label: {
+                        Image(systemName: "forward.fill").font(.title2)
                     }
                     .disabled(step == total)
                 }
-            } else {
-                Text("Hiçbir eşya yerleştirilemedi.").font(.headline)
             }
 
             HStack {
-                Text(String(format: "Hacim kullanımı: %%%.0f", plan.volumeUtilization * 100))
+                Label(String(format: "%%%.0f dolu", plan.volumeUtilization * 100), systemImage: "cube.fill")
                 Spacer()
-                Text("\(total) yerleşti · \(plan.unplaced.count) sığmadı")
+                Label("\(total) yerleşti", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+                if !plan.unplaced.isEmpty {
+                    Label("\(plan.unplaced.count) sığmadı", systemImage: "xmark.circle.fill")
+                        .foregroundStyle(.orange)
+                }
             }
             .font(.subheadline)
 
@@ -87,11 +140,22 @@ struct PlanView: View {
                         }
                     }
                 }
-                .frame(maxHeight: 180)
+                .frame(maxHeight: 170)
             }
         }
         .padding()
         .background(.bar)
+    }
+
+    /// İnsan diliyle konum: "En arkaya, sol tarafa, tabana"
+    private func positionDescription(_ b: PlannedBox) -> String {
+        let t = plan.trunk
+        let depth: String = b.y < 1 ? "en arkaya (koltuğa yaslı)"
+            : (b.y + b.dy > t.D - 1 ? "bagaj ağzının önüne" : String(format: "arkadan %.0f cm ileriye", b.y))
+        let cx = b.x + b.dx / 2
+        let side: String = cx < t.W * 0.35 ? "sol tarafa" : (cx > t.W * 0.65 ? "sağ tarafa" : "ortaya")
+        let level: String = b.z < 1 ? "tabana" : String(format: "%.0f cm yükseğe, alttakinin üstüne", b.z)
+        return "\(depth), \(side), \(level)"
     }
 
     // MARK: - Öneri kartı (H6)
@@ -123,82 +187,6 @@ struct PlanView: View {
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
-    }
-
-    // MARK: - 3B sahne
-
-    private static let palette: [UIColor] = [.systemBlue, .systemOrange, .systemGreen, .systemPurple,
-                                             .systemTeal, .systemPink, .systemYellow, .systemIndigo,
-                                             .systemBrown, .systemMint]
-
-    /// cm cinsinden plan kutusunu SceneKit konumuna çevirir (kutunun merkezi, metre).
-    private static func position(x: Double, y: Double, z: Double, dx: Double, dy: Double, dz: Double) -> SCNVector3 {
-        SCNVector3(Float((x + dx / 2) / 100), Float((z + dz / 2) / 100), Float((y + dy / 2) / 100))
-    }
-
-    private static func boxNode(dx: Double, dy: Double, dz: Double, color: UIColor,
-                         transparency: CGFloat = 1) -> SCNNode {
-        let g = SCNBox(width: dx / 100, height: dz / 100, length: dy / 100, chamferRadius: 0.003)
-        let m = SCNMaterial()
-        m.diffuse.contents = color
-        m.transparency = transparency
-        g.materials = [m]
-        return SCNNode(geometry: g)
-    }
-
-    private static func makeScene(_ plan: PackPlan) -> (SCNScene, SCNNode) {
-        let scene = SCNScene()
-        let root = scene.rootNode
-        let t = plan.trunk
-
-        // Bagaj: tabanı ve yarı saydam hacmi
-        let floor = boxNode(dx: t.W, dy: t.D, dz: 0.5, color: .systemGray3)
-        floor.position = position(x: 0, y: 0, z: -0.5, dx: t.W, dy: t.D, dz: 0.5)
-        root.addChildNode(floor)
-
-        let shell = boxNode(dx: t.W, dy: t.D, dz: t.H, color: .systemGray, transparency: 0.08)
-        shell.position = position(x: 0, y: 0, z: 0, dx: t.W, dy: t.D, dz: t.H)
-        root.addChildNode(shell)
-
-        // Arka duvar (arka koltuk tarafı) — yönü anlamak için
-        let back = boxNode(dx: t.W, dy: 1, dz: t.H, color: .systemGray2, transparency: 0.5)
-        back.position = position(x: 0, y: -1, z: 0, dx: t.W, dy: 1, dz: t.H)
-        root.addChildNode(back)
-
-        // Engeller (tekerlek davlumbazı vb.)
-        for o in t.obstacles {
-            let n = boxNode(dx: o.dx, dy: o.dy, dz: o.dz, color: .darkGray)
-            n.position = position(x: o.x, y: o.y, z: o.z, dx: o.dx, dy: o.dy, dz: o.dz)
-            root.addChildNode(n)
-        }
-
-        // Eşyalar
-        for b in plan.boxes {
-            let color = palette[(b.step - 1) % palette.count]
-            let n = boxNode(dx: b.dx - 0.4, dy: b.dy - 0.4, dz: b.dz - 0.4, color: color)
-            n.name = "item-\(b.step)"
-            n.position = position(x: b.x, y: b.y, z: b.z, dx: b.dx, dy: b.dy, dz: b.dz)
-            root.addChildNode(n)
-        }
-
-        // Kamera: bagaj ağzının önünden, hafif yukarıdan
-        let cam = SCNNode()
-        cam.camera = SCNCamera()
-        cam.camera?.fieldOfView = 50
-        cam.position = SCNVector3(Float(t.W / 200), Float(t.H / 100 * 1.8), Float(t.D / 100 * 2.6))
-        cam.look(at: SCNVector3(Float(t.W / 200), Float(t.H / 300), Float(t.D / 200)))
-        root.addChildNode(cam)
-
-        return (scene, cam)
-    }
-
-    /// Şu adıma kadar olan eşyaları gösterir; şu anki eşyayı vurgular.
-    private func updateVisibility() {
-        for b in plan.boxes {
-            guard let n = scene.rootNode.childNode(withName: "item-\(b.step)", recursively: false) else { continue }
-            n.isHidden = b.step > step
-            n.opacity = b.step == step ? 1.0 : 0.55
-        }
     }
 }
 

@@ -18,6 +18,7 @@ struct PlannedBox: Identifiable, Codable, Equatable {
     var dx: Double
     var dy: Double
     var dz: Double
+    var fragile: Bool? = nil
 }
 
 struct TrunkShape: Codable, Equatable {
@@ -61,7 +62,7 @@ extension PackPlan {
                                       .init(x: 95, y: 20, z: 0, dx: 5, dy: 35, dz: 25)]),
         boxes: [
             PlannedBox(step: 1, name: "Market kolisi", x: 5, y: 0, z: 0, dx: 30, dy: 30, dz: 40),
-            PlannedBox(step: 2, name: "Kırılgan kutu", x: 35, y: 0, z: 0, dx: 30, dy: 30, dz: 30),
+            PlannedBox(step: 2, name: "Kırılgan kutu", x: 35, y: 0, z: 0, dx: 30, dy: 30, dz: 30, fragile: true),
             PlannedBox(step: 3, name: "Büyük bavul", x: 65, y: 0, z: 0, dx: 28, dy: 70, dz: 45),
             PlannedBox(step: 4, name: "Orta bavul", x: 5, y: 30, z: 0, dx: 60, dy: 40, dz: 25),
             PlannedBox(step: 5, name: "Sırt çantası", x: 0, y: 30, z: 25, dx: 30, dy: 45, dz: 20),
