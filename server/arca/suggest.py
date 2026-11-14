@@ -69,7 +69,8 @@ def _fits_all(items: Sequence[Item], trunk: Trunk, c: Constraints, sa_iters: int
         if not extreme_point_pack(items, trunk, order=default_order(items),
                                   constraints=c, merit=merit).unplaced:
             return True
-    return not local_search_pack(items, trunk, constraints=c, time_limit=10.0, max_iters=sa_iters).unplaced
+    return not local_search_pack(items, trunk, constraints=c, time_limit=10.0, max_iters=sa_iters,
+                                 stop_when_all_fit=True).unplaced
 
 
 def suggest(items: Sequence[Item], trunk: Trunk, result: PackingResult, *,

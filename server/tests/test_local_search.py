@@ -33,7 +33,7 @@ class TestLocalSearch(unittest.TestCase):
     def test_hepsi_sigarsa_hemen_durur(self):
         t = Trunk("t", 100, 100, 100)
         items = [Item(str(i), "k", 10, 10, 10) for i in range(5)]
-        r = local_search_pack(items, t, time_limit=2.0)
+        r = local_search_pack(items, t, time_limit=2.0, stop_when_all_fit=True)
         self.assertEqual(len(r.placements), 5)
         self.assertEqual(r.iterations, 1)
 
@@ -43,11 +43,23 @@ class TestLocalSearch(unittest.TestCase):
         r = local_search_pack(items, t, time_limit=0.5, max_no_improve=10**9)
         self.assertLess(r.elapsed_s, 0.5 + 0.1)
 
+    def test_dogallik_eşyalari_yatirir(self):
+        # Hepsi zaten sığıyor; arama doğallığı artırmalı: tüm eşyalar en geniş yüzü altta
+        from arca.local_search import naturalness
+        t = Trunk("t", 120, 100, 60)
+        items = [Item("a", "bavul", 70, 45, 25), Item("b", "çanta", 40, 30, 15), Item("c", "kutu", 30, 20, 10)]
+        r = local_search_pack(items, t, time_limit=0.5)
+        self.assertEqual(len(r.placements), 3)
+        for p in r.placements:
+            self.assertEqual(sorted((p.box.dx, p.box.dy))[0] * sorted((p.box.dx, p.box.dy))[1],
+                             sorted((p.item.w, p.item.d, p.item.h))[1] * sorted((p.item.w, p.item.d, p.item.h))[2])
+        self.assertGreater(naturalness(r, t.H), 0.7)
+
     def test_belirlenimci(self):
         rng = random.Random(9)
         t, items = random_instance(rng, 10)
-        a = local_search_pack(items, t, time_limit=5, max_no_improve=100, seed=4)
-        b = local_search_pack(items, t, time_limit=5, max_no_improve=100, seed=4)
+        a = local_search_pack(items, t, time_limit=5, max_iters=300, seed=4)
+        b = local_search_pack(items, t, time_limit=5, max_iters=300, seed=4)
         self.assertEqual([p.item.id for p in a.placements], [p.item.id for p in b.placements])
 
 

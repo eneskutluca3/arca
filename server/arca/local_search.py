@@ -17,7 +17,9 @@ KOMŞULUK (bir adımda biri rastgele uygulanır)
     merit  : puan kuralını değiştir (düşük olasılıkla)
 
 AMAÇ (sözlük sıralı, lexicographic):
-       f = ( öncelikli eşyaların yerleşen hacmi,  yerleşen toplam hacim,  yerleşen eşya sayısı )
+       f = ( öncelikli eşyaların yerleşen hacmi,  yerleşen toplam hacim,  doğallık )
+       Doğallık (bkz. naturalness): eşyalar en geniş yüzü altta mı yatıyor, ağırlık merkezi alçak mı?
+       Aynı hacmi sığdıran planlar arasından en doğal/sağlam olanı seçilir.
        Önce kullanıcının "mutlaka bagaja" dediği eşyalar, sonra toplam hacim en büyüklenir.
        Tavlamadaki Δ için tek sayıya indirgenir:  g = 2·P/Vp + V/Vt
        (P, V: öncelikli/toplam yerleşen hacim; Vp, Vt: öncelikli/toplam eşya hacmi).
@@ -45,19 +47,47 @@ from .models import Item, PackingResult, Trunk
 from .packing import MERITS, Constraints, default_order, extreme_point_pack
 
 
+def naturalness(r: PackingResult, trunk_height: float | None = None) -> float:
+    """Planın ne kadar "doğal ve sağlam" olduğu (0–1, büyük olan iyi). İki parçalı:
+      yatıklık  = Σ v_i · (taban alanı_i / en büyük yüz alanı_i) / Σ v_i
+                  → 1: her eşya en geniş yüzü altta yatıyor
+      alçaklık  = 1 − (hacim ağırlıklı ortalama merkez yüksekliği / H)
+                  → ağırlık merkezi ne kadar alçaksa o kadar iyi
+      doğallık  = (yatıklık + alçaklık) / 2
+    """
+    if not r.placements:
+        return 0.0
+    tv = sum(p.box.volume for p in r.placements)
+    flat = 0.0
+    for p in r.placements:
+        a, b, c = sorted((p.item.w, p.item.d, p.item.h))
+        flat += p.box.volume * (p.box.dx * p.box.dy) / (b * c)
+    flat /= tv
+    H = trunk_height or max(p.box.z2 for p in r.placements)
+    cog = sum(p.box.volume * (p.box.z + p.box.dz / 2) for p in r.placements) / tv
+    return (flat + (1 - cog / H)) / 2
+
+
 def objective(r: PackingResult, total_volume: float | None = None,
-              priority_volume: float | None = None) -> tuple[float, float, int]:
+              priority_volume: float | None = None,
+              trunk_height: float | None = None) -> tuple[float, float, float]:
     pv = sum(p.box.volume for p in r.placements if p.item.priority)
     v = r.placed_volume
     if total_volume:
         v /= total_volume
     if priority_volume:
         pv /= priority_volume
-    return (round(pv, 9), round(v, 9), len(r.placements))
+    return (round(pv, 9), round(v, 9), round(naturalness(r, trunk_height), 9))
 
 
-def _scalar(val: tuple[float, float, int], has_priority: bool) -> float:
-    return (2 * val[0] if has_priority else 0.0) + val[1]
+def _scalar(val: tuple[float, float, float], has_priority: bool) -> float:
+    # hacmin her %1'i, doğallığın tamamından (0–1 → en fazla 0,005) daha değerli
+    return (2 * val[0] if has_priority else 0.0) + val[1] + 0.005 * val[2]
+
+
+def _flattest(it: Item) -> int:
+    oris = it.orientations()
+    return max(range(len(oris)), key=lambda k: (oris[k][0] * oris[k][1], -k))
 
 
 def local_search_pack(items: Sequence[Item], trunk: Trunk, *,
@@ -65,6 +95,7 @@ def local_search_pack(items: Sequence[Item], trunk: Trunk, *,
                       time_limit: float = 1.0,
                       max_no_improve: int | None = None,
                       max_iters: int | None = None,
+                      stop_when_all_fit: bool = False,
                       seed: int = 0,
                       t0: float = 0.03, t1: float = 0.0005) -> PackingResult:
     start = time.perf_counter()
@@ -72,6 +103,7 @@ def local_search_pack(items: Sequence[Item], trunk: Trunk, *,
     n = len(items)
     total = sum(it.volume for it in items) or 1.0
     prio_total = sum(it.volume for it in items if it.priority)
+    H = trunk.H
     has_prio = prio_total > 0
 
     def run(order, prefs, merit):
@@ -80,20 +112,22 @@ def local_search_pack(items: Sequence[Item], trunk: Trunk, *,
 
     # Başlangıç: her puan kuralını varsayılan sırayla dene
     order = default_order(items)
-    prefs = {it.id: 0 for it in items}
+    prefs = {it.id: _flattest(it) for it in items}   # başlangıçta her eşya en geniş yüzü altta
     best_res, merit, iters = None, MERITS[0], 0
     for mname in MERITS:
         r = run(order, prefs, mname)
         iters += 1
-        if best_res is None or objective(r, total, prio_total) > objective(best_res, total, prio_total):
+        if best_res is None or objective(r, total, prio_total, H) > objective(best_res, total, prio_total, H):
             best_res, merit = r, mname
-        if len(best_res.placements) == n:      # hepsi sığdı → daha iyisi olamaz
+        if stop_when_all_fit and len(best_res.placements) == n:
             break
     cur = (list(order), dict(prefs), merit)
-    cur_val = best_val = objective(best_res, total, prio_total)
+    cur_val = best_val = objective(best_res, total, prio_total, H)
     no_improve = 0
 
-    while n >= 1 and len(best_res.placements) < n:
+    while n >= 1:
+        if stop_when_all_fit and len(best_res.placements) == n:
+            break   # yalnızca "sığar mı?" sorusu soruluyorsa (öneriler) burada dur
         elapsed = time.perf_counter() - start
         if elapsed >= time_limit:
             break
@@ -122,7 +156,7 @@ def local_search_pack(items: Sequence[Item], trunk: Trunk, *,
 
         res = run(o, p, mname)
         iters += 1
-        val = objective(res, total, prio_total)
+        val = objective(res, total, prio_total, H)
         delta = _scalar(val, has_prio) - _scalar(cur_val, has_prio)
         if val >= cur_val or rng.random() < math.exp(delta / T):
             cur, cur_val = (o, p, mname), val
