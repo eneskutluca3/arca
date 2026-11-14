@@ -33,3 +33,4 @@ Her hafta bir sprint; hafta sonunda çıktı GitHub'a gönderilir.
 - 13.11: H6 önerileri: hafif (≤ 5 kg) eşyaya kabin yeri; her sığmayan eşya için "şunu çıkarırsan her şey sığar" seçenekleri (en fazla 3, küçük hacimden büyüğe).
 - 13.11: Davlumbazlar araçtan araca farklı: veritabanında en geniş yer + davlumbazlar arası genişlik ayrı tutulacak; demo bagajı gerçekçi ölçülere çekilecek.
 - 14.11: Doğallık ölçütü (0–1): (yatıklık + alçaklık)/2; amaçta hacimden sonra gelir (aynı hacimde en doğal plan). Demo bagajı: 100×75×52, davlumbazlar 5 cm.
+- 14.11: Arka koltuk sırtlığı bagaja doğru yatık çizilir (Enes fark etti). Not: Gerçekte bagaj derinliği tabanda büyük, üstte küçüktür; modelde bagaj dikdörtgen prizma (sınırlılık). İleride sırtlık eğimi kademeli engel olarak eklenebilir.

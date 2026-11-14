@@ -67,9 +67,16 @@ enum TrunkSceneBuilder {
         let t = plan.trunk
         let W = t.W / 100, D = t.D / 100, H = t.H / 100
 
-        // Halı taban
-        let floor = box(W + 0.04, 0.012, D + 0.02, material(UIColor(white: 0.20, alpha: 1), roughness: 1))
-        floor.position = SCNVector3(Float(W / 2), -0.006, Float(D / 2))
+        // Arka koltuk sırtlığı: üst kısmı BAGAJA doğru yatık (gerçekte koltuk yolcu için geriye yatar).
+        // Alt ucu, üst ucu bagaj alanına taşmayacak kadar geride durur.
+        let seatAngle = 0.20                                   // radyan (~11°)
+        let seatH = H * 1.15
+        let seatBack = 0.05 + seatH * sin(seatAngle)            // alt ucun bagaj başlangıcına uzaklığı (m)
+
+        // Halı taban (koltuğun dibine kadar uzanır)
+        let floorL = D + seatBack + 0.02
+        let floor = box(W + 0.04, 0.012, floorL, material(UIColor(white: 0.20, alpha: 1), roughness: 1))
+        floor.position = SCNVector3(Float(W / 2), -0.006, Float(D - floorL / 2 + 0.01))
         root.addChildNode(floor)
 
         // Yan duvarlar (yarı saydam ki içerisi görünsün)
@@ -80,11 +87,10 @@ enum TrunkSceneBuilder {
             root.addChildNode(wall)
         }
 
-        // Arka koltuk sırtlığı (hafif geriye yatık)
-        let seat = box(W + 0.04, H * 1.15, 0.10, chamfer: 0.03, material(UIColor(white: 0.14, alpha: 1), roughness: 1))
-        seat.pivot = SCNMatrix4MakeTranslation(0, Float(-H * 1.15 / 2), 0)
-        seat.position = SCNVector3(Float(W / 2), 0, -0.055)
-        seat.eulerAngles.x = -0.17
+        let seat = box(W + 0.04, seatH, 0.10, chamfer: 0.03, material(UIColor(white: 0.14, alpha: 1), roughness: 1))
+        seat.pivot = SCNMatrix4MakeTranslation(0, Float(-seatH / 2), 0.05)   // dönme ekseni: alt-ön kenar
+        seat.position = SCNVector3(Float(W / 2), 0, Float(-seatBack))
+        seat.eulerAngles.x = Float(seatAngle)                    // pozitif: üst kısım +z'ye (bagaja) yatar
         root.addChildNode(seat)
 
         // Bagaj eşiği / tampon (ağız tarafı)
