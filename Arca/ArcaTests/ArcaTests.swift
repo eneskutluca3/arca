@@ -139,3 +139,16 @@ struct PackServiceTests {
         #expect(plan.computeMs == 812.5)
     }
 }
+
+@MainActor
+struct DemoItemsTests {
+    @Test("Örnek eşyalar: 8 eşya, her eklemede yeni kimlik")
+    func ornek() {
+        let s = ItemStore(filename: "test_\(UUID().uuidString).json")
+        s.addDemoItems()
+        s.addDemoItems()
+        #expect(s.items.count == 16)
+        #expect(Set(s.items.map(\.id)).count == 16)
+        #expect(s.items.filter(\.kirilgan).count == 2)
+    }
+}

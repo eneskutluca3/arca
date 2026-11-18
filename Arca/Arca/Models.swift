@@ -71,6 +71,28 @@ final class ItemStore {
 
     func removeAll() { items.removeAll(); save() }
 
+    /// Demo için örnek eşyalar (vize sunumu): 8 eşyanın 7'si "Örnek kompakt hatchback"a sığar,
+    /// kırılgan cam vazo kutusu sığmaz → öneriler ve öncelik özelliği gösterilebilir.
+    static let demoItems: [PackItem] = [
+        PackItem(name: "Büyük bavul", en: 70, boy: 45, yukseklik: 28, agirlik: 18),
+        PackItem(name: "Orta bavul", en: 60, boy: 40, yukseklik: 25, agirlik: 12),
+        PackItem(name: "Sırt çantası", en: 45, boy: 30, yukseklik: 20, agirlik: 6),
+        PackItem(name: "Su kasası", en: 40, boy: 27, yukseklik: 30, agirlik: 12, dikDurmali: true),
+        PackItem(name: "Cam vazo kutusu", en: 30, boy: 30, yukseklik: 30, agirlik: 3, kirilgan: true),
+        PackItem(name: "Laptop çantası", en: 42, boy: 30, yukseklik: 8, agirlik: 3),
+        PackItem(name: "Ayakkabı kutusu", en: 35, boy: 22, yukseklik: 13, agirlik: 1),
+        PackItem(name: "Market kolisi", en: 40, boy: 30, yukseklik: 30, agirlik: 8),
+    ]
+
+    func addDemoItems() {
+        for var it in Self.demoItems {
+            it.id = UUID()
+            it.createdAt = Date()
+            items.append(it)
+        }
+        save()
+    }
+
     private func save() {
         if let data = try? JSONEncoder().encode(items) {
             try? data.write(to: url, options: .atomic)

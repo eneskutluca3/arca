@@ -29,9 +29,14 @@ struct ItemListView: View {
         NavigationStack {
             List {
                 if store.items.isEmpty {
-                    ContentUnavailableView("Henüz eşya yok",
-                                           systemImage: "shippingbox",
-                                           description: Text("Sağ üstteki + ile kamerayla ölçün ya da elle ekleyin."))
+                    ContentUnavailableView {
+                        Label("Henüz eşya yok", systemImage: "shippingbox")
+                    } description: {
+                        Text("Sağ üstteki + ile kamerayla ölçün ya da elle ekleyin.")
+                    } actions: {
+                        Button("Örnek eşyaları ekle") { store.addDemoItems() }
+                            .buttonStyle(.borderedProminent)
+                    }
                 }
 
                 ForEach(store.items) { it in
@@ -100,6 +105,19 @@ struct ItemListView: View {
                             editing = EditTarget(item: PackItem(source: .manual), isNew: true)
                         } label: {
                             Label("Elle ekle", systemImage: "keyboard")
+                        }
+                        Divider()
+                        Button {
+                            store.addDemoItems()
+                        } label: {
+                            Label("Örnek eşyaları ekle (8 eşya)", systemImage: "suitcase.rolling")
+                        }
+                        if !store.items.isEmpty {
+                            Button(role: .destructive) {
+                                store.removeAll()
+                            } label: {
+                                Label("Tüm eşyaları sil", systemImage: "trash")
+                            }
                         }
                     } label: {
                         Image(systemName: "plus")
