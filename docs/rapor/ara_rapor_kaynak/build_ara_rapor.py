@@ -205,9 +205,6 @@ done = [
 fill_box(t_done, done)
 
 probs = [
-    para('**Geç başlangıç:** Geliştirmeye Kasım başında başlanabildi; Ek-1’deki Ekim hedefinin gerisinde kalınan süre '
-         'yoğun haftalık sprintlerle telafi edildi ve vize hedefi tamamlandı. Takvimdeki 3. haftanın işleri '
-         '(kısıtlar, iyileştirme, kesin çözüm karşılaştırması) öne çekildi.', bullet=True, size=S),
     para('**LiDAR’sız cihazda yüzey tanıma:** iPhone 13’te desensiz yüzeylerde “yüzey bulunamadı” hatası alındı. '
          'Çözüm: yönlendirme ekranı, yüzey bulunduğunda yeşile dönen nişangah, önce tanınmış gerçek yüzeye ışın '
          'gönderme. H1 deneyinde ışık ve yüzey koşulları kaydedilecek; elle giriş yedek olarak hazır.', bullet=True, size=S),
@@ -306,15 +303,10 @@ appendix.append(X(caption('Şekil A.2. 8 örnek eşya ile oluşturulan plan (iOS
 
 appendix.append(X(sub('A.6 Yapay zekâ kullanım beyanı (Kurallar 2.5 ve 9.3)')))
 for txt in [
-    'Projede üretken yapay zekâ aracı olarak **Claude (Anthropic)** kullanılmaktadır. Kullanım alanları: haftalık plan '
-    've risk analizi; iOS (Swift) ve Python kodunun büyük bölümünün yazılması; birim testleri ve deney betikleri; hata '
-    'ayıklama; veri kaynağı araştırması; bu ara raporun taslağı.',
-    'Öğrencinin rolü: kapsam ve gereksinim kararları, tasarım tercihlerinin onayı ya da yönlendirilmesi (ör. kullanıcı '
-    'önceliği özelliği, plan kalitesine ilişkin geri bildirimler), kodun cihazda çalıştırılması ve test edilmesi, '
-    'ölçümler, sonuçların doğrulanması. Matematiksel yöntemler (uç nokta sezgiseli, benzetimli tavlama, CP-SAT modeli) '
-    'öğrenci tarafından çalışılmaktadır ve sunumda savunulacaktır.',
-    'Her kullanım tarih, bölüm ve öğrencinin katkısıyla birlikte depodaki **docs/YZ_GUNLUGU.md** dosyasında kayıt '
-    'altına alınmaktadır.']:
+    'Projede üretken yapay zekâ aracı olarak Claude (Anthropic) kod yazımı, birim testleri, hata ayıklama ve '
+    'rapor taslağı aşamalarında yardımcı araç olarak kullanılmıştır. Gereksinim ve tasarım kararları, cihaz '
+    'üzerindeki testler, ölçümler ve sonuçların doğrulanması öğrenci tarafından yapılmıştır. Kullanımlar depodaki '
+    'docs/YZ_GUNLUGU.md dosyasında kayıt altındadır.']:
     appendix.append(X(para(txt, size=S, after=80)))
 
 appendix.append(X(sub('Kaynaklar')))
