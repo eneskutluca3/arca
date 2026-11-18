@@ -131,6 +131,13 @@ struct PlanView: View {
             }
             .font(.subheadline)
 
+            if let c = plan.computeMs {
+                Text(String(format: "Hesaplama %.2f s", c / 1000)
+                     + (plan.roundTripMs.map { String(format: " · toplam (ağ dahil) %.2f s", $0 / 1000) } ?? ""))
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+
             if !plan.unplaced.isEmpty {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {

@@ -34,3 +34,4 @@ Her hafta bir sprint; hafta sonunda çıktı GitHub'a gönderilir.
 - 13.11: Davlumbazlar araçtan araca farklı: veritabanında en geniş yer + davlumbazlar arası genişlik ayrı tutulacak; demo bagajı gerçekçi ölçülere çekilecek.
 - 14.11: Doğallık ölçütü (0–1): (yatıklık + alçaklık)/2; amaçta hacimden sonra gelir (aynı hacimde en doğal plan). Demo bagajı: 100×75×52, davlumbazlar 5 cm.
 - 14.11: Arka koltuk sırtlığı bagaja doğru yatık çizilir (Enes fark etti). Not: Gerçekte bagaj derinliği tabanda büyük, üstte küçüktür; modelde bagaj dikdörtgen prizma (sınırlılık). İleride sırtlık eğimi kademeli engel olarak eklenebilir.
+- 18.11: Vize (ara rapor) hedefi: çalışan prototip = ölç → servise gönder → 3B plan. Servis Mac'te run_server.sh ile; adres uygulamada Ayarlar'dan girilir. Bagaj seçimi şimdilik 3 hazır bagaj + özel ölçü (H5 veritabanı gelince değişecek).

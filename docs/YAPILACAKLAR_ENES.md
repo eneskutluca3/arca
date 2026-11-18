@@ -24,10 +24,12 @@ Kural: Hiçbir madde atlanmaz; ertelenen iş bu listede kalır ve haftalık öze
 - [ ] Işık ve yüzey koşulunu not et (iyi/orta ışık, desenli/düz zemin)
 - [ ] Sol üst **H1 verisi** → CSV'yi kendine gönder (AirDrop / Mail) → bana ver
 
-## Mac'te servis kurulumu (2. hafta başı, yaklaşık 10 dk — adımları Claude verecek)
-- [ ] Python sanal ortamı (venv) + `pip install -r server/requirements.txt`
-- [ ] Servisi başlatma: `uvicorn arca.api:app --host 0.0.0.0 --port 8000` → tarayıcıda /docs açılıyor mu?
-- [ ] iPhone → Mac bağlantı denemesi (aynı Wi-Fi)
+## Vize demosu: telefon ↔ Mac bağlantısı (yaklaşık 15 dk) — ÖNCELİKLİ
+- [ ] Xcode'da **Cmd + U** (iPhone 18 Pro simülatörü): yeni testler dahil hepsi yeşil mi?
+- [ ] Mac'te **Terminal** → `bash ~/Developer/arca/server/run_server.sh` → ekrana yazan adresi not et (ilk sefer 1–2 dk kurulum)
+- [ ] iPhone'u kabloyla bağla, Xcode'da **iPhone von Enes** seç, **▶**
+- [ ] Uygulamada sağ üst **⚙︎** → Sunucu adresi → adresi yaz → **Bağlantıyı test et** (✅?). iPhone "yerel ağ" izni sorarsa **İzin ver**
+- [ ] Birkaç eşya ekle (elle ya da kamerayla) → **Yerleştirme planı oluştur** → 3B plan açılıyor mu? (ekran görüntüsü)
 
 ## Sonraki haftalar (zamanı gelince hatırlatılacak)
 - [ ] H4 için: araç erişimi var mı, yoksa test düzeneği mi? (karar)

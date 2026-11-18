@@ -12,6 +12,12 @@ struct ItemListView: View {
     @State private var showMeasure = false
     @State private var pendingDims: BoxDimensions?
     @State private var editing: EditTarget?
+    @AppStorage("serverAddress") private var serverAddress = ""
+    @State private var showSettings = false
+    @State private var planning = false
+    @State private var planResult: PackPlan?
+    @State private var showPlan = false
+    @State private var errorMessage: String?
 
     struct EditTarget: Identifiable {
         let id = UUID()
@@ -39,13 +45,25 @@ struct ItemListView: View {
                 .onDelete { store.delete(at: $0) }
 
                 Section {
+                    Button {
+                        Task { await makePlan() }
+                    } label: {
+                        HStack {
+                            Image(systemName: "shippingbox.and.arrow.backward.fill")
+                            Text("Yerleştirme planı oluştur").fontWeight(.semibold)
+                            Spacer()
+                            if planning { ProgressView() }
+                        }
+                    }
+                    .disabled(store.items.isEmpty || planning)
+
                     NavigationLink {
                         PlanView(plan: .demo)
                     } label: {
-                        Label("3B yerleştirme planı (demo)", systemImage: "cube.transparent")
+                        Label("Örnek plan (demo)", systemImage: "cube.transparent")
                     }
                 } footer: {
-                    Text("Şimdilik algoritmanın örnek çıktısı gösterilir. Servis bağlanınca planınız buradan hesaplanacak.")
+                    Text("Bagaj: \(SettingsView.selectedTrunk().name). Değiştirmek ve servis adresini girmek için sağ üstteki ⚙︎.")
                 }
 
                 if !store.items.isEmpty {
@@ -67,6 +85,9 @@ struct ItemListView: View {
                         Label("H1 verisi", systemImage: "square.and.arrow.up")
                     }
                     .disabled(!store.items.contains { $0.source == .ar })
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showSettings = true } label: { Image(systemName: "gearshape") }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
@@ -94,11 +115,38 @@ struct ItemListView: View {
                     onCancel: { showMeasure = false }
                 )
             }
+            .sheet(isPresented: $showSettings) { SettingsView() }
+            .navigationDestination(isPresented: $showPlan) {
+                if let p = planResult { PlanView(plan: p) }
+            }
+            .alert("Plan oluşturulamadı", isPresented: Binding(get: { errorMessage != nil },
+                                                               set: { if !$0 { errorMessage = nil } })) {
+                Button("Ayarlar") { showSettings = true }
+                Button("Tamam", role: .cancel) {}
+            } message: {
+                Text(errorMessage ?? "")
+            }
             .sheet(item: $editing) { target in
                 ItemFormView(item: target.item, isNew: target.isNew) { saved in
                     if target.isNew { store.add(saved) } else { store.update(saved) }
                 }
             }
+        }
+    }
+
+    /// Eşyaları servise gönderir, planı açar.
+    private func makePlan() async {
+        guard let svc = PackService(address: serverAddress) else {
+            errorMessage = "Önce Ayarlar'dan servis adresini girin (Mac'te run_server.sh ekrana yazar)."
+            return
+        }
+        planning = true
+        defer { planning = false }
+        do {
+            planResult = try await svc.pack(items: store.items, trunk: SettingsView.selectedTrunk())
+            showPlan = true
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 

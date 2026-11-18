@@ -1,4 +1,3 @@
-fastapi>=0.110
-uvicorn>=0.29
-httpx>=0.27        # yalnızca testler için (FastAPI TestClient)
-ortools>=9.10      # CP-SAT (H3) — 3. hafta
+# Servisi çalıştırmak için (Mac'te)
+fastapi>=0.100
+uvicorn>=0.23

@@ -51,6 +51,8 @@ struct PackPlan: Codable, Equatable {
     var unplaced: [String]
     var volumeUtilization: Double
     var suggestions: [PlanSuggestion] = []
+    var computeMs: Double? = nil      // servisin hesaplama süresi (H2)
+    var roundTripMs: Double? = nil    // telefondan bakıldığında toplam süre (ağ dahil)
 }
 
 extension PackPlan {

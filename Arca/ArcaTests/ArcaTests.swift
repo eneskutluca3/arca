@@ -99,3 +99,43 @@ struct ItemStoreTests {
         #expect(!lines.contains { $0.contains("Elle") })
     }
 }
+
+@MainActor
+struct PackServiceTests {
+
+    @Test("Adres düzeltme: şema eklenir, sondaki / silinir")
+    func adres() {
+        #expect(PackService.url(from: "192.168.1.5:8000/")?.absoluteString == "http://192.168.1.5:8000")
+        #expect(PackService.url(from: "  http://mac.local:8000 ")?.absoluteString == "http://mac.local:8000")
+        #expect(PackService.url(from: "") == nil)
+    }
+
+    @Test("İstek: eşya alanları servis adlarıyla eşleşir")
+    func istek() throws {
+        let it = PackItem(name: "Bavul", en: 70, boy: 45, yukseklik: 28, agirlik: 18, kirilgan: true)
+        let req = PackService.makeRequest(items: [it], trunk: PackPlan.demo.trunk, timeLimit: 1)
+        let json = String(decoding: try JSONEncoder().encode(req), as: UTF8.self)
+        #expect(json.contains("\"time_limit\":1"))
+        #expect(json.contains("\"fragile\":true"))
+        #expect(json.contains("\"w\":70"))
+    }
+
+    @Test("Yanıt: plan, sığmayanlar ve öneriler çözülür")
+    func yanit() throws {
+        let it = PackItem(name: "Kırılgan kutu", en: 30, boy: 30, yukseklik: 30, kirilgan: true)
+        let json = """
+        {"placements":[{"step":1,"item_id":"\(it.id.uuidString)","name":"Kırılgan kutu","x":0,"y":0,"z":0,"dx":30,"dy":30,"dz":30}],
+         "unplaced":[{"item_id":"x","name":"Koli"}],"volume_utilization":0.42,"elapsed_ms":812.5,
+         "algorithm":"extreme-point + simulated-annealing","iterations":300,
+         "suggestions":[{"item_id":"x","item_name":"Koli","cabin_place":null,
+            "removals":[{"remove_ids":["a"],"remove_names":["Bavul"],"removed_volume_l":36.0,"removed_cabin_place":[null]}]}],
+         "suggestions_ms":120.0}
+        """
+        let plan = try PackService.decodePlan(Data(json.utf8), items: [it], trunk: PackPlan.demo.trunk)
+        #expect(plan.boxes.count == 1)
+        #expect(plan.boxes[0].fragile == true)
+        #expect(plan.unplaced == ["Koli"])
+        #expect(plan.suggestions.first?.removals.first?.removeNames == ["Bavul"])
+        #expect(plan.computeMs == 812.5)
+    }
+}

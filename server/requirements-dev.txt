@@ -1,0 +1,4 @@
+# Testler ve deneyler için (H3: CP-SAT)
+-r requirements.txt
+httpx>=0.24
+ortools>=9.8

@@ -9,6 +9,8 @@ Belgeler (tarayıcıda):  http://localhost:8000/docs
 """
 from __future__ import annotations
 
+from typing import List, Optional
+
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
@@ -79,13 +81,13 @@ class RemovalOut(BaseModel):
     remove_ids: list[str]
     remove_names: list[str]
     removed_volume_l: float
-    removed_cabin_place: list[str | None]
+    removed_cabin_place: List[Optional[str]]
 
 
 class SuggestionOut(BaseModel):
     item_id: str
     item_name: str
-    cabin_place: str | None
+    cabin_place: Optional[str]
     removals: list[RemovalOut]
 
 

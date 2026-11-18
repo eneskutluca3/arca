@@ -1,0 +1,147 @@
+//
+//  PackService.swift
+//  Arca
+//
+//  Mac'te çalışan Arca yerleştirme servisiyle (FastAPI) konuşur:
+//  eşya listesini ve bagaj ölçülerini gönderir, yerleştirme planını alır.
+//
+
+import Foundation
+
+enum ServiceError: LocalizedError {
+    case badURL
+    case unreachable(String)
+    case server(Int)
+    case decoding
+
+    var errorDescription: String? {
+        switch self {
+        case .badURL:
+            return "Sunucu adresi geçersiz. Ayarlar'dan kontrol edin (ör. http://MacBook.local:8000)."
+        case .unreachable(let addr):
+            return "Servise ulaşılamadı (\(addr)).\n\n• Mac'te servis çalışıyor mu? (run_server.sh)\n• iPhone ve Mac aynı Wi-Fi ağında mı?\n• Ayarlar'daki adres doğru mu?"
+        case .server(let code):
+            return "Servis bir hata döndürdü (kod \(code))."
+        case .decoding:
+            return "Servisin yanıtı anlaşılamadı. Uygulama ve servis sürümleri uyumlu mu?"
+        }
+    }
+}
+
+struct PackService {
+    let baseURL: URL
+
+    init?(address: String) {
+        guard let url = PackService.url(from: address) else { return nil }
+        baseURL = url
+    }
+
+    static func url(from address: String) -> URL? {
+        var s = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !s.isEmpty else { return nil }
+        if !s.lowercased().hasPrefix("http") { s = "http://" + s }
+        while s.hasSuffix("/") { s.removeLast() }
+        guard let url = URL(string: s), url.host != nil else { return nil }
+        return url
+    }
+
+    private func request(_ path: String) -> URLRequest {
+        var r = URLRequest(url: baseURL.appending(path: path))
+        r.timeoutInterval = 15
+        return r
+    }
+
+    /// Servis ayakta mı?
+    func health() async throws -> Bool {
+        do {
+            let (data, resp) = try await URLSession.shared.data(for: request("health"))
+            guard (resp as? HTTPURLResponse)?.statusCode == 200 else { return false }
+            return String(decoding: data, as: UTF8.self).contains("ok")
+        } catch {
+            throw ServiceError.unreachable(baseURL.absoluteString)
+        }
+    }
+
+    /// Eşyaları gönderir, planı döndürür.
+    func pack(items: [PackItem], trunk: TrunkShape, timeLimit: Double = 1.0) async throws -> PackPlan {
+        var req = request("pack")
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try JSONEncoder().encode(Self.makeRequest(items: items, trunk: trunk, timeLimit: timeLimit))
+
+        let t0 = Date()
+        let data: Data
+        let resp: URLResponse
+        do {
+            (data, resp) = try await URLSession.shared.data(for: req)
+        } catch {
+            throw ServiceError.unreachable(baseURL.absoluteString)
+        }
+        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        guard code == 200 else { throw ServiceError.server(code) }
+        var plan = try Self.decodePlan(data, items: items, trunk: trunk)
+        plan.roundTripMs = Date().timeIntervalSince(t0) * 1000
+        return plan
+    }
+
+    // MARK: - JSON dönüşümleri (test edilebilsin diye ayrı)
+
+    struct RequestDTO: Encodable {
+        struct Obstacle: Encodable { let x, y, z, dx, dy, dz: Double }
+        struct Trunk: Encodable { let name: String; let W, D, H: Double; let obstacles: [Obstacle] }
+        struct Item: Encodable {
+            let id, name: String
+            let w, d, h, weight: Double
+            let fragile, upright, priority: Bool
+        }
+        let trunk: Trunk
+        let items: [Item]
+        let time_limit: Double
+        let suggestions: Bool
+    }
+
+    static func makeRequest(items: [PackItem], trunk: TrunkShape, timeLimit: Double) -> RequestDTO {
+        RequestDTO(
+            trunk: .init(name: trunk.name, W: trunk.W, D: trunk.D, H: trunk.H,
+                         obstacles: trunk.obstacles.map { .init(x: $0.x, y: $0.y, z: $0.z, dx: $0.dx, dy: $0.dy, dz: $0.dz) }),
+            items: items.map { .init(id: $0.id.uuidString, name: $0.name, w: $0.en, d: $0.boy, h: $0.yukseklik,
+                                     weight: $0.agirlik, fragile: $0.kirilgan, upright: $0.dikDurmali,
+                                     priority: $0.oncelikli) },
+            time_limit: timeLimit,
+            suggestions: true)
+    }
+
+    private struct ResponseDTO: Decodable {
+        struct Placement: Decodable { let step: Int; let itemId: String; let name: String; let x, y, z, dx, dy, dz: Double }
+        struct Unplaced: Decodable { let itemId: String; let name: String }
+        struct Removal: Decodable { let removeNames: [String]; let removedVolumeL: Double; let removedCabinPlace: [String?] }
+        struct Suggestion: Decodable { let itemName: String; let cabinPlace: String?; let removals: [Removal] }
+        let placements: [Placement]
+        let unplaced: [Unplaced]
+        let volumeUtilization: Double
+        let elapsedMs: Double
+        let suggestions: [Suggestion]?
+    }
+
+    static func decodePlan(_ data: Data, items: [PackItem], trunk: TrunkShape) throws -> PackPlan {
+        let dec = JSONDecoder()
+        dec.keyDecodingStrategy = .convertFromSnakeCase
+        guard let r = try? dec.decode(ResponseDTO.self, from: data) else { throw ServiceError.decoding }
+        let fragileIds = Set(items.filter(\.kirilgan).map { $0.id.uuidString })
+        return PackPlan(
+            trunk: trunk,
+            boxes: r.placements.map {
+                PlannedBox(step: $0.step, name: $0.name, x: $0.x, y: $0.y, z: $0.z,
+                           dx: $0.dx, dy: $0.dy, dz: $0.dz, fragile: fragileIds.contains($0.itemId))
+            },
+            unplaced: r.unplaced.map(\.name),
+            volumeUtilization: r.volumeUtilization,
+            suggestions: (r.suggestions ?? []).map { s in
+                PlanSuggestion(itemName: s.itemName, cabinPlace: s.cabinPlace,
+                               removals: s.removals.map { .init(removeNames: $0.removeNames,
+                                                                 removedVolumeL: $0.removedVolumeL,
+                                                                 removedCabinPlace: $0.removedCabinPlace) })
+            },
+            computeMs: r.elapsedMs)
+    }
+}
