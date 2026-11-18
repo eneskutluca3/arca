@@ -356,6 +356,6 @@ if os.path.exists(core):
     c = re.sub(r'<dc:title>.*?</dc:title>', '<dc:title>Arca – Ara Rapor (Ek-2)</dc:title>', c)
     open(core, 'w', encoding='utf-8').write(c)
 fp=f'{OUT}/word/footer1.xml'
-f=open(fp,encoding='utf-8').read().replace('Bitirme Projesi ve Bitirme Tezi Kuralları · ','Arca – Ara Rapor (Ek-2) · M. E. Kutluca · ')
+f=open(fp,encoding='utf-8').read().replace('Bitirme Projesi ve Bitirme Tezi Kuralları · ','Arca – Ara Rapor (Ek-2) · Muhammed Enes Kutluca · ')
 open(fp,'w',encoding='utf-8').write(f)
 print('ok', images)
