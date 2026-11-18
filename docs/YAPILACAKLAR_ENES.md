@@ -7,8 +7,8 @@ Kural: Hiçbir madde atlanmaz; ertelenen iş bu listede kalır ve haftalık öze
 ## Öncelikli (kod doğrulaması — kısa)
 - [x] **Xcode'da derleme + testler:** (12.11: 10 test geçti) Developer → arca → Arca → Arca.xcodeproj aç; cihaz: iPhone 18 Pro simülatörü; **Cmd + U** → 10 test yeşil mi? (Kırmızı varsa ekran görüntüsü)
 - [ ] **Simülatörde deneme:** ▶ → + → Elle ekle → bir eşya ekle → listede görünüyor mu?
-- [ ] **Öncelik + öneri denemesi (simülatör):** Elle eşya eklerken "Mutlaka bagaja" anahtarı görünüyor mu? 3B plan ekranında "Kırılgan kutu bagaja sığmadı" kartı ve öneriler görünüyor mu?
-- [ ] **YENİ 3B ekran denemesi (simülatör, öncelikli):** ▶ → "3B yerleştirme planı (demo)" → ▶ (oynat) düğmesi: eşyalar bagaj ağzından kayarak giriyor mu? Bavul/koli/çanta farklı görünüyor mu? Derleme hatası varsa ekran görüntüsü.
+- [x] **Öncelik + öneri denemesi (simülatör):** (19.11: öneri kartı çalışıyor; öncelik anahtarı formda var) Elle eşya eklerken "Mutlaka bagaja" anahtarı görünüyor mu? 3B plan ekranında "Kırılgan kutu bagaja sığmadı" kartı ve öneriler görünüyor mu?
+- [x] **YENİ 3B ekran denemesi (simülatör):** (19.11: animasyon çalışıyor) ▶ → "3B yerleştirme planı (demo)" → ▶ (oynat) düğmesi: eşyalar bagaj ağzından kayarak giriyor mu? Bavul/koli/çanta farklı görünüyor mu? Derleme hatası varsa ekran görüntüsü.
 - [ ] **3B plan denemesi (simülatör):** Ana ekranda "3B yerleştirme planı (demo)" → kutular görünüyor mu, ileri/geri oklar çalışıyor mu, parmakla çevirince sahne dönüyor mu? (ekran görüntüsü)
 - [ ] **GitHub:** GitHub Desktop → Push origin (her gün bir kez yeterli; son: 12.11 ✅)
 - [ ] Eski klasörü çöpe at: Dokumente → GitHub → arca
@@ -25,11 +25,12 @@ Kural: Hiçbir madde atlanmaz; ertelenen iş bu listede kalır ve haftalık öze
 - [ ] Sol üst **H1 verisi** → CSV'yi kendine gönder (AirDrop / Mail) → bana ver
 
 ## Vize demosu: telefon ↔ Mac bağlantısı (yaklaşık 15 dk) — ÖNCELİKLİ
-- [ ] Xcode'da **Cmd + U** (iPhone 18 Pro simülatörü): yeni testler dahil hepsi yeşil mi?
-- [ ] Mac'te **Terminal** → `bash ~/Developer/arca/server/run_server.sh` → ekrana yazan adresi not et (ilk sefer 1–2 dk kurulum)
+- [x] Xcode'da testler (19.11: 14 test geçti)
+- [x] Mac'te servis kuruldu ve çalışıyor (19.11). Başlatmak için: ~/Developer/arca → **Arca Servisi Başlat.command** çift tık
 - [ ] iPhone'u kabloyla bağla, Xcode'da **iPhone von Enes** seç, **▶**
 - [ ] Uygulamada sağ üst **⚙︎** → Sunucu adresi → adresi yaz → **Bağlantıyı test et** (✅?). iPhone "yerel ağ" izni sorarsa **İzin ver**
-- [ ] Birkaç eşya ekle (elle ya da kamerayla) → **Yerleştirme planı oluştur** → 3B plan açılıyor mu? (ekran görüntüsü)
+- [x] Simülatörde uçtan uca deneme (19.11): örnek 8 eşya → plan: 7 yerleşti, %69, cam vazo sığmadı + öneriler; hesaplama 1,00 s, toplam 2,38 s
+- [ ] Aynı denemeyi **gerçek iPhone**'da (kablo bulununca): ⚙︎ adresi `http://MacBook-Air-von-Enes.local:8000`
 
 ## Sonraki haftalar (zamanı gelince hatırlatılacak)
 - [ ] H4 için: araç erişimi var mı, yoksa test düzeneği mi? (karar)
