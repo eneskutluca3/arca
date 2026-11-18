@@ -324,6 +324,9 @@ for ref in [
 # ---------- Gövdeyi yeniden kur ----------
 sect = kids[-1]
 header_lines = [kids[0], kids[2]]
+for t in kids[2].iter('{%s}t' % W):
+    if t.text and 'Bitirme Tezi' in t.text:
+        t.text = 'BİLG7001 Bitirme Projesi · 2026–2027 Güz Yarıyılı'
 for k in list(body):
     body.remove(k)
 for el in header_lines + [ek2_head, t_info, gap1, h_done, t_done, gap2, h_prob, t_prob, gap3, h_plan, t_plan, gap4, t_eval]:
