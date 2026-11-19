@@ -11,6 +11,8 @@ struct ItemListView: View {
     @State private var store = ItemStore()
     @State private var showMeasure = false
     @State private var pendingDims: BoxDimensions?
+    @State private var pendingSource: MeasureSource = .ar
+    @State private var showPhotoMeasure = false
     @State private var editing: EditTarget?
     @AppStorage("serverAddress") private var serverAddress = ""
     @State private var showSettings = false
@@ -89,7 +91,7 @@ struct ItemListView: View {
                     ShareLink(item: store.h1ExportURL()) {
                         Label("H1 verisi", systemImage: "square.and.arrow.up")
                     }
-                    .disabled(!store.items.contains { $0.source == .ar })
+                    .disabled(!store.items.contains { $0.source.isMeasured })
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showSettings = true } label: { Image(systemName: "gearshape") }
@@ -100,6 +102,11 @@ struct ItemListView: View {
                             showMeasure = true
                         } label: {
                             Label("Kamerayla ölç", systemImage: "camera.viewfinder")
+                        }
+                        Button {
+                            showPhotoMeasure = true
+                        } label: {
+                            Label("Fotoğraftan ölç (A4 kâğıdı)", systemImage: "doc.viewfinder")
                         }
                         Button {
                             editing = EditTarget(item: PackItem(source: .manual), isNew: true)
@@ -128,10 +135,20 @@ struct ItemListView: View {
                 MeasureView(
                     onComplete: { dims in
                         pendingDims = dims
+                        pendingSource = .ar
                         showMeasure = false
                     },
                     onCancel: { showMeasure = false }
                 )
+            }
+            .fullScreenCover(isPresented: $showPhotoMeasure, onDismiss: openFormForMeasurement) {
+                PhotoMeasureView { dims in
+                    pendingDims = dims
+                    pendingSource = .a4
+                    showPhotoMeasure = false
+                } onCancel: {
+                    showPhotoMeasure = false
+                }
             }
             .sheet(isPresented: $showSettings) { SettingsView() }
             .navigationDestination(isPresented: $showPlan) {
@@ -172,7 +189,7 @@ struct ItemListView: View {
     private func openFormForMeasurement() {
         guard let d = pendingDims else { return }
         pendingDims = nil
-        let item = PackItem(en: round1(d.en), boy: round1(d.boy), yukseklik: round1(d.yukseklik), source: .ar)
+        let item = PackItem(en: round1(d.en), boy: round1(d.boy), yukseklik: round1(d.yukseklik), source: pendingSource)
         editing = EditTarget(item: item, isNew: true)
     }
 
@@ -180,7 +197,7 @@ struct ItemListView: View {
 
     private func row(_ it: PackItem) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: it.source == .ar ? "camera.viewfinder" : "keyboard")
+            Image(systemName: it.source == .ar ? "camera.viewfinder" : it.source == .a4 ? "doc.viewfinder" : "keyboard")
                 .foregroundStyle(.secondary)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 4) {

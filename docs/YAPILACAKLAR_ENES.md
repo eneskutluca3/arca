@@ -38,5 +38,5 @@ Kural: Hiçbir madde atlanmaz; ertelenen iş bu listede kalır ve haftalık öze
 - [ ] H4: 5 senaryo testi (manuel yerleştirme vs plan)
 - [ ] H5: kendi bagajını ölçme özelliğini denemek (⚙︎ → "Kendi bagajımı kamerayla ölç", bir araçta ya da düzenekte; şerit metreyle karşılaştır)
 - [ ] H5: Türkiye'de yaygın ama yüksekliği yayımlanmamış modeller (Megane Sedan, Fiat Egea, Captur…): erişebildiğin bir araçta ölçüp bana ver → veritabanına "kendi_olcum" olarak eklerim
-- [ ] A4 homografi ölçümünü denemek
+- [ ] **A4 ile ölçüm denemesi:** + → "Fotoğraftan ölç (A4 kâğıdı)" → kâğıdı kutunun üstüne koy, fotoğraf çek → kâğıdın 4 köşesi → kutu yüzünün 4 köşesi → İleri → kâğıdı ön yüze daya → aynı → Bitti. En az 3 kutu, şerit metreyle karşılaştır (formdaki "gerçek" alanlarına yaz → H1 verisiyle birlikte dışa aktarılır)
 - [ ] Danışmana ara durum göstermek (isteğe bağlı)

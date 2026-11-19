@@ -34,8 +34,11 @@ struct ItemFormView: View {
                 } header: {
                     Text("Ölçüler (cm)")
                 } footer: {
-                    Text(item.source == .ar ? "Kamerayla ölçüldü. Gerekirse düzeltebilirsiniz."
-                                            : "Elle girildi.")
+                    switch item.source {
+                    case .ar: Text("Kamerayla ölçüldü. Gerekirse düzeltebilirsiniz.")
+                    case .a4: Text("A4 kâğıdıyla fotoğraftan ölçüldü. Gerekirse düzeltebilirsiniz.")
+                    case .manual: Text("Elle girildi.")
+                    }
                 }
 
                 Section("Özellikler") {
@@ -45,7 +48,7 @@ struct ItemFormView: View {
                     Toggle("Mutlaka bagaja (öncelikli)", isOn: $item.oncelikli)
                 }
 
-                if item.source == .ar {
+                if item.source.isMeasured {
                     Section {
                         optionalRow("Gerçek en", value: $item.gercekEn)
                         optionalRow("Gerçek boy", value: $item.gercekBoy)
