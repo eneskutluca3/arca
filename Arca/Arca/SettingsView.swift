@@ -15,6 +15,13 @@ struct SettingsView: View {
     @AppStorage("customD") private var customD = 75.0
     @AppStorage("customH") private var customH = 50.0
     @AppStorage("customArch") private var customArch = 0.0
+    @AppStorage("customName") private var customName = "Özel bagaj"
+    @State private var showTrunkMeasure = false
+
+    private var selectedVehicle: Vehicle? {
+        guard trunkPresetId.hasPrefix("vehicle:") else { return nil }
+        return VehicleDatabase.shared.find(String(trunkPresetId.dropFirst("vehicle:".count)))
+    }
 
     @State private var testState: TestState = .idle
     enum TestState: Equatable { case idle, testing, ok, failed(String) }
@@ -56,9 +63,42 @@ struct SettingsView: View {
                         ForEach(TrunkPreset.all) { p in
                             Text(p.name).tag(p.id)
                         }
-                        Text("Özel (ölçüleri ben gireceğim)").tag("custom")
+                        Text("Özel / kendi bagajım").tag("custom")
+                        if let v = selectedVehicle {
+                            Text(v.ad).tag(trunkPresetId)
+                        }
+                    }
+                    NavigationLink {
+                        VehiclePickerView(selectedId: selectedVehicle?.id) { v in
+                            trunkPresetId = "vehicle:" + v.id
+                        }
+                    } label: {
+                        Label("Araç veritabanından seç (\(VehicleDatabase.shared.vehicles.count) model)",
+                              systemImage: "car.fill")
+                    }
+                    Button {
+                        showTrunkMeasure = true
+                    } label: {
+                        Label("Kendi bagajımı kamerayla ölç", systemImage: "camera.viewfinder")
+                    }
+                    if let v = selectedVehicle {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("\(v.olcuMetni) · \(v.kasaAdi) · \(v.yillar)")
+                            Text(v.yukseklikAciklama)
+                            Text(v.kaynakAciklama)
+                            if let url = URL(string: v.kaynakURL) {
+                                Link("Kaynağı aç", destination: url)
+                            }
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     }
                     if trunkPresetId == "custom" {
+                        HStack {
+                            Text("Ad")
+                            TextField("Özel bagaj", text: $customName)
+                                .multilineTextAlignment(.trailing)
+                        }
                         numberRow("Genişlik (en geniş yer)", $customW)
                         numberRow("Derinlik (taban)", $customD)
                         numberRow("Yükseklik (rafa kadar)", $customH)
@@ -71,7 +111,20 @@ struct SettingsView: View {
                 } header: {
                     Text("Bagaj")
                 } footer: {
-                    Text("Araç veritabanı (20+ model) ve kamerayla bagaj ölçme yakında.")
+                    Text("Genişlik olarak davlumbazlar arasındaki en dar ölçü kullanılır; plan bu yüzden gerçekte sığmayan bir yerleşim önermez.")
+                }
+            }
+            .fullScreenCover(isPresented: $showTrunkMeasure) {
+                TrunkMeasureView { d in
+                    customW = Double((d.genislik * 10).rounded() / 10)
+                    customD = Double((d.uzunluk * 10).rounded() / 10)
+                    customH = Double((d.yukseklik * 10).rounded() / 10)
+                    customArch = 0
+                    customName = "Kendi bagajım (ölçüldü)"
+                    trunkPresetId = "custom"
+                    showTrunkMeasure = false
+                } onCancel: {
+                    showTrunkMeasure = false
                 }
             }
             .navigationTitle("Ayarlar")
@@ -113,8 +166,12 @@ struct SettingsView: View {
         let id = d.string(forKey: "trunkPresetId") ?? "demo-hatch"
         if id == "custom" {
             func v(_ k: String, _ def: Double) -> Double { d.object(forKey: k) == nil ? def : d.double(forKey: k) }
-            return TrunkPreset.shape(name: "Özel bagaj", W: v("customW", 100), D: v("customD", 75),
+            let name = d.string(forKey: "customName") ?? "Özel bagaj"
+            return TrunkPreset.shape(name: name.isEmpty ? "Özel bagaj" : name, W: v("customW", 100), D: v("customD", 75),
                                      H: v("customH", 50), arch: v("customArch", 0))
+        }
+        if id.hasPrefix("vehicle:"), let v = VehicleDatabase.shared.find(String(id.dropFirst("vehicle:".count))) {
+            return v.shape
         }
         return (TrunkPreset.find(id) ?? TrunkPreset.all[0]).shape
     }

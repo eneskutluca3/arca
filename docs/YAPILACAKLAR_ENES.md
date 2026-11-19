@@ -5,6 +5,7 @@ Biten işler [x] ile işaretlenir. Sıra önemlidir: üstteki işler önce.
 Kural: Hiçbir madde atlanmaz; ertelenen iş bu listede kalır ve haftalık özette hatırlatılır.
 
 ## Öncelikli (kod doğrulaması — kısa)
+- [ ] **H5 kodu (19.11):** Xcode'da **Cmd + U** → 20 iOS testi yeşil mi? (eski 9 hata da kaybolmalı). Sonra ▶ → ⚙︎ → "Araç veritabanından seç" → bir araç seç → plan o bagajla çıkıyor mu?
 - [x] **Xcode'da derleme + testler:** (12.11: 10 test geçti) Developer → arca → Arca → Arca.xcodeproj aç; cihaz: iPhone 18 Pro simülatörü; **Cmd + U** → 10 test yeşil mi? (Kırmızı varsa ekran görüntüsü)
 - [ ] **Simülatörde deneme:** ▶ → + → Elle ekle → bir eşya ekle → listede görünüyor mu?
 - [x] **Öncelik + öneri denemesi (simülatör):** (19.11: öneri kartı çalışıyor; öncelik anahtarı formda var) Elle eşya eklerken "Mutlaka bagaja" anahtarı görünüyor mu? 3B plan ekranında "Kırılgan kutu bagaja sığmadı" kartı ve öneriler görünüyor mu?
@@ -35,6 +36,7 @@ Kural: Hiçbir madde atlanmaz; ertelenen iş bu listede kalır ve haftalık öze
 ## Sonraki haftalar (zamanı gelince hatırlatılacak)
 - [ ] H4 için: araç erişimi var mı, yoksa test düzeneği mi? (karar)
 - [ ] H4: 5 senaryo testi (manuel yerleştirme vs plan)
-- [ ] H5: kendi bagajını ölçme özelliğini denemek (bir araçta ya da düzenekte)
+- [ ] H5: kendi bagajını ölçme özelliğini denemek (⚙︎ → "Kendi bagajımı kamerayla ölç", bir araçta ya da düzenekte; şerit metreyle karşılaştır)
+- [ ] H5: Türkiye'de yaygın ama yüksekliği yayımlanmamış modeller (Megane Sedan, Fiat Egea, Captur…): erişebildiğin bir araçta ölçüp bana ver → veritabanına "kendi_olcum" olarak eklerim
 - [ ] A4 homografi ölçümünü denemek
 - [ ] Danışmana ara durum göstermek (isteğe bağlı)

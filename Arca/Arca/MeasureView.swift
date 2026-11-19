@@ -116,8 +116,16 @@ final class MeasureController {
     }
 }
 
+/// AR görünümünü kullanan ölçüm denetleyicileri (eşya ölçümü, bagaj ölçümü)
+protocol ARPointPicking: AnyObject {
+    var arView: ARView? { get set }
+    func startUpdates()
+}
+
+extension MeasureController: ARPointPicking {}
+
 struct ARViewContainer: UIViewRepresentable {
-    let controller: MeasureController
+    let controller: any ARPointPicking
 
     func makeUIView(context: Context) -> ARView {
         let arView = ARView(frame: .zero)

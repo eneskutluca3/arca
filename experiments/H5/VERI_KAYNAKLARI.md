@@ -25,3 +25,11 @@ iç ölçülere ihtiyaç duyar: taban uzunluğu (derinlik), genişlik (tekerlek 
   iki yan **engel kutusu** eklenir; bilinmiyorsa genişlik olarak **en dar ölçü** alınır (güvenli taraf).
 - Raporda sınırlılık olarak açıkça yazılır: bagajlar gerçekte dikdörtgen prizma değildir.
 - Kullanıcının kendi bagajını ölçmesi (H5'in ikinci yarısı) bu belirsizliği kişisel araç için giderir.
+
+## Sonuç (19.11.2026)
+
+- **22 model** (ölçüt ≥ 20 ✅) — `data/vehicles.csv`; her satırda kaynak bağlantısı, kaynak türü, erişim tarihi ve not.
+- Kaynak türleri: üretici kılavuzu (Volvo, Polestar), üretici teknik sayfası / broşürü / basın bülteni (Renault, Dacia), 1 ikincil site (Duster; site değerleri resmî veri olarak sunuyor).
+- kofferraum.org: otomatik erişime kapalı olduğu için kullanılmadı.
+- Eksik: Türkiye'de yaygın bazı modeller (Megane Sedan, Egea, Captur) için üretici bagaj **yüksekliği** yayımlamıyor → kendi ölçümümüzle eklenecek.
+- Doğrulama: `cd server && python3 -m arca.vehicles check` (aralık, tekrar, kaynak kontrolü) ve `tests/test_vehicles.py`.
