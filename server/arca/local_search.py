@@ -44,16 +44,17 @@ import time
 from typing import Sequence
 
 from .models import Item, PackingResult, Trunk
-from .packing import MERITS, Constraints, default_order, extreme_point_pack
+from .packing import MERITS, Constraints, default_order, extreme_point_pack, support_fraction
 
 
 def naturalness(r: PackingResult, trunk_height: float | None = None) -> float:
     """Planın ne kadar "doğal ve sağlam" olduğu (0–1, büyük olan iyi). İki parçalı:
       yatıklık  = Σ v_i · (taban alanı_i / en büyük yüz alanı_i) / Σ v_i
                   → 1: her eşya en geniş yüzü altta yatıyor
-      alçaklık  = 1 − (hacim ağırlıklı ortalama merkez yüksekliği / H)
-                  → ağırlık merkezi ne kadar alçaksa o kadar iyi
-      doğallık  = (yatıklık + alçaklık) / 2
+      alçaklık  = 1 − (AĞIRLIKLA ağırlıklı ortalama merkez yüksekliği / H)
+                  → ağır eşyalar ne kadar alçaktaysa o kadar iyi (ağırlık yoksa hacimle)
+      sağlamlık = Σ v_i · (tabanın desteklenen oranı_i) / Σ v_i   → eşyalar sarkmıyor
+      doğallık  = (yatıklık + alçaklık + sağlamlık) / 3
     """
     if not r.placements:
         return 0.0
@@ -64,8 +65,15 @@ def naturalness(r: PackingResult, trunk_height: float | None = None) -> float:
         flat += p.box.volume * (p.box.dx * p.box.dy) / (b * c)
     flat /= tv
     H = trunk_height or max(p.box.z2 for p in r.placements)
-    cog = sum(p.box.volume * (p.box.z + p.box.dz / 2) for p in r.placements) / tv
-    return (flat + (1 - cog / H)) / 2
+    # ağır eşyalar alçakta olsun: ağırlık merkezi AĞIRLIKLA ağırlıklı (ağırlık girilmemişse hacimle)
+    wts = [p.item.weight for p in r.placements]
+    if sum(wts) <= 0:
+        wts = [p.box.volume for p in r.placements]
+    cog = sum(w * (p.box.z + p.box.dz / 2) for w, p in zip(wts, r.placements)) / sum(wts)
+    # sağlamlık: eşyalar sarkmasın — tabanların desteklenen oranı (hacimle ağırlıklı; tabandakiler = 1)
+    boxes = [p.box for p in r.placements]
+    firm = sum(p.box.volume * support_fraction(p.box, boxes) for p in r.placements) / tv
+    return (flat + (1 - cog / H) + firm) / 3
 
 
 def objective(r: PackingResult, total_volume: float | None = None,

@@ -20,13 +20,26 @@ class TestSuggest(unittest.TestCase):
         self.assertIsNone(cabin_place(Item("a", "ağır", 30, 20, 25, weight=15)))   # ağır → kabine önerilmez
         self.assertIsNone(cabin_place(Item("a", "dev", 200, 200, 200, weight=1)))
 
-    def test_demo_kirilgan_icin_market_kolisi(self):
+    def test_kucuk_esya_icin_buyuk_esya_cikarilmaz(self):
+        """Hafif, küçük bir eşya için önce kabin; bagajdan yalnızca kabine konabilecek hafif eşyalar
+        (takas) önerilir — bavul ya da kendisinden çok büyük bir eşyayı çıkarmak önerilmez."""
         r = local_search_pack(DEMO, DEMO_TRUNK, time_limit=1.0)
         self.assertEqual([u.name for u in r.unplaced], ["Kırılgan kutu"])
         s = suggest(DEMO, DEMO_TRUNK, r, time_budget=5.0)
         self.assertEqual(len(s), 1)
         self.assertEqual(s[0].cabin_place, "Ön yolcu ayak boşluğu")       # 3 kg, 30³ cm
-        self.assertTrue(any(o.remove_names == ["Market kolisi"] for o in s[0].removals))
+        for o in s[0].removals:
+            self.assertTrue(all(o.removed_cabin_place), o.remove_names)    # yalnızca takas
+            self.assertNotIn("Büyük bavul", o.remove_names)
+            self.assertNotIn("Orta bavul", o.remove_names)
+
+    def test_mutlaka_bagaja_esya_cikarilmaz(self):
+        items = [Item("a", "Bavul", 60, 60, 40, 12, priority=True), Item("b", "Kutu", 60, 60, 40, 10)]
+        t = Trunk("t", 60, 60, 50)
+        r = local_search_pack(items, t, time_limit=0.3)
+        s = suggest(items, t, r, time_budget=2.0)
+        self.assertEqual([x.item_name for x in s], ["Kutu"])
+        self.assertFalse(any("Bavul" in o.remove_names for o in s[0].removals))
 
     def test_onerilen_cikarma_gercekten_sigar(self):
         r = local_search_pack(DEMO, DEMO_TRUNK, time_limit=1.0)

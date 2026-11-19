@@ -5,7 +5,7 @@ import unittest
 
 from arca.models import Box, Item, Placement, Trunk
 from arca.instances import random_instance
-from arca.packing import Constraints, extreme_point_pack, is_valid_position, support_fraction
+from arca.packing import HEAVY_TOL_KG, Constraints, extreme_point_pack, is_valid_position, support_fraction
 
 
 def check_valid(tc: unittest.TestCase, result, trunk: Trunk, support_ratio=0.7):
@@ -31,7 +31,8 @@ def check_valid(tc: unittest.TestCase, result, trunk: Trunk, support_ratio=0.7):
             touching = abs(q.box.z2 - b.z) <= 1e-3 and (min(b.x2, q.box.x2) - max(b.x, q.box.x) > 0
                                                        and min(b.y2, q.box.y2) - max(b.y, q.box.y) > 0)
             tc.assertFalse(q.item.fragile and touching, "kırılganın üstüne eşya konmuş")
-            tc.assertFalse(touching and p.item.weight > q.item.weight + 1e-9, "ağır eşya hafifin üstünde")
+            tc.assertFalse(touching and p.item.weight > q.item.weight + HEAVY_TOL_KG + 1e-9, "ağır eşya hafifin üstünde")
+            tc.assertFalse(touching and q.item.soft and not p.item.soft, "yumuşak eşyanın üstüne sert eşya")
             blocks = (q.box.y >= b.y2 - 1e-6 and q.box.x < b.x2 - 1e-6 and b.x < q.box.x2 - 1e-6
                       and q.box.z < b.z2 - 1e-6 and b.z < q.box.z2 - 1e-6)
             tc.assertFalse(blocks, "yükleme sırası ihlali: önceki eşya önünü kapatıyor")
@@ -123,6 +124,24 @@ class TestConstraints(unittest.TestCase):
         dogal = extreme_point_pack([kirilgan, normal], t)                   # varsayılan sıra: kırılgan sona
         self.assertEqual(len(dogal.placements), 2)
         self.assertEqual(dogal.placements[-1].item.id, "k")                 # kırılgan en üstte
+
+    def test_yumusak_ustune_sert_konmaz(self):
+        """7. kural: çantanın üstüne kutu/bavul konmaz (çanta ezilir, kutu devrilir)."""
+        t = Trunk("t", W=50, D=50, H=60)
+        canta = Item("c", "çanta", 50, 50, 20, weight=5, soft=True)
+        kutu = Item("k", "kutu", 50, 50, 20, weight=3)
+        zorla = extreme_point_pack([canta, kutu], t, order=[canta, kutu])
+        self.assertEqual([u.id for u in zorla.unplaced], ["k"])
+        dogal = extreme_point_pack([canta, kutu], t)                        # çanta sona → üste
+        self.assertEqual(len(dogal.placements), 2)
+        self.assertEqual(max(dogal.placements, key=lambda p: p.box.z).item.id, "c")
+
+    def test_yumusak_ustune_yumusak_konabilir(self):
+        t = Trunk("t", W=50, D=50, H=60)
+        c1 = Item("c1", "çanta 1", 50, 50, 20, weight=5, soft=True)
+        c2 = Item("c2", "çanta 2", 50, 50, 20, weight=3, soft=True)
+        r = extreme_point_pack([c1, c2], t, order=[c1, c2])
+        self.assertEqual(len(r.placements), 2)
 
     def test_agir_hafifin_ustune_konmaz(self):
         t = Trunk("t", W=50, D=50, H=60)

@@ -30,8 +30,8 @@ struct TrunkPreset: Identifiable, Hashable {
     }
 
     static let all: [TrunkPreset] = [
-        TrunkPreset(id: "demo-hatch", name: "Örnek kompakt hatchback", W: 100, D: 75, H: 52, archThickness: 5,
-                    note: "Yaklaşık ölçüler (demo)"),
+        TrunkPreset(id: "demo-hatch", name: "Küçük hatchback (sıkışık örnek)", W: 100, D: 75, H: 52, archThickness: 5,
+                    note: "Yaklaşık ölçüler; 8 örnek eşyanın hepsi sığmaz"),
         TrunkPreset(id: "test-large", name: "Deney bagajı 100×90×50", W: 100, D: 90, H: 50, archThickness: 15,
                     note: "Deneylerde kullanılan bagaj"),
         TrunkPreset(id: "test-small", name: "Küçük bagaj 80×60×45", W: 80, D: 60, H: 45, archThickness: 12,

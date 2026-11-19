@@ -50,6 +50,7 @@ class ItemIn(BaseModel):
     fragile: bool = False
     upright: bool = False
     priority: bool = False   # "mutlaka bagaja"
+    soft: bool = False       # yumuşak (çanta vb.)
 
 
 class PackRequest(BaseModel):
@@ -113,7 +114,7 @@ def health() -> dict:
 def pack(req: PackRequest) -> PackResponse:
     trunk = Trunk(req.trunk.name, req.trunk.W, req.trunk.D, req.trunk.H,
                   tuple(Box(o.x, o.y, o.z, o.dx, o.dy, o.dz) for o in req.trunk.obstacles))
-    items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright, i.priority) for i in req.items]
+    items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright, i.priority, i.soft) for i in req.items]
     result = local_search_pack(items, trunk, time_limit=req.time_limit)
     sugg, sugg_ms = [], 0.0
     if req.suggestions and result.unplaced:

@@ -92,7 +92,7 @@ struct PackService {
         struct Item: Encodable {
             let id, name: String
             let w, d, h, weight: Double
-            let fragile, upright, priority: Bool
+            let fragile, upright, priority, soft: Bool
         }
         let trunk: Trunk
         let items: [Item]
@@ -106,7 +106,7 @@ struct PackService {
                          obstacles: trunk.obstacles.map { .init(x: $0.x, y: $0.y, z: $0.z, dx: $0.dx, dy: $0.dy, dz: $0.dz) }),
             items: items.map { .init(id: $0.id.uuidString, name: $0.name, w: $0.en, d: $0.boy, h: $0.yukseklik,
                                      weight: $0.agirlik, fragile: $0.kirilgan, upright: $0.dikDurmali,
-                                     priority: $0.oncelikli) },
+                                     priority: $0.oncelikli, soft: $0.yumusakMi) },
             time_limit: timeLimit,
             suggestions: true)
     }

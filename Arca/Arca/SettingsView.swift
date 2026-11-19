@@ -10,7 +10,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("serverAddress") private var serverAddress = ""
-    @AppStorage("trunkPresetId") private var trunkPresetId = "demo-hatch"
+    @AppStorage("trunkPresetId") private var trunkPresetId = "vehicle:dacia-duster-3"
     @AppStorage("customW") private var customW = 100.0
     @AppStorage("customD") private var customD = 75.0
     @AppStorage("customH") private var customH = 50.0
@@ -163,7 +163,7 @@ struct SettingsView: View {
     /// Seçili bagajın şekli (ana ekran kullanır)
     static func selectedTrunk() -> TrunkShape {
         let d = UserDefaults.standard
-        let id = d.string(forKey: "trunkPresetId") ?? "demo-hatch"
+        let id = d.string(forKey: "trunkPresetId") ?? "vehicle:dacia-duster-3"
         if id == "custom" {
             func v(_ k: String, _ def: Double) -> Double { d.object(forKey: k) == nil ? def : d.double(forKey: k) }
             let name = d.string(forKey: "customName") ?? "Özel bagaj"

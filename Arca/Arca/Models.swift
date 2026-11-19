@@ -28,6 +28,7 @@ struct PackItem: Identifiable, Codable, Equatable {
     var kirilgan = false        // üste konmalı
     var dikDurmali = false      // yatırılamaz
     var oncelik: Bool?          // "mutlaka bagaja" (eski kayıtlarda yok → nil = hayır)
+    var yumusak: Bool?          // çanta vb.: üstüne kutu/bavul konmaz (eski kayıtlarda yok → nil = hayır)
     var source: MeasureSource = .manual
     var createdAt = Date()
 
@@ -39,6 +40,11 @@ struct PackItem: Identifiable, Codable, Equatable {
     var oncelikli: Bool {
         get { oncelik ?? false }
         set { oncelik = newValue }
+    }
+
+    var yumusakMi: Bool {
+        get { yumusak ?? false }
+        set { yumusak = newValue }
     }
 
     /// Hacim (litre): cm³ / 1000
@@ -79,10 +85,10 @@ final class ItemStore {
     static let demoItems: [PackItem] = [
         PackItem(name: "Büyük bavul", en: 70, boy: 45, yukseklik: 28, agirlik: 18),
         PackItem(name: "Orta bavul", en: 60, boy: 40, yukseklik: 25, agirlik: 12),
-        PackItem(name: "Sırt çantası", en: 45, boy: 30, yukseklik: 20, agirlik: 6),
+        PackItem(name: "Sırt çantası", en: 45, boy: 30, yukseklik: 20, agirlik: 6, yumusak: true),
         PackItem(name: "Su kasası", en: 40, boy: 27, yukseklik: 30, agirlik: 12, dikDurmali: true),
         PackItem(name: "Cam vazo kutusu", en: 30, boy: 30, yukseklik: 30, agirlik: 3, kirilgan: true),
-        PackItem(name: "Laptop çantası", en: 42, boy: 30, yukseklik: 8, agirlik: 3),
+        PackItem(name: "Laptop çantası", en: 42, boy: 30, yukseklik: 8, agirlik: 3, kirilgan: true, yumusak: true),
         PackItem(name: "Ayakkabı kutusu", en: 35, boy: 22, yukseklik: 13, agirlik: 1),
         PackItem(name: "Market kolisi", en: 40, boy: 30, yukseklik: 30, agirlik: 8),
     ]

@@ -67,17 +67,23 @@ from typing import Iterable, Sequence
 from .models import EPS, Box, Item, PackingResult, Placement, Trunk
 
 
+HEAVY_TOL_KG = 5.0      # 5. kural toleransı: üstteki en fazla 5 kg daha ağır olabilir (5 kg çanta 3 kg kolinin üstüne konabilir)
+FRAGILE_SUPPORT = 0.9   # kırılgan eşya tabanının en az %90'ı SERT bir yüzeye (yumuşak çanta değil) oturmalı
+
+
 @dataclass(frozen=True)
 class Constraints:
     support_ratio: float = 0.7   # 3. kural (0 → destek kontrolü yok)
     fragile_top: bool = True     # 4. kural
     heavy_below: bool = True     # 5. kural
     loading_order: bool = True   # 6. kural
+    soft_support: bool = True    # 7. kural: yumuşak eşyanın (çanta) üstüne sert eşya konmaz
 
     @staticmethod
     def geometry_only() -> "Constraints":
         """Yalnızca sınır + çakışmama (CP-SAT kesin modeliyle aynı gevşetme)."""
-        return Constraints(support_ratio=0.0, fragile_top=False, heavy_below=False, loading_order=False)
+        return Constraints(support_ratio=0.0, fragile_top=False, heavy_below=False, loading_order=False,
+                           soft_support=False)
 
 
 def _inside(b: Box, t: Trunk) -> bool:
@@ -117,7 +123,7 @@ def _blocks_loading(p: Box, b: Box) -> bool:
 
 def is_valid_position(b: Box, item: Item, trunk: Trunk, placed: Sequence[Placement],
                       c: Constraints) -> bool:
-    """Aday konumun tüm kuralları sağlayıp sağlamadığı (1–6)."""
+    """Aday konumun tüm kuralları sağlayıp sağlamadığı (1–7)."""
     if not _inside(b, trunk):
         return False
     if any(b.overlaps(o) for o in trunk.obstacles) or any(b.overlaps(p.box) for p in placed):
@@ -126,13 +132,28 @@ def is_valid_position(b: Box, item: Item, trunk: Trunk, placed: Sequence[Placeme
         solids = list(trunk.obstacles) + [p.box for p in placed]
         if support_fraction(b, solids) < c.support_ratio - EPS:
             return False
+        if c.fragile_top and item.fragile and b.z > EPS:
+            rigid = list(trunk.obstacles) + [p.box for p in placed if not p.item.soft]
+            if support_fraction(b, rigid) < FRAGILE_SUPPORT - EPS:
+                return False   # kırılgan eşya sallanmasın: neredeyse tamamen sert zemine otursun
     for p in placed:
         if c.fragile_top and p.item.fragile and _rests_on(b, p.box):
             return False
-        if c.heavy_below and _rests_on(b, p.box) and item.weight > p.item.weight + 1e-9:
+        if c.heavy_below and _rests_on(b, p.box) and item.weight > p.item.weight + HEAVY_TOL_KG + 1e-9:
             return False
+        if c.soft_support and p.item.soft and not item.soft and _rests_on(b, p.box):
+            return False   # çanta ezilir / üstteki kutu devrilir
         if c.loading_order and _blocks_loading(p.box, b):
             return False
+        # TERS YÖN: daha önce konmuş bir eşya, yeni eşyanın ÜSTÜNE denk geliyorsa (çıkıntının altına
+        # kaydırma) aynı kurallar geçerli — kırılganın/çantanın üstünde sert eşya kalmasın, ağır üstte olmasın.
+        if _rests_on(p.box, b):
+            if c.fragile_top and item.fragile:
+                return False
+            if c.soft_support and item.soft and not p.item.soft:
+                return False
+            if c.heavy_below and p.item.weight > item.weight + HEAVY_TOL_KG + 1e-9:
+                return False
     return True
 
 
@@ -163,8 +184,8 @@ def _new_extreme_points(b: Box, solids: Sequence[Box]) -> list[tuple[float, floa
 
 
 def default_order(items: Sequence[Item]) -> list[Item]:
-    """Başlangıç sırası: öncelikliler önce; kırılganlar sona; ağırdan hafife; büyükten küçüğe."""
-    return sorted(items, key=lambda it: (not it.priority, it.fragile, -it.weight, -it.volume, it.id))
+    """Başlangıç sırası: öncelikliler önce; kırılganlar ve yumuşaklar (çanta) sona; ağırdan hafife; büyükten küçüğe."""
+    return sorted(items, key=lambda it: (not it.priority, it.fragile, it.soft, -it.weight, -it.volume, it.id))
 
 
 MERITS = ("zyx", "yzx", "top")

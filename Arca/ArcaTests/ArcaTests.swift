@@ -112,11 +112,12 @@ struct PackServiceTests {
 
     @Test("İstek: eşya alanları servis adlarıyla eşleşir")
     func istek() throws {
-        let it = PackItem(name: "Bavul", en: 70, boy: 45, yukseklik: 28, agirlik: 18, kirilgan: true)
+        let it = PackItem(name: "Bavul", en: 70, boy: 45, yukseklik: 28, agirlik: 18, kirilgan: true, yumusak: true)
         let req = PackService.makeRequest(items: [it], trunk: PackPlan.demo.trunk, timeLimit: 1)
         let json = String(decoding: try JSONEncoder().encode(req), as: UTF8.self)
         #expect(json.contains("\"time_limit\":1"))
         #expect(json.contains("\"fragile\":true"))
+        #expect(json.contains("\"soft\":true"))
         #expect(json.contains("\"w\":70"))
     }
 
@@ -149,6 +150,7 @@ struct DemoItemsTests {
         s.addDemoItems()
         #expect(s.items.count == 16)
         #expect(Set(s.items.map(\.id)).count == 16)
-        #expect(s.items.filter(\.kirilgan).count == 2)
+        #expect(s.items.filter(\.kirilgan).count == 4)        // cam vazo + laptop çantası, iki kez
+        #expect(s.items.filter(\.yumusakMi).count == 4)       // sırt çantası + laptop çantası, iki kez
     }
 }

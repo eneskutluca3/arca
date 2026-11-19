@@ -9,7 +9,11 @@ geri kalanların sığacağı)."
    Kabin alanları genel binek araç için yaklaşık değerlerdir (aşağıda); ağır eşyalar
    ani frende tehlikeli olabileceği için kabine önerilmez.
 
-2) ÇIKARMA ÖNERİSİ (tüm sığmayan eşyalar; ağırlar için tek öneri türü)
+2) TAKAS ÖNERİSİ: bagajdaki hafif bir eşya kabine alınırsa sığmayan eşya bagaja sığıyor mu?
+   ("Ayakkabı kutusunu kabine al → vazo bagaja sığar.")
+3) ÇIKARMA ÖNERİSİ (yalnızca eşya kabine de konamıyorsa ve takas yoksa)
+   Mantıksız öneriler elenir: "mutlaka bagaja" eşyalar ve sığmayan eşyanın 2 katından büyük
+   eşyalar çıkarılmaz (küçük bir vazo için bavul çıkarılmaz).
    Bagaja konmuş eşyalardan bir tanesi (gerekirse iki tanesi) çıkarıldığında, sığmayan
    eşya DAHİL geri kalan her şey sığıyor mu? Sığıyorsa bu bir seçenektir.
    Seçenekler çıkarılan hacme göre küçükten büyüğe sıralanır; çıkarılan eşyanın
@@ -81,21 +85,37 @@ def suggest(items: Sequence[Item], trunk: Trunk, result: PackingResult, *,
     out: list[Suggestion] = []
     for u in result.unplaced:
         s = Suggestion(u.id, u.name, cabin_place=cabin_place(u))
-        others_unplaced = [x for x in result.unplaced if x.id != u.id]
-        for k in (1, 2):
-            cands = sorted(itertools.combinations(placed, k), key=lambda c: sum(x.volume for x in c))
-            for rem in cands:
-                if time.perf_counter() - start > time_budget or len(s.removals) >= max_options:
-                    break
-                rem_ids = {x.id for x in rem}
-                # u ve diğer her şey (öteki sığmayanlar hariç) sığmalı
-                rest = [x for x in placed if x.id not in rem_ids] + [u]
-                if _fits_all(rest, trunk, constraints, sa_iters):
-                    s.removals.append(RemovalOption(
-                        [x.id for x in rem], [x.name for x in rem],
-                        round(sum(x.volume for x in rem) / 1000, 1),
-                        [cabin_place(x) for x in rem]))
-            if s.removals:
+
+        def try_option(rem: tuple[Item, ...]) -> None:
+            rem_ids = {x.id for x in rem}
+            rest = [x for x in placed if x.id not in rem_ids] + [u]      # u ve geri kalan her şey sığmalı
+            if _fits_all(rest, trunk, constraints, sa_iters):
+                s.removals.append(RemovalOption(
+                    [x.id for x in rem], [x.name for x in rem],
+                    round(sum(x.volume for x in rem) / 1000, 1),
+                    [cabin_place(x) for x in rem]))
+
+        def out_of_budget() -> bool:
+            return time.perf_counter() - start > time_budget or len(s.removals) >= max_options
+
+        # Çıkarılabilecek adaylar: "mutlaka bagaja" denenler asla; sığmayan eşyadan çok büyük olanlar da
+        # önerilmez (küçük bir vazo için orta bavulu çıkarmak mantıksız).
+        movable = [x for x in placed if not x.priority and x.volume <= max(2 * u.volume, 15000)]
+        # 1) TAKAS: kabine konabilecek hafif bir eşyayı bagajdan al → u bagaja sığsın
+        for x in sorted((x for x in movable if cabin_place(x)), key=lambda x: x.volume):
+            if out_of_budget():
                 break
+            try_option((x,))
+        # 2) ÇIKARMA: yalnızca u kabine de konamıyorsa ve takas yoksa (1, gerekirse 2 eşya)
+        if s.cabin_place is None and not s.removals:
+            for k in (1, 2):
+                for rem in sorted(itertools.combinations(movable, k), key=lambda c: sum(x.volume for x in c)):
+                    if out_of_budget():
+                        break
+                    if any(cabin_place(x) for x in rem) and k == 1:
+                        continue   # bunlar takas olarak zaten denendi
+                    try_option(rem)
+                if s.removals:
+                    break
         out.append(s)
     return out

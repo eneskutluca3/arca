@@ -60,6 +60,7 @@ class Item:
     fragile: bool = False  # kırılgan → üste
     upright: bool = False  # dik durmalı → yüksekliği değişemez
     priority: bool = False  # kullanıcı "mutlaka bagaja" dedi → önce bunlar sığdırılır
+    soft: bool = False      # yumuşak (çanta vb.) → taşıyıcı yüzey olamaz; üstüne yalnızca yumuşak eşya
 
     @property
     def volume(self) -> float:

@@ -210,6 +210,7 @@ struct ItemListView: View {
                     if it.kirilgan { tag("Kırılgan", "wineglass") }
                     if it.dikDurmali { tag("Dik", "arrow.up.to.line") }
                     if it.oncelikli { tag("Öncelikli", "star.fill") }
+                    if it.yumusakMi { tag("Yumuşak", "bag") }
                 }
             }
         }
