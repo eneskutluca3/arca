@@ -210,7 +210,10 @@ struct PhotoMeasureView: View {
         let faceQ = facePts.map { SIMD2(Double($0.x), Double($0.y)) }
         guard let H = A4Measure.paperHomography(paper, flip: flip, camera: photo.camera),
               let s = A4Measure.faceSides(H, faceQ) else { return nil }
-        let err = photo.camera.flatMap { A4Measure.paperAspect(paper, camera: $0) }.map(A4Measure.aspectError)
+        var err: Double?
+        if let cam = photo.camera, let asp = A4Measure.paperAspect(paper, camera: cam) {
+            err = A4Measure.aspectError(asp)
+        }
         return (s, err)
     }
 

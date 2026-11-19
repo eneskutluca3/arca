@@ -53,9 +53,11 @@ struct HomographyTests {
         let pr = { (p: SIMD2<Double>) in Homography.apply(Hs, p)! }
         let paper = [SIMD2<Double>(0, 0), SIMD2(210, 0), SIMD2(210, 297), SIMD2(0, 297)].map(pr)
         let face = [SIMD2<Double>(0, 0), SIMD2(400, 0), SIMD2(400, 300), SIMD2(0, 300)].map(pr)
-        let yanlis = try #require(A4Measure.faceSides(try #require(A4Measure.paperHomography(paper)), face))
+        let H1 = try #require(A4Measure.paperHomography(paper))
+        let yanlis = try #require(A4Measure.faceSides(H1, face))
         #expect(abs(yanlis.a - 40) > 5)                     // yön yanlış → ölçü yanlış
-        let dogru = try #require(A4Measure.faceSides(try #require(A4Measure.paperHomography(paper, flip: true)), face))
+        let H2 = try #require(A4Measure.paperHomography(paper, flip: true))
+        let dogru = try #require(A4Measure.faceSides(H2, face))
         #expect(abs(dogru.a - 40) < 0.01)
         #expect(abs(dogru.b - 30) < 0.01)
     }
@@ -85,10 +87,12 @@ struct HomographyTests {
         #expect(A4Measure.aspectError(asp) < 1e-6)
 
         // Kamera bilgisi olmadan görünen kenarlar yanıltır …
-        let tahmin = try #require(A4Measure.faceSides(try #require(A4Measure.paperHomography(paper)), face))
+        let Hg = try #require(A4Measure.paperHomography(paper))
+        let tahmin = try #require(A4Measure.faceSides(Hg, face))
         #expect(abs(tahmin.a - 50) > 5)
         // … kamera bilgisiyle doğru: 50 × 40 cm
-        let s = try #require(A4Measure.faceSides(try #require(A4Measure.paperHomography(paper, camera: cam)), face))
+        let Hc = try #require(A4Measure.paperHomography(paper, camera: cam))
+        let s = try #require(A4Measure.faceSides(Hc, face))
         #expect(abs(s.a - 50) < 0.01)
         #expect(abs(s.b - 40) < 0.01)
     }
