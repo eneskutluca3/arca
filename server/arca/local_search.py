@@ -104,6 +104,7 @@ def local_search_pack(items: Sequence[Item], trunk: Trunk, *,
                       max_no_improve: int | None = None,
                       max_iters: int | None = None,
                       stop_when_all_fit: bool = False,
+                      polish_time: float | None = None,
                       seed: int = 0,
                       t0: float = 0.03, t1: float = 0.0005) -> PackingResult:
     start = time.perf_counter()
@@ -133,10 +134,17 @@ def local_search_pack(items: Sequence[Item], trunk: Trunk, *,
     cur_val = best_val = objective(best_res, total, prio_total, H)
     no_improve = 0
 
+    fit_at: float | None = None   # her şeyin ilk sığdığı an (s)
     while n >= 1:
         if stop_when_all_fit and len(best_res.placements) == n:
             break   # yalnızca "sığar mı?" sorusu soruluyorsa (öneriler) burada dur
         elapsed = time.perf_counter() - start
+        if polish_time is not None and len(best_res.placements) == n:
+            # SÜRE POLİTİKASI: zor durumda tüm süre "sığdırmaya" harcanır; her şey sığınca
+            # en fazla polish_time daha yalnızca planı doğallaştırmak için aranır, sonra durulur.
+            fit_at = elapsed if fit_at is None else fit_at
+            if elapsed - fit_at >= polish_time:
+                break
         if elapsed >= time_limit:
             break
         if max_no_improve is not None and no_improve >= max_no_improve:

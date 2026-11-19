@@ -84,7 +84,7 @@ struct HomographyTests {
 
         let asp = try #require(A4Measure.paperAspect(paper, camera: cam))
         #expect(abs(asp - 210.0 / 297.0) < 1e-6)                 // dik duran A4
-        #expect(A4Measure.aspectError(asp) < 1e-6)
+        #expect(A4Measure.aspectError(asp) < 1e-3)               // A4 tam √2 değil: 297/210 = 1,41429
 
         // Kamera bilgisi olmadan görünen kenarlar yanıltır …
         let Hg = try #require(A4Measure.paperHomography(paper))

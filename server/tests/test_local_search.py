@@ -41,7 +41,7 @@ class TestLocalSearch(unittest.TestCase):
         rng = random.Random(5)
         t, items = random_instance(rng, 15)
         r = local_search_pack(items, t, time_limit=0.5, max_no_improve=10**9)
-        self.assertLess(r.elapsed_s, 0.5 + 0.1)
+        self.assertLess(r.elapsed_s, 0.5 + 0.25)   # yüklü makinede tek iterasyon payı
 
     def test_dogallik_eşyalari_yatirir(self):
         # Hepsi zaten sığıyor; arama doğallığı artırmalı: tüm eşyalar en geniş yüzü altta

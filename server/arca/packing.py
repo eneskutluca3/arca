@@ -221,15 +221,19 @@ def extreme_point_pack(items: Sequence[Item], trunk: Trunk, *,
             pref = oris[orientation_pref[item.id] % len(oris)]
             passes = [[pref], oris]           # önce tercih edilen yön, olmazsa hepsi
         best: tuple[tuple[float, float, float], Box] | None = None
+        W, D, H = trunk.W + EPS, trunk.D + EPS, trunk.H + EPS
         for cand_oris in passes:
-            for (x, y, z) in eps:
-                for (dx, dy, dz) in cand_oris:
-                    score = _score(merit, x, y, z, dz)
-                    if best is not None and score >= best[0]:
-                        continue
-                    b = Box(x, y, z, dx, dy, dz)
-                    if is_valid_position(b, item, trunk, result.placements, constraints):
-                        best = (score, b)
+            # Adaylar puana göre SIRALANIR; kurallara uyan ilk aday zaten en iyisidir → geri kalanı
+            # denetlenmez (sonuç aynı, kural denetimi sayısı çok azalır). Bagaja sığmayanlar ucuzca elenir.
+            # eşitlikte yön listesindeki sıra korunur (k): önce tercih edilen / en yatık yön
+            cands = sorted((_score(merit, x, y, z, dz), k, x, y, z, dx, dy, dz)
+                           for (x, y, z) in eps for k, (dx, dy, dz) in enumerate(cand_oris)
+                           if x + dx <= W and y + dy <= D and z + dz <= H)
+            for score, _k, x, y, z, dx, dy, dz in cands:
+                b = Box(x, y, z, dx, dy, dz)
+                if is_valid_position(b, item, trunk, result.placements, constraints):
+                    best = (score, b)
+                    break
             if best is not None:
                 break
         if best is None:

@@ -23,7 +23,7 @@ class TestSuggest(unittest.TestCase):
     def test_kucuk_esya_icin_buyuk_esya_cikarilmaz(self):
         """Hafif, küçük bir eşya için önce kabin; bagajdan yalnızca kabine konabilecek hafif eşyalar
         (takas) önerilir — bavul ya da kendisinden çok büyük bir eşyayı çıkarmak önerilmez."""
-        r = local_search_pack(DEMO, DEMO_TRUNK, time_limit=1.0)
+        r = local_search_pack(DEMO, DEMO_TRUNK, time_limit=10, max_iters=3000, seed=0)
         self.assertEqual([u.name for u in r.unplaced], ["Kırılgan kutu"])
         s = suggest(DEMO, DEMO_TRUNK, r, time_budget=5.0)
         self.assertEqual(len(s), 1)
@@ -42,11 +42,11 @@ class TestSuggest(unittest.TestCase):
         self.assertFalse(any("Bavul" in o.remove_names for o in s[0].removals))
 
     def test_onerilen_cikarma_gercekten_sigar(self):
-        r = local_search_pack(DEMO, DEMO_TRUNK, time_limit=1.0)
+        r = local_search_pack(DEMO, DEMO_TRUNK, time_limit=10, max_iters=3000, seed=0)
         s = suggest(DEMO, DEMO_TRUNK, r, time_budget=5.0)
         for opt in s[0].removals:
             rest = [i for i in DEMO if i.id not in opt.remove_ids]
-            self.assertFalse(local_search_pack(rest, DEMO_TRUNK, time_limit=1.0).unplaced)
+            self.assertFalse(local_search_pack(rest, DEMO_TRUNK, time_limit=10, max_iters=3000, seed=0).unplaced)
 
     def test_hepsi_sigarsa_oneri_yok(self):
         t = Trunk("t", 100, 100, 100)

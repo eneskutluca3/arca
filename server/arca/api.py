@@ -56,7 +56,7 @@ class ItemIn(BaseModel):
 class PackRequest(BaseModel):
     trunk: TrunkIn
     items: list[ItemIn]
-    time_limit: float = Field(default=1.0, gt=0, le=2.5,
+    time_limit: float = Field(default=2.0, gt=0, le=2.5,
                               description="tavlama süre bütçesi (s); H2 için ≤ 2,5")
     suggestions: bool = Field(default=True, description="sığmayanlar için öneri üret (H6)")
 
@@ -115,12 +115,13 @@ def pack(req: PackRequest) -> PackResponse:
     trunk = Trunk(req.trunk.name, req.trunk.W, req.trunk.D, req.trunk.H,
                   tuple(Box(o.x, o.y, o.z, o.dx, o.dy, o.dz) for o in req.trunk.obstacles))
     items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright, i.priority, i.soft) for i in req.items]
-    result = local_search_pack(items, trunk, time_limit=req.time_limit)
+    # Zor (çok dolu) bagajda süre sığdırmaya harcanır; her şey sığınca en fazla 0,5 s doğallaştırılır.
+    result = local_search_pack(items, trunk, time_limit=req.time_limit, polish_time=min(0.5, req.time_limit))
     sugg, sugg_ms = [], 0.0
     if req.suggestions and result.unplaced:
         import time
         t0 = time.perf_counter()
-        sugg = suggest(items, trunk, result, time_budget=1.5)
+        sugg = suggest(items, trunk, result, time_budget=0.8)   # plan + öneri toplamı < 3 s (H2)
         sugg_ms = (time.perf_counter() - t0) * 1000
     return PackResponse(
         placements=[PlacementOut(step=p.step, item_id=p.item.id, name=p.item.name,

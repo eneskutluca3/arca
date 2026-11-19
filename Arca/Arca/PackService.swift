@@ -63,7 +63,7 @@ struct PackService {
     }
 
     /// Eşyaları gönderir, planı döndürür.
-    func pack(items: [PackItem], trunk: TrunkShape, timeLimit: Double = 1.0) async throws -> PackPlan {
+    func pack(items: [PackItem], trunk: TrunkShape, timeLimit: Double = 2.0) async throws -> PackPlan {
         var req = request("pack")
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")

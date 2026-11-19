@@ -1,0 +1,236 @@
+{
+ "duster": {
+  "trunk": {
+   "name": "Dacia Duster (3. nesil)",
+   "W": 100,
+   "D": 66.5,
+   "H": 70.6,
+   "obstacles": []
+  },
+  "resp": {
+   "placements": [
+    {
+     "step": 1,
+     "item_id": "i0",
+     "name": "Büyük bavul",
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "dx": 70.0,
+     "dy": 45.0,
+     "dz": 28.0
+    },
+    {
+     "step": 2,
+     "item_id": "i2",
+     "name": "Sırt çantası",
+     "x": 70.0,
+     "y": 0.0,
+     "z": 0.0,
+     "dx": 30.0,
+     "dy": 20.0,
+     "dz": 45.0
+    },
+    {
+     "step": 3,
+     "item_id": "i1",
+     "name": "Orta bavul",
+     "x": 0.0,
+     "y": 0.0,
+     "z": 28.0,
+     "dx": 40.0,
+     "dy": 60.0,
+     "dz": 25.0
+    },
+    {
+     "step": 4,
+     "item_id": "i7",
+     "name": "Market kolisi",
+     "x": 40.0,
+     "y": 0.0,
+     "z": 28.0,
+     "dx": 30.0,
+     "dy": 40.0,
+     "dz": 30.0
+    },
+    {
+     "step": 5,
+     "item_id": "i3",
+     "name": "Su kasası",
+     "x": 70.0,
+     "y": 20.0,
+     "z": 0.0,
+     "dx": 27.0,
+     "dy": 40.0,
+     "dz": 30.0
+    },
+    {
+     "step": 6,
+     "item_id": "i4",
+     "name": "Cam vazo kutusu",
+     "x": 70.0,
+     "y": 20.0,
+     "z": 30.0,
+     "dx": 30.0,
+     "dy": 30.0,
+     "dz": 30.0
+    },
+    {
+     "step": 7,
+     "item_id": "i6",
+     "name": "Ayakkabı kutusu",
+     "x": 0.0,
+     "y": 0.0,
+     "z": 53.0,
+     "dx": 35.0,
+     "dy": 22.0,
+     "dz": 13.0
+    },
+    {
+     "step": 8,
+     "item_id": "i5",
+     "name": "Laptop çantası",
+     "x": 40.0,
+     "y": 0.0,
+     "z": 58.0,
+     "dx": 30.0,
+     "dy": 42.0,
+     "dz": 8.0
+    }
+   ],
+   "unplaced": [],
+   "volume_utilization": 0.6191612174913205,
+   "elapsed_ms": 1000.1312509994023,
+   "algorithm": "extreme-point + simulated-annealing",
+   "iterations": 2240,
+   "suggestions": [],
+   "suggestions_ms": 0.0
+  }
+ },
+ "kucuk": {
+  "trunk": {
+   "name": "Küçük hatchback (sıkışık örnek)",
+   "W": 100,
+   "D": 75,
+   "H": 52,
+   "obstacles": [
+    {
+     "x": 0,
+     "y": 20,
+     "z": 0,
+     "dx": 5,
+     "dy": 35,
+     "dz": 25
+    },
+    {
+     "x": 95,
+     "y": 20,
+     "z": 0,
+     "dx": 5,
+     "dy": 35,
+     "dz": 25
+    }
+   ]
+  },
+  "resp": {
+   "placements": [
+    {
+     "step": 1,
+     "item_id": "i1",
+     "name": "Orta bavul",
+     "x": 5.0,
+     "y": 0.0,
+     "z": 0.0,
+     "dx": 60.0,
+     "dy": 25.0,
+     "dz": 40.0
+    },
+    {
+     "step": 2,
+     "item_id": "i0",
+     "name": "Büyük bavul",
+     "x": 65.0,
+     "y": 0.0,
+     "z": 0.0,
+     "dx": 28.0,
+     "dy": 70.0,
+     "dz": 45.0
+    },
+    {
+     "step": 3,
+     "item_id": "i7",
+     "name": "Market kolisi",
+     "x": 5.0,
+     "y": 25.0,
+     "z": 0.0,
+     "dx": 30.0,
+     "dy": 40.0,
+     "dz": 30.0
+    },
+    {
+     "step": 4,
+     "item_id": "i3",
+     "name": "Su kasası",
+     "x": 35.0,
+     "y": 25.0,
+     "z": 0.0,
+     "dx": 27.0,
+     "dy": 40.0,
+     "dz": 30.0
+    },
+    {
+     "step": 5,
+     "item_id": "i6",
+     "name": "Ayakkabı kutusu",
+     "x": 5.0,
+     "y": 25.0,
+     "z": 30.0,
+     "dx": 13.0,
+     "dy": 35.0,
+     "dz": 22.0
+    },
+    {
+     "step": 6,
+     "item_id": "i5",
+     "name": "Laptop çantası",
+     "x": 0.0,
+     "y": 65.0,
+     "z": 0.0,
+     "dx": 42.0,
+     "dy": 8.0,
+     "dz": 30.0
+    },
+    {
+     "step": 7,
+     "item_id": "i2",
+     "name": "Sırt çantası",
+     "x": 18.0,
+     "y": 25.0,
+     "z": 30.0,
+     "dx": 45.0,
+     "dy": 30.0,
+     "dz": 20.0
+    }
+   ],
+   "unplaced": [
+    {
+     "item_id": "i4",
+     "name": "Cam vazo kutusu"
+    }
+   ],
+   "volume_utilization": 0.6916459016393443,
+   "elapsed_ms": 1000.4574169997795,
+   "algorithm": "extreme-point + simulated-annealing",
+   "iterations": 1393,
+   "suggestions": [
+    {
+     "item_id": "i4",
+     "item_name": "Cam vazo kutusu",
+     "cabin_place": "Ön yolcu ayak boşluğu",
+     "removals": []
+    }
+   ],
+   "suggestions_ms": 434.4115839994629
+  }
+ }
+}
