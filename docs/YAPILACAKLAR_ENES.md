@@ -5,7 +5,7 @@ Biten işler [x] ile işaretlenir. Sıra önemlidir: üstteki işler önce.
 Kural: Hiçbir madde atlanmaz; ertelenen iş bu listede kalır ve haftalık özette hatırlatılır.
 
 ## Öncelikli (kod doğrulaması — kısa)
-- [ ] **H5 kodu (19.11):** Xcode'da **Cmd + U** → 20 iOS testi yeşil mi? (eski 9 hata da kaybolmalı). Sonra ▶ → ⚙︎ → "Araç veritabanından seç" → bir araç seç → plan o bagajla çıkıyor mu?
+- [x] **H5 kodu (19.11):** (19.11: derleme düzeldi, testler geçti) Xcode'da **Cmd + U** → 20 iOS testi yeşil mi? (eski 9 hata da kaybolmalı). Sonra ▶ → ⚙︎ → "Araç veritabanından seç" → bir araç seç → plan o bagajla çıkıyor mu?
 - [x] **Xcode'da derleme + testler:** (12.11: 10 test geçti) Developer → arca → Arca → Arca.xcodeproj aç; cihaz: iPhone 18 Pro simülatörü; **Cmd + U** → 10 test yeşil mi? (Kırmızı varsa ekran görüntüsü)
 - [ ] **Simülatörde deneme:** ▶ → + → Elle ekle → bir eşya ekle → listede görünüyor mu?
 - [x] **Öncelik + öneri denemesi (simülatör):** (19.11: öneri kartı çalışıyor; öncelik anahtarı formda var) Elle eşya eklerken "Mutlaka bagaja" anahtarı görünüyor mu? 3B plan ekranında "Kırılgan kutu bagaja sığmadı" kartı ve öneriler görünüyor mu?
