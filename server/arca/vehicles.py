@@ -34,7 +34,18 @@ YUKSEKLIK_TANIMI = {
     "raf_alti": "bagaj rafı / örtüsü altına kadar",
     "bagaj_agzi": "bagaj ağzı (açıklık) yüksekliği",
     "yukleme_yuksekligi": "üreticinin 'load height' değeri (taban → tavan)",
+    "hacimden_tahmin": "üretici yükseklik vermemiş; H = 0.93 × V / (L·G) ile tahmin (kendi ölçümle doğrulanmalı)",
 }
+
+# Yükseklik tahmini için güvenlik katsayısı. Yüksekliği bilinen ve hacmi verilen 6 araçta
+# V/(L·G) ÷ gerçek H oranı 0.51–1.07 çıktı (experiments/H5/yukseklik_tahmini.py). Tahmin çoğunlukla
+# gerçekten düşük (güvenli taraf); en kötü durumu (1.07, Talisman) kapatmak için 1/1.07 ≈ 0.93 ile çarpılır.
+TAHMIN_KATSAYI = 0.93
+
+
+def tahmini_yukseklik(uzunluk_cm: float, genislik_cm: float, hacim_l: float) -> float:
+    """VDA hacmi ve taban ölçülerinden güvenli tarafta kalan yükseklik tahmini (cm, 0.1 yuvarlı)."""
+    return round(TAHMIN_KATSAYI * hacim_l * 1000.0 / (uzunluk_cm * genislik_cm), 1)
 KAYNAK_TURU = {
     "uretici_kilavuz": "üretici kullanım kılavuzu",
     "uretici_teknik_sayfa": "üretici teknik ölçü sayfası",
@@ -115,6 +126,12 @@ def validate(vehicles: list[Vehicle]) -> list[str]:
             val = getattr(v, alan)
             if not lo <= val <= hi:
                 errors.append(f"{p} {alan}={val} makul aralığın ({lo}–{hi}) dışında")
+        if v.yukseklik_tanimi == "hacimden_tahmin":
+            if v.hacim_l is None:
+                errors.append(f"{p} hacimden tahmin için hacim gerekli")
+            elif abs(v.yukseklik_cm - tahmini_yukseklik(v.uzunluk_cm, v.genislik_dar_cm, v.hacim_l)) > 0.05:
+                errors.append(f"{p} tahmini yükseklik formülle uyuşmuyor "
+                              f"(beklenen {tahmini_yukseklik(v.uzunluk_cm, v.genislik_dar_cm, v.hacim_l)})")
         if v.genislik_max_cm is not None and v.genislik_max_cm < v.genislik_dar_cm:
             errors.append(f"{p} en geniş ölçü en dar ölçüden küçük")
         if v.hacim_l is not None and not 100 <= v.hacim_l <= 1000:

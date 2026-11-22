@@ -22,7 +22,7 @@ struct Vehicle: Identifiable, Hashable, Sendable {
     let genislikDar: Double      // cm, davlumbazlar arası / en dar
     let genislikMax: Double?     // cm, en geniş yer (yalnızca bilgi)
     let yukseklik: Double        // cm
-    let yukseklikTanimi: String  // raf_alti | bagaj_agzi | yukleme_yuksekligi
+    let yukseklikTanimi: String  // raf_alti | bagaj_agzi | yukleme_yuksekligi | hacimden_tahmin
     let hacim: Double?           // litre (VDA), varsa
     let kaynakTuru: String
     let kaynakURL: String
@@ -41,6 +41,7 @@ struct Vehicle: Identifiable, Hashable, Sendable {
         switch yukseklikTanimi {
         case "raf_alti": return "yükseklik: bagaj rafı altına kadar"
         case "bagaj_agzi": return "yükseklik: bagaj ağzı açıklığı"
+        case "hacimden_tahmin": return "yükseklik: hacimden tahmin — ölçmen önerilir"
         case "yukleme_yuksekligi": return "yükseklik: üreticinin yükleme yüksekliği (raf yokken)"
         default: return "yükseklik: \(yukseklikTanimi)"
         }

@@ -6,7 +6,8 @@ from pathlib import Path
 
 from arca.models import Item
 from arca.packing import extreme_point_pack
-from arca.vehicles import MIN_KAYIT, build_sqlite, load_csv, read_sqlite, validate
+from arca.vehicles import (MIN_KAYIT, TAHMIN_KATSAYI, build_sqlite, load_csv, read_sqlite,
+                           tahmini_yukseklik, validate)
 
 
 class TestVehicleData(unittest.TestCase):
@@ -54,6 +55,25 @@ class TestVehicleData(unittest.TestCase):
             self.assertEqual((t.W, t.D, t.H), (v.genislik_dar_cm, v.uzunluk_cm, v.yukseklik_cm))
             r = extreme_point_pack([bavul], t)
             self.assertEqual(len(r.placements), 1, v.id)
+
+    def test_hacimden_tahmin_guvenli_tarafta(self):
+        """Yüksekliği bilinen araçlarda tahmin (0.93 × V/(L·G)) gerçek yüksekliği aşmamalı."""
+        bilinen = [v for v in self.vehicles if v.hacim_l and v.yukseklik_tanimi != "hacimden_tahmin"]
+        self.assertGreaterEqual(len(bilinen), 5)
+        for v in bilinen:
+            t = TAHMIN_KATSAYI * v.hacim_l * 1000 / (v.uzunluk_cm * v.genislik_dar_cm)
+            self.assertLessEqual(t, v.yukseklik_cm + 0.05, v.id)
+
+    def test_tahmin_kayitlari_formulle_uyusur(self):
+        tahminler = [v for v in self.vehicles if v.yukseklik_tanimi == "hacimden_tahmin"]
+        self.assertTrue(tahminler)
+        for v in tahminler:
+            self.assertEqual(v.yukseklik_cm, tahmini_yukseklik(v.uzunluk_cm, v.genislik_dar_cm, v.hacim_l))
+        diger = [v for v in self.vehicles if v.id != tahminler[0].id]
+        bozuk = [replace(tahminler[0], yukseklik_cm=tahminler[0].yukseklik_cm + 5)] + diger
+        self.assertTrue(any("tahmini yükseklik" in h for h in validate(bozuk)))
+        hacimsiz = [replace(tahminler[0], hacim_l=None)] + diger
+        self.assertTrue(any("hacim gerekli" in h for h in validate(hacimsiz)))
 
 
 if __name__ == "__main__":
