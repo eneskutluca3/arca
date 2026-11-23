@@ -3,9 +3,9 @@
 //  Arca
 //
 //  3B bagaj sahnesi: gerçekçi bagaj (halı taban, duvarlar, arka koltuk, eşik, davlumbaz kaplamaları),
-//  türüne göre çizilen eşyalar (bavul, koli, çanta) ve bagaj ağzından kayarak giriş animasyonu.
+//  türüne göre çizilen eşyalar (bavul, koli, çanta), hedef "hayaleti" ve yükleme animasyonu.
 //
-//  Animasyon gerçek yükleme yolunu gösterir: eşya ağızdan düz itilerek yerine girer.
+//  Animasyon gerçek yükleme hareketini gösterir: eşya kaldırılır, ağızdan düz itilir, yerine bırakılır.
 //  Algoritmadaki "yükleme sırası" kuralı bu yolun hep açık olmasını garanti eder.
 //
 
@@ -128,7 +128,7 @@ enum TrunkSceneBuilder {
             root.addChildNode(n)
         }
 
-        // Eşyalar
+        // Eşyalar + her eşyanın hedef "hayaleti" (nereye gideceğini önceden gösteren saydam kutu)
         for b in plan.boxes {
             let color = palette[(b.step - 1) % palette.count]
             let n = itemNode(b, color: color)
@@ -136,6 +136,20 @@ enum TrunkSceneBuilder {
             n.position = center(b)
             n.isHidden = true
             root.addChildNode(n)
+
+            let gm = SCNMaterial()
+            gm.lightingModel = .constant
+            gm.diffuse.contents = color
+            gm.transparency = 0.22
+            gm.isDoubleSided = true
+            gm.writesToDepthBuffer = false
+            let ghost = box(b.dx / 100 - 0.004, b.dz / 100 - 0.004, b.dy / 100 - 0.004, chamfer: 0.004, gm)
+            ghost.name = "ghost-\(b.step)"
+            ghost.position = center(b)
+            ghost.castsShadow = false
+            ghost.isHidden = true
+            ghost.renderingOrder = 10
+            root.addChildNode(ghost)
         }
 
         // Işıklar
@@ -249,38 +263,99 @@ enum TrunkSceneBuilder {
 
     // MARK: - Adım gösterimi ve animasyon
 
-    /// `upTo` adımına kadar olan eşyaları gösterir. `animateStep` verilirse o eşya
-    /// bagaj ağzının dışından kayarak yerine girer.
-    static func show(scene: SCNScene, plan: PackPlan, upTo: Int, animateStep: Int?) {
+    /// Adım değişimi: bir sonraki eşya yüklenir (enter) ya da son eşya geri çıkarılır (exit).
+    enum StepAnimation: Equatable {
+        case enter(Int)
+        case exit(Int)
+    }
+
+    /// Bir eşyanın yüklenme animasyonunun süresi (s). Oynatma bu süreye göre ilerler.
+    static func enterDuration(speed: Double) -> Double { 1.25 / speed }
+    /// Eşyanın yerine oturduğu an (s) — titreşim bu anda verilir.
+    static func landTime(speed: Double) -> Double { 1.08 / speed }
+
+    /// `upTo` adımına kadar olan eşyaları gösterir.
+    ///
+    /// YÜKLEME HAREKETİ (gerçekte bir insanın yaptığı gibi):
+    ///   0. Hedef: eşyanın gideceği yerde saydam bir "hayalet" belirir.
+    ///   1. Kaldırma: eşya bagajın arkasında, yerden biraz yüksekte belirir; hafif öne eğik
+    ///      tutularak bagaj ağzının hizasına kaldırılır.
+    ///   2. İtme: ağızdan düz içeri, yerinin birkaç cm üstünden itilir; bu sırada eğim düzelir.
+    ///      (Algoritmadaki "yükleme sırası" kuralı bu yolun hep açık olmasını garanti eder.)
+    ///   3. Bırakma: yerine indirilir, küçük bir "oturma" esnemesi yapar; hayalet kaybolur.
+    /// Geri adımda (exit) aynı yol tersinden izlenir: eşya kaldırılır, dışarı çekilir, kaybolur.
+    static func show(scene: SCNScene, plan: PackPlan, upTo: Int, animation: StepAnimation?, speed: Double = 1) {
         let D = plan.trunk.D / 100
+        let H = plan.trunk.H / 100
+        let k = 1 / max(speed, 0.1)
         for b in plan.boxes {
             guard let n = scene.rootNode.childNode(withName: "item-\(b.step)", recursively: false) else { continue }
+            let ghost = scene.rootNode.childNode(withName: "ghost-\(b.step)", recursively: false)
             let final = center(b)
             n.removeAllActions()
-            if b.step > upTo {
-                n.isHidden = true
-                n.position = final
-                continue
-            }
-            n.isHidden = false
+            ghost?.removeAllActions()
+            ghost?.isHidden = true
+            n.eulerAngles = SCNVector3(0, 0, 0)
+            n.scale = SCNVector3(1, 1, 1)
+            n.opacity = 1
+
             let current = (b.step == upTo)
             if let main = n.childNode(withName: "main", recursively: false) {
                 main.geometry?.firstMaterial?.emission.contents = current ? UIColor(white: 0.18, alpha: 1) : UIColor.black
             }
             n.childNode(withName: "badge", recursively: false)?.isHidden = !current
 
-            if animateStep == b.step {
-                let lift = Float(0.06)
-                let start = SCNVector3(final.x, final.y + lift, Float(D + 0.55))
-                n.position = start
-                let slide = SCNAction.move(to: SCNVector3(final.x, final.y + lift, final.z), duration: 0.6)
-                slide.timingMode = .easeOut
-                let drop = SCNAction.move(to: final, duration: 0.22)
-                drop.timingMode = .easeIn
-                n.runAction(.sequence([slide, drop]))
-            } else {
+            // yol noktaları
+            let lift = Float(min(0.04, max(0.0, H - (b.z + b.dz) / 100)))      // tavana/rafa çarpmasın
+            let carried = SCNVector3(final.x, final.y + lift, final.z)            // yerinin hemen üstü
+            let mouth = SCNVector3(final.x, final.y + lift, Float(D + b.dy / 200 + 0.06))   // ağzın dışı
+            let ground = SCNVector3(final.x, max(Float(b.dz / 200 + 0.02), final.y - 0.25), Float(D + b.dy / 200 + 0.45))
+            let tilt = Float(-0.14)                                               // taşırken öne eğik (~8°)
+
+            if case .exit(let s) = animation, s == b.step {
+                n.isHidden = false
                 n.position = final
+                let up = SCNAction.move(to: carried, duration: 0.18 * k); up.timingMode = .easeOut
+                let out = SCNAction.group([SCNAction.move(to: mouth, duration: 0.5 * k),
+                                           SCNAction.rotateTo(x: CGFloat(tilt), y: 0, z: 0, duration: 0.5 * k)])
+                out.timingMode = .easeInEaseOut
+                let away = SCNAction.group([SCNAction.move(to: ground, duration: 0.3 * k), SCNAction.fadeOut(duration: 0.3 * k)])
+                n.runAction(.sequence([up, out, away, .hide(), .move(to: final, duration: 0), .fadeIn(duration: 0),
+                                       .rotateTo(x: 0, y: 0, z: 0, duration: 0)]))
+                continue
             }
+            if b.step > upTo {
+                n.isHidden = true
+                n.position = final
+                continue
+            }
+            n.isHidden = false
+            guard case .enter(let s) = animation, s == b.step else {
+                n.position = final
+                continue
+            }
+            // 0. hedef hayaleti
+            if let g = ghost {
+                g.opacity = 0
+                g.isHidden = false
+                g.runAction(.sequence([.fadeOpacity(to: 1, duration: 0.2 * k), .wait(duration: 0.85 * k),
+                                       .fadeOut(duration: 0.25 * k), .hide()]))
+            }
+            // 1–3. kaldır → it → bırak → otur
+            n.position = ground
+            n.opacity = 0
+            n.eulerAngles = SCNVector3(tilt, 0, 0)
+            let raise = SCNAction.group([SCNAction.fadeIn(duration: 0.15 * k), SCNAction.move(to: mouth, duration: 0.35 * k)])
+            raise.timingMode = .easeOut
+            let push = SCNAction.group([SCNAction.move(to: carried, duration: 0.55 * k),
+                                        SCNAction.rotateTo(x: 0, y: 0, z: 0, duration: 0.55 * k)])
+            push.timingMode = .easeInEaseOut
+            let drop = SCNAction.move(to: final, duration: 0.18 * k)
+            drop.timingMode = .easeIn
+            let settleDown = SCNAction.scale(to: 0.97, duration: 0.07 * k)
+            let settleUp = SCNAction.scale(to: 1.0, duration: 0.1 * k)
+            settleUp.timingMode = .easeOut
+            n.runAction(.sequence([raise, push, drop, settleDown, settleUp]))
         }
     }
 }

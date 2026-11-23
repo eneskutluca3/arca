@@ -12,11 +12,13 @@
 
 import SwiftUI
 import SceneKit
+import UIKit
 
 struct PlanView: View {
     let plan: PackPlan
     @State private var step: Int = 0          // 0 = boş bagaj
     @State private var playing = false
+    @State private var speed: Double = 1.0     // 0,5× / 1× / 2×
     @State private var scene: SCNScene
     @State private var camera: SCNNode
 
@@ -37,10 +39,19 @@ struct PlanView: View {
                           options: [.allowsCameraControl])
                     .background(LinearGradient(colors: [Color(white: 0.16), Color(white: 0.08)],
                                                startPoint: .top, endPoint: .bottom))
-                    .onAppear { TrunkSceneBuilder.show(scene: scene, plan: plan, upTo: step, animateStep: nil) }
+                    .onAppear { TrunkSceneBuilder.show(scene: scene, plan: plan, upTo: step, animation: nil) }
                     .onChange(of: step) { old, new in
-                        TrunkSceneBuilder.show(scene: scene, plan: plan, upTo: new,
-                                               animateStep: new > old ? new : nil)
+                        // tek adım ileri → eşya yüklenir; tek adım geri → son eşya çıkarılır; atlama → anında
+                        let anim: TrunkSceneBuilder.StepAnimation? =
+                            new == old + 1 ? .enter(new) : (new == old - 1 ? .exit(old) : nil)
+                        TrunkSceneBuilder.show(scene: scene, plan: plan, upTo: new, animation: anim, speed: speed)
+                        if case .enter(_)? = anim {
+                            let landing = TrunkSceneBuilder.landTime(speed: speed)
+                            Task {
+                                try? await Task.sleep(for: .seconds(landing))
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()   // eşya yerine oturdu
+                            }
+                        }
                     }
 
                 legend
@@ -54,7 +65,9 @@ struct PlanView: View {
             guard playing else { return }
             if step >= total { step = 0 }
             while playing && step < total {
-                try? await Task.sleep(for: .milliseconds(step == 0 ? 300 : 1100))
+                // bir sonraki eşya, öncekinin animasyonu bitince (+ kısa bir duraklama) yüklenir
+                let wait = step == 0 ? 0.3 : TrunkSceneBuilder.enterDuration(speed: speed) + 0.3 / speed
+                try? await Task.sleep(for: .seconds(wait))
                 if !playing { break }
                 step += 1
             }
@@ -96,12 +109,24 @@ struct PlanView: View {
             }
             .frame(minHeight: 44)
 
-            // İlerleme çubuğu
+            // Adım kaydırıcısı: sürükleyerek istenen adıma gidilir
             if total > 0 {
-                ProgressView(value: Double(step), total: Double(total))
+                Slider(value: Binding(get: { Double(step) },
+                                      set: { v in playing = false; step = Int(v.rounded()) }),
+                       in: 0...Double(total), step: 1)
                     .tint(.accentColor)
+                    .accessibilityLabel("Yükleme adımı")
 
                 HStack(spacing: 28) {
+                    Button {
+                        speed = speed >= 2 ? 0.5 : speed * 2
+                    } label: {
+                        Text(speed == 0.5 ? "0,5×" : (speed == 1 ? "1×" : "2×"))
+                            .font(.subheadline.monospacedDigit().bold())
+                            .frame(width: 44)
+                    }
+                    .accessibilityLabel("Animasyon hızı")
+
                     Button { playing = false; step = max(0, step - 1) } label: {
                         Image(systemName: "backward.fill").font(.title2)
                     }
@@ -116,6 +141,13 @@ struct PlanView: View {
                         Image(systemName: "forward.fill").font(.title2)
                     }
                     .disabled(step == total)
+
+                    Button { playing = false; step = 0 } label: {
+                        Image(systemName: "arrow.counterclockwise").font(.title3)
+                    }
+                    .frame(width: 44)
+                    .disabled(step == 0)
+                    .accessibilityLabel("Baştan başla")
                 }
             }
 

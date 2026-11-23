@@ -1,12 +1,15 @@
-"""Benzetimli tavlama (simulated annealing) ile uç nokta sezgiselinin iyileştirilmesi.
+"""Benzetimli tavlama (simulated annealing) ile yerleştirme sırasının ve yönlerin aranması.
 
 FİKİR
 -----
-Uç nokta sezgiseli deterministiktir: aynı girdiyle hep aynı planı üretir. Planı
-belirleyen üç "gen" vardır; arama bunları değiştirerek daha iyi planlar arar:
+Kod çözücüler (uç nokta sezgiseli: packing.py, maksimal boş alanlar: ems.py) deterministiktir:
+aynı girdiyle hep aynı planı üretir. Planı belirleyen üç "gen" vardır; arama bunları değiştirerek
+daha iyi planlar arar:
     1. Eşya SIRASI                 (n! olasılık)
     2. Her eşyanın TERCİH EDİLEN YÖNÜ (en fazla 6 yön)
-    3. PUAN KURALI                  ("zyx", "yzx", "top")
+    3. KOD ÇÖZÜCÜ                   (uç nokta: "zyx", "yzx", "top";  EMS: "e_zyx", "e_yzx")
+       Başlangıçta hepsi denenir; arama sırasında varsayılan olarak EMS kipleri arasında geçilir
+       (yoğun kurallı örneklerde EMS daha başarılı ve ~3 kat hızlı; experiments/yogun/GELISTIRME.md).
 Her aday gen dizisi, sezgisel yeniden çalıştırılarak değerlendirilir. Kısıtlar her
 çalıştırmada aynen uygulandığından bulunan her çözüm geçerlidir.
 
@@ -14,7 +17,7 @@ KOMŞULUK (bir adımda biri rastgele uygulanır)
     swap   : iki eşyanın sırasını değiştir
     insert : bir eşyayı alıp başka konuma taşı
     rotate : bir eşyanın tercih edilen yönünü değiştir
-    merit  : puan kuralını değiştir (düşük olasılıkla)
+    merit  : kod çözücüyü değiştir (düşük olasılıkla)
 
 AMAÇ (sözlük sıralı, lexicographic):
        f = ( öncelikli eşyaların yerleşen hacmi,  yerleşen toplam hacim,  doğallık )
@@ -29,10 +32,11 @@ KABUL (Metropolis kuralı):  Δ = f(yeni) − f(mevcut)
     Δ ≥ 0  → her zaman kabul
     Δ < 0  → e^(Δ / T) olasılıkla kabul
 SICAKLIK: T, T0'dan T1'e süre boyunca geometrik azalır:  T(t) = T0 · (T1/T0)^(t / süre)
+    T0 = 0,01 , T1 = T0/60 (yoğun örneklerde 0,01 / 0,03 / 0,08 / 0,2 denendi; en iyisi 0,01).
     Başta kötü adımları da kabul ederek yerel optimumdan kaçar, sona doğru
     yalnızca iyileştirmeleri kabul eder (yerel aramaya dönüşür).
 
-BAŞLANGIÇ: Her puan kuralı varsayılan sırayla denenir; en iyisinden başlanır.
+BAŞLANGIÇ: Her kod çözücü varsayılan sırayla denenir; en iyisinden başlanır.
 DURMA: süre dolunca, deneme sınırına (max_iters) ulaşınca ya da tüm eşyalar yerleşince.
 max_iters verilirse sonuç makinenin hızından bağımsız, tamamen tekrarlanabilir olur.
 """
@@ -44,7 +48,10 @@ import time
 from typing import Sequence
 
 from .models import Item, PackingResult, Trunk
+from .ems import EMS_MODES, ems_pack
 from .packing import MERITS, Constraints, default_order, extreme_point_pack, support_fraction
+
+ALL_MODES = MERITS + EMS_MODES   # başlangıçta hepsi denenir
 
 
 def naturalness(r: PackingResult, trunk_height: float | None = None) -> float:
@@ -106,7 +113,9 @@ def local_search_pack(items: Sequence[Item], trunk: Trunk, *,
                       stop_when_all_fit: bool = False,
                       polish_time: float | None = None,
                       seed: int = 0,
-                      t0: float = 0.03, t1: float = 0.0005) -> PackingResult:
+                      modes: Sequence[str] = EMS_MODES,
+                      init_modes: Sequence[str] = ALL_MODES,
+                      t0: float = 0.01, t1: float = 0.01 / 60) -> PackingResult:
     start = time.perf_counter()
     rng = random.Random(seed)
     n = len(items)
@@ -115,15 +124,18 @@ def local_search_pack(items: Sequence[Item], trunk: Trunk, *,
     H = trunk.H
     has_prio = prio_total > 0
 
-    def run(order, prefs, merit):
+    def run(order, prefs, mode):
+        if mode in EMS_MODES:
+            return ems_pack(items, trunk, order=order, constraints=constraints, mode=mode,
+                            orientation_pref=prefs)
         return extreme_point_pack(items, trunk, order=order, constraints=constraints,
-                                  merit=merit, orientation_pref=prefs)
+                                  merit=mode, orientation_pref=prefs)
 
-    # Başlangıç: her puan kuralını varsayılan sırayla dene
+    # Başlangıç: her kod çözücüyü (uç nokta: zyx/yzx/top, EMS: e_zyx/e_yzx) varsayılan sırayla dene
     order = default_order(items)
     prefs = {it.id: _flattest(it) for it in items}   # başlangıçta her eşya en geniş yüzü altta
     best_res, merit, iters = None, MERITS[0], 0
-    for mname in MERITS:
+    for mname in init_modes:
         r = run(order, prefs, mname)
         iters += 1
         if best_res is None or objective(r, total, prio_total, H) > objective(best_res, total, prio_total, H):
@@ -131,6 +143,7 @@ def local_search_pack(items: Sequence[Item], trunk: Trunk, *,
         if stop_when_all_fit and len(best_res.placements) == n:
             break
     cur = (list(order), dict(prefs), merit)
+    search_modes = tuple(modes) + ((merit,) if merit not in modes else ())
     cur_val = best_val = objective(best_res, total, prio_total, H)
     no_improve = 0
 
@@ -168,7 +181,7 @@ def local_search_pack(items: Sequence[Item], trunk: Trunk, *,
             it = rng.choice(items)
             p[it.id] = rng.randrange(len(it.orientations()))
         else:
-            mname = rng.choice(MERITS)
+            mname = rng.choice(search_modes)
 
         res = run(o, p, mname)
         iters += 1
@@ -182,6 +195,6 @@ def local_search_pack(items: Sequence[Item], trunk: Trunk, *,
             no_improve += 1
 
     best_res.elapsed_s = time.perf_counter() - start
-    best_res.algorithm = "extreme-point + simulated-annealing"
+    best_res.algorithm = f"{best_res.algorithm} + simulated-annealing"
     best_res.iterations = iters
     return best_res

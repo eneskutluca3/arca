@@ -1,7 +1,9 @@
 """Arca yerleştirme servisi (FastAPI).
 
 iPhone uygulaması eşya listesini ve bagaj ölçülerini JSON olarak gönderir;
-servis uç nokta sezgiseliyle yerleştirme planını hesaplayıp geri döner.
+servis yerleştirme planını hesaplayıp geri döner. Plan, birbirini tamamlayan birkaç arama
+yönteminin ayrı çekirdeklerde aynı anda çalıştırılmasıyla bulunur (bkz. portfolio.py).
+Çekirdek sayısı ARCA_WORKERS ortam değişkeniyle sınırlanabilir (1 = tek yöntem).
 
 Çalıştırma (Mac'te, server/ klasöründe):
     uvicorn arca.api:app --host 0.0.0.0 --port 8000
@@ -15,10 +17,22 @@ from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 from .models import Box, Item, Trunk
-from .local_search import local_search_pack
+import os
+
+from .portfolio import default_workers, portfolio_pack, warm_up
 from .suggest import suggest
 
-app = FastAPI(title="Arca yerleştirme servisi", version="0.1.0")
+app = FastAPI(title="Arca yerleştirme servisi", version="0.2.0")
+
+
+def _workers() -> int:
+    env = os.environ.get("ARCA_WORKERS")
+    return max(1, int(env)) if env else default_workers()
+
+
+@app.on_event("startup")
+def _startup() -> None:
+    warm_up(_workers())   # işçi süreçleri baştan açılsın; ilk plan beklemesin
 
 
 # ---------- İstek / yanıt şemaları (cm, kg) ----------
@@ -116,7 +130,8 @@ def pack(req: PackRequest) -> PackResponse:
                   tuple(Box(o.x, o.y, o.z, o.dx, o.dy, o.dz) for o in req.trunk.obstacles))
     items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright, i.priority, i.soft) for i in req.items]
     # Zor (çok dolu) bagajda süre sığdırmaya harcanır; her şey sığınca en fazla 0,5 s doğallaştırılır.
-    result = local_search_pack(items, trunk, time_limit=req.time_limit, polish_time=min(0.5, req.time_limit))
+    result = portfolio_pack(items, trunk, time_limit=req.time_limit, polish_time=min(0.5, req.time_limit),
+                            workers=_workers())
     sugg, sugg_ms = [], 0.0
     if req.suggestions and result.unplaced:
         import time
