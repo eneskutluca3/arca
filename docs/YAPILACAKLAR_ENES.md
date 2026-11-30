@@ -5,6 +5,7 @@ Biten işler [x] ile işaretlenir. Sıra önemlidir: üstteki işler önce.
 Kural: Hiçbir madde atlanmaz; ertelenen iş bu listede kalır ve haftalık özette hatırlatılır.
 
 ## Öncelikli (kod doğrulaması — kısa)
+- [ ] **Çok dolu örnek (30.11):** Servisi kapatıp yeniden başlat → Xcode Cmd + R → + → Tüm eşyaları sil → Örnek eşyaları ekle (artık 10 eşya, Duster'ın %86'sı) → plan: 10'u da sığmalı, spor çantası "bastırarak". Ayrıca kendi zor yükünü dene (eşya ekleyip) ve sonucu söyle.
 - [ ] **Yeni animasyon + algoritma (23.11):** Servisi kapatıp yeniden başlat (Arca Servisi Başlat.command) → Xcode **Cmd + R** (derleme hatası varsa ekran görüntüsü) → "3B yerleştirme planı (demo)" → ▶: hayalet hedef, kaldırma–taşıma–bırakma, geri adımda çıkış, hız düğmesi (1×), kaydırıcı. Beğenmediğin anı söyle (ne fazla/az, hızlı/yavaş).
 - [ ] **Yeni algoritma denemesi (19.11):** Mac'te servisi kapatıp yeniden başlat (Arca Servisi Başlat.command) → Xcode Cmd + U → ▶ → + → Tüm eşyaları sil → Örnek eşyaları ekle (yumuşak/kırılgan bilgileri yenilendi) → ⚙︎ → Araç veritabanından seç → Dacia Duster → plan. Beğenmediğin her şeyin ekran görüntüsünü at.
 - [x] **H5 kodu (19.11):** (19.11: derleme düzeldi, testler geçti) Xcode'da **Cmd + U** → 20 iOS testi yeşil mi? (eski 9 hata da kaybolmalı). Sonra ▶ → ⚙︎ → "Araç veritabanından seç" → bir araç seç → plan o bagajla çıkıyor mu?

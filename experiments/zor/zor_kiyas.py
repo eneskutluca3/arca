@@ -74,7 +74,7 @@ def cases():
 
 def coz(args):
     i, kind, items, t = args
-    if kind == "cpsat":
+    if kind == "exact":                      # yalnız geometri, kural yok: "çözülebilir mi?" sorusu için
         r = exact_pack(items, t, time_limit=30).result
     elif kind.startswith("geo:"):
         r = run_method(kind[4:], items, t, Constraints.geometry_only(), 4.0, None)
@@ -87,7 +87,7 @@ def main():
     cs = cases()
     jobs = []
     for i, (_, t, _, items) in enumerate(cs):
-        jobs.append((i, "cpsat", items, t))
+        jobs.append((i, "exact", items, t))
         jobs += [(i, "geo:" + m, items, t) for m in ("ems-sa", "ep-sa", "dive")]  # çözülebilirlik için
         jobs += [(i, m, items, t) for m in METHODS]
     with Pool(2) as p:
@@ -97,7 +97,7 @@ def main():
         R[(i, k)] = r
     rows = []
     for i, (aid, t, f, items) in enumerate(cs):
-        geo_ok = any(not R[(i, k)].unplaced for k in ("cpsat", "geo:ems-sa", "geo:ep-sa", "geo:dive"))
+        geo_ok = any(not R[(i, k)].unplaced for k in ("exact", "geo:ems-sa", "geo:ep-sa", "geo:dive"))
         app = best_of([R[(i, m)] for m in METHODS], items, t)
         old = R[(i, "ep-sa")]
         prev = best_of([R[(i, m)] for m in METHODS if m != "cpsat"], items, t)   # 23.11 portföyü (CP-SAT'sız)
