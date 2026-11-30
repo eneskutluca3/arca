@@ -305,23 +305,22 @@ enum TrunkSceneBuilder {
             }
             n.childNode(withName: "badge", recursively: false)?.isHidden = !current
 
-            // yol noktaları
-            let lift = Float(min(0.04, max(0.0, H - (b.z + b.dz) / 100)))      // tavana/rafa çarpmasın
-            let carried = SCNVector3(final.x, final.y + lift, final.z)            // yerinin hemen üstü
-            let mouth = SCNVector3(final.x, final.y + lift, Float(D + b.dy / 200 + 0.06))   // ağzın dışı
-            let ground = SCNVector3(final.x, max(Float(b.dz / 200 + 0.02), final.y - 0.25), Float(D + b.dy / 200 + 0.45))
-            let tilt = Float(-0.14)                                               // taşırken öne eğik (~8°)
+            // yol noktaları (tipler açıkça yazıldı: derleyici hızlı denetlesin)
+            let roomAbove: Double = H - (b.z + b.dz) / 100
+            let lift: Float = Float(min(0.04, max(0.0, roomAbove)))                 // tavana/rafa çarpmasın
+            let mouthZ: Float = Float(D + b.dy / 200 + 0.06)                        // ağzın hemen dışı
+            let groundZ: Float = Float(D + b.dy / 200 + 0.45)                       // arabanın arkası
+            let groundY: Float = max(Float(b.dz / 200 + 0.02), final.y - Float(0.25))
+            let liftedY: Float = final.y + lift
+            let carried = SCNVector3(final.x, liftedY, final.z)                     // yerinin hemen üstü
+            let mouth = SCNVector3(final.x, liftedY, mouthZ)
+            let ground = SCNVector3(final.x, groundY, groundZ)
+            let tilt: CGFloat = -0.14                                               // taşırken öne eğik (~8°)
 
-            if case .exit(let s) = animation, s == b.step {
+            if case .exit(let s)? = animation, s == b.step {
                 n.isHidden = false
                 n.position = final
-                let up = SCNAction.move(to: carried, duration: 0.18 * k); up.timingMode = .easeOut
-                let out = SCNAction.group([SCNAction.move(to: mouth, duration: 0.5 * k),
-                                           SCNAction.rotateTo(x: CGFloat(tilt), y: 0, z: 0, duration: 0.5 * k)])
-                out.timingMode = .easeInEaseOut
-                let away = SCNAction.group([SCNAction.move(to: ground, duration: 0.3 * k), SCNAction.fadeOut(duration: 0.3 * k)])
-                n.runAction(.sequence([up, out, away, .hide(), .move(to: final, duration: 0), .fadeIn(duration: 0),
-                                       .rotateTo(x: 0, y: 0, z: 0, duration: 0)]))
+                n.runAction(exitAction(final: final, carried: carried, mouth: mouth, ground: ground, tilt: tilt, k: k))
                 continue
             }
             if b.step > upTo {
@@ -330,7 +329,7 @@ enum TrunkSceneBuilder {
                 continue
             }
             n.isHidden = false
-            guard case .enter(let s) = animation, s == b.step else {
+            guard case .enter(let s)? = animation, s == b.step else {
                 n.position = final
                 continue
             }
@@ -338,24 +337,59 @@ enum TrunkSceneBuilder {
             if let g = ghost {
                 g.opacity = 0
                 g.isHidden = false
-                g.runAction(.sequence([.fadeOpacity(to: 1, duration: 0.2 * k), .wait(duration: 0.85 * k),
-                                       .fadeOut(duration: 0.25 * k), .hide()]))
+                g.runAction(ghostAction(k: k))
             }
             // 1–3. kaldır → it → bırak → otur
             n.position = ground
             n.opacity = 0
-            n.eulerAngles = SCNVector3(tilt, 0, 0)
-            let raise = SCNAction.group([SCNAction.fadeIn(duration: 0.15 * k), SCNAction.move(to: mouth, duration: 0.35 * k)])
-            raise.timingMode = .easeOut
-            let push = SCNAction.group([SCNAction.move(to: carried, duration: 0.55 * k),
-                                        SCNAction.rotateTo(x: 0, y: 0, z: 0, duration: 0.55 * k)])
-            push.timingMode = .easeInEaseOut
-            let drop = SCNAction.move(to: final, duration: 0.18 * k)
-            drop.timingMode = .easeIn
-            let settleDown = SCNAction.scale(to: 0.97, duration: 0.07 * k)
-            let settleUp = SCNAction.scale(to: 1.0, duration: 0.1 * k)
-            settleUp.timingMode = .easeOut
-            n.runAction(.sequence([raise, push, drop, settleDown, settleUp]))
+            n.eulerAngles = SCNVector3(Float(tilt), 0, 0)
+            n.runAction(enterAction(final: final, carried: carried, mouth: mouth, k: k))
         }
+    }
+
+    // MARK: - Hareket parçaları (her biri ayrı, açık tipli: Swift derleyicisi uzun zincirlerde yavaşlıyor)
+
+    private static func ghostAction(k: Double) -> SCNAction {
+        let show: SCNAction = SCNAction.fadeOpacity(to: CGFloat(1), duration: 0.2 * k)
+        let hold: SCNAction = SCNAction.wait(duration: 0.85 * k)
+        let fade: SCNAction = SCNAction.fadeOut(duration: 0.25 * k)
+        let hide: SCNAction = SCNAction.hide()
+        return SCNAction.sequence([show, hold, fade, hide])
+    }
+
+    private static func enterAction(final: SCNVector3, carried: SCNVector3, mouth: SCNVector3, k: Double) -> SCNAction {
+        let appear: SCNAction = SCNAction.fadeIn(duration: 0.15 * k)
+        let toMouth: SCNAction = SCNAction.move(to: mouth, duration: 0.35 * k)
+        let raise: SCNAction = SCNAction.group([appear, toMouth])
+        raise.timingMode = .easeOut
+        let slide: SCNAction = SCNAction.move(to: carried, duration: 0.55 * k)
+        let level: SCNAction = SCNAction.rotateTo(x: CGFloat(0), y: CGFloat(0), z: CGFloat(0), duration: 0.55 * k)
+        let push: SCNAction = SCNAction.group([slide, level])
+        push.timingMode = .easeInEaseOut
+        let drop: SCNAction = SCNAction.move(to: final, duration: 0.18 * k)
+        drop.timingMode = .easeIn
+        let settleDown: SCNAction = SCNAction.scale(to: CGFloat(0.97), duration: 0.07 * k)
+        let settleUp: SCNAction = SCNAction.scale(to: CGFloat(1.0), duration: 0.1 * k)
+        settleUp.timingMode = .easeOut
+        return SCNAction.sequence([raise, push, drop, settleDown, settleUp])
+    }
+
+    private static func exitAction(final: SCNVector3, carried: SCNVector3, mouth: SCNVector3, ground: SCNVector3,
+                                   tilt: CGFloat, k: Double) -> SCNAction {
+        let up: SCNAction = SCNAction.move(to: carried, duration: 0.18 * k)
+        up.timingMode = .easeOut
+        let slide: SCNAction = SCNAction.move(to: mouth, duration: 0.5 * k)
+        let lean: SCNAction = SCNAction.rotateTo(x: tilt, y: CGFloat(0), z: CGFloat(0), duration: 0.5 * k)
+        let out: SCNAction = SCNAction.group([slide, lean])
+        out.timingMode = .easeInEaseOut
+        let down: SCNAction = SCNAction.move(to: ground, duration: 0.3 * k)
+        let fade: SCNAction = SCNAction.fadeOut(duration: 0.3 * k)
+        let away: SCNAction = SCNAction.group([down, fade])
+        // sahneyi bir sonraki gösterim için eski hâline getir
+        let hide: SCNAction = SCNAction.hide()
+        let back: SCNAction = SCNAction.move(to: final, duration: 0)
+        let opaque: SCNAction = SCNAction.fadeIn(duration: 0)
+        let straight: SCNAction = SCNAction.rotateTo(x: CGFloat(0), y: CGFloat(0), z: CGFloat(0), duration: 0)
+        return SCNAction.sequence([up, out, away, hide, back, opaque, straight])
     }
 }

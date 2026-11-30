@@ -41,17 +41,7 @@ struct PlanView: View {
                                                startPoint: .top, endPoint: .bottom))
                     .onAppear { TrunkSceneBuilder.show(scene: scene, plan: plan, upTo: step, animation: nil) }
                     .onChange(of: step) { old, new in
-                        // tek adım ileri → eşya yüklenir; tek adım geri → son eşya çıkarılır; atlama → anında
-                        let anim: TrunkSceneBuilder.StepAnimation? =
-                            new == old + 1 ? .enter(new) : (new == old - 1 ? .exit(old) : nil)
-                        TrunkSceneBuilder.show(scene: scene, plan: plan, upTo: new, animation: anim, speed: speed)
-                        if case .enter(_)? = anim {
-                            let landing = TrunkSceneBuilder.landTime(speed: speed)
-                            Task {
-                                try? await Task.sleep(for: .seconds(landing))
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()   // eşya yerine oturdu
-                            }
-                        }
+                        stepChanged(from: old, to: new)
                     }
 
                 legend
@@ -66,13 +56,52 @@ struct PlanView: View {
             if step >= total { step = 0 }
             while playing && step < total {
                 // bir sonraki eşya, öncekinin animasyonu bitince (+ kısa bir duraklama) yüklenir
-                let wait = step == 0 ? 0.3 : TrunkSceneBuilder.enterDuration(speed: speed) + 0.3 / speed
+                let wait: Double = stepPause
                 try? await Task.sleep(for: .seconds(wait))
                 if !playing { break }
                 step += 1
             }
             playing = false
         }
+    }
+
+    /// Tek adım ileri → eşya yüklenir; tek adım geri → son eşya çıkarılır; atlama → anında gösterilir.
+    private func stepChanged(from old: Int, to new: Int) {
+        var anim: TrunkSceneBuilder.StepAnimation? = nil
+        if new == old + 1 {
+            anim = .enter(new)
+        } else if new == old - 1 {
+            anim = .exit(old)
+        }
+        TrunkSceneBuilder.show(scene: scene, plan: plan, upTo: new, animation: anim, speed: speed)
+        if new == old + 1 {
+            let landing: Double = TrunkSceneBuilder.landTime(speed: speed)
+            Task {
+                try? await Task.sleep(for: .seconds(landing))
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()   // eşya yerine oturdu
+            }
+        }
+    }
+
+    /// Oynatmada iki eşya arasındaki bekleme (s)
+    private var stepPause: Double {
+        if step == 0 { return 0.3 }
+        return TrunkSceneBuilder.enterDuration(speed: speed) + 0.3 / speed
+    }
+
+    private var speedLabel: String {
+        if speed < 0.75 { return "0,5×" }
+        if speed < 1.5 { return "1×" }
+        return "2×"
+    }
+
+    private var stepValue: Binding<Double> {
+        Binding<Double>(
+            get: { Double(step) },
+            set: { (v: Double) in
+                playing = false
+                step = Int(v.rounded())
+            })
     }
 
     // MARK: - Lejant
@@ -85,6 +114,43 @@ struct PlanView: View {
         .padding(8)
         .foregroundStyle(.white.opacity(0.85))
         .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 8))
+    }
+
+    // MARK: - Oynatma düğmeleri
+
+    private var controls: some View {
+        HStack(spacing: 28) {
+            Button {
+                if speed >= 2 { speed = 0.5 } else { speed = speed * 2 }
+            } label: {
+                Text(verbatim: speedLabel)
+                    .font(.subheadline.monospacedDigit().bold())
+                    .frame(width: 44)
+            }
+            .accessibilityLabel("Animasyon hızı")
+    
+            Button { playing = false; step = max(0, step - 1) } label: {
+                Image(systemName: "backward.fill").font(.title2)
+            }
+            .disabled(step == 0)
+    
+            Button { playing.toggle() } label: {
+                Image(systemName: playing ? "pause.circle.fill" : "play.circle.fill")
+                    .font(.system(size: 48))
+            }
+    
+            Button { playing = false; step = min(total, step + 1) } label: {
+                Image(systemName: "forward.fill").font(.title2)
+            }
+            .disabled(step == total)
+    
+            Button { playing = false; step = 0 } label: {
+                Image(systemName: "arrow.counterclockwise").font(.title3)
+            }
+            .frame(width: 44)
+            .disabled(step == 0)
+            .accessibilityLabel("Baştan başla")
+        }
     }
 
     // MARK: - Alt panel
@@ -111,44 +177,11 @@ struct PlanView: View {
 
             // Adım kaydırıcısı: sürükleyerek istenen adıma gidilir
             if total > 0 {
-                Slider(value: Binding(get: { Double(step) },
-                                      set: { v in playing = false; step = Int(v.rounded()) }),
-                       in: 0...Double(total), step: 1)
+                Slider(value: stepValue, in: 0...Double(total), step: 1)
                     .tint(.accentColor)
                     .accessibilityLabel("Yükleme adımı")
 
-                HStack(spacing: 28) {
-                    Button {
-                        speed = speed >= 2 ? 0.5 : speed * 2
-                    } label: {
-                        Text(speed == 0.5 ? "0,5×" : (speed == 1 ? "1×" : "2×"))
-                            .font(.subheadline.monospacedDigit().bold())
-                            .frame(width: 44)
-                    }
-                    .accessibilityLabel("Animasyon hızı")
-
-                    Button { playing = false; step = max(0, step - 1) } label: {
-                        Image(systemName: "backward.fill").font(.title2)
-                    }
-                    .disabled(step == 0)
-
-                    Button { playing.toggle() } label: {
-                        Image(systemName: playing ? "pause.circle.fill" : "play.circle.fill")
-                            .font(.system(size: 48))
-                    }
-
-                    Button { playing = false; step = min(total, step + 1) } label: {
-                        Image(systemName: "forward.fill").font(.title2)
-                    }
-                    .disabled(step == total)
-
-                    Button { playing = false; step = 0 } label: {
-                        Image(systemName: "arrow.counterclockwise").font(.title3)
-                    }
-                    .frame(width: 44)
-                    .disabled(step == 0)
-                    .accessibilityLabel("Baştan başla")
-                }
+                controls
             }
 
             HStack {
