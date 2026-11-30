@@ -85,6 +85,7 @@ class PlacementOut(BaseModel):
     dx: float
     dy: float
     dz: float
+    squeezed: bool = False   # yumuşak eşya sıkıştırılarak konuldu (yükseklik en fazla %20 az)
 
 
 class UnplacedOut(BaseModel):
@@ -141,7 +142,8 @@ def pack(req: PackRequest) -> PackResponse:
     return PackResponse(
         placements=[PlacementOut(step=p.step, item_id=p.item.id, name=p.item.name,
                                  x=p.box.x, y=p.box.y, z=p.box.z,
-                                 dx=p.box.dx, dy=p.box.dy, dz=p.box.dz)
+                                 dx=p.box.dx, dy=p.box.dy, dz=p.box.dz,
+                                 squeezed=p.item.is_squeezed(p.box.dx, p.box.dy, p.box.dz))
                     for p in result.placements],
         unplaced=[UnplacedOut(item_id=u.id, name=u.name) for u in result.unplaced],
         volume_utilization=result.volume_utilization(trunk),

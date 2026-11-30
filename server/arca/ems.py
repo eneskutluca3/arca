@@ -79,8 +79,10 @@ def update_spaces(spaces: list[Space], b: Box, min_dim: float) -> list[Space]:
 
 def ems_pack(items: Sequence[Item], trunk: Trunk, *, order: Sequence[Item] | None = None,
              constraints: Constraints = Constraints(), mode: str = "e_zyx",
-             orientation_pref: dict[str, int] | None = None, top_pref: bool = True) -> PackingResult:
-    """Eşyaları verilen sırayla EMS üzerinde yerleştirir (mode: e_zyx | e_yzx)."""
+             orientation_pref: dict[str, int] | None = None, top_pref: bool = True,
+             start: Sequence[Placement] = ()) -> PackingResult:
+    """Eşyaları verilen sırayla EMS üzerinde yerleştirir (mode: e_zyx | e_yzx).
+    `start`: önceden yerleşmiş (sabit) eşyalar — kalan eşyalar onların etrafındaki boşluklara konur (onarım)."""
     t0 = time.perf_counter()
     seq = list(order) if order is not None else default_order(items)
     yzx = mode.endswith("yzx")
@@ -92,6 +94,14 @@ def ems_pack(items: Sequence[Item], trunk: Trunk, *, order: Sequence[Item] | Non
     for o in trunk.obstacles:
         spaces = update_spaces(spaces, o, tail_min[0] if seq else 0.0)
     result = PackingResult()
+    fixed_ids = {pl.item.id for pl in start}
+    for pl in start:
+        result.placements.append(Placement(pl.item, pl.box, step=len(result.placements) + 1))
+        spaces = update_spaces(spaces, pl.box, tail_min[0] if seq else 0.0)
+    seq = [it for it in seq if it.id not in fixed_ids]
+    tail_min = [float("inf")] * (len(seq) + 1)
+    for i in range(len(seq) - 1, -1, -1):
+        tail_min[i] = min(tail_min[i + 1], min(seq[i].w, seq[i].d, seq[i].h))
     H = trunk.H
 
     for idx, it in enumerate(seq):

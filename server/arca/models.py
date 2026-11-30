@@ -48,6 +48,13 @@ class Box:
                 self.z < o.z2 - EPS and o.z < self.z2 - EPS)
 
 
+# Yumuşak eşyalar (çanta, poşet, yorgan…) gerçekte bir miktar ezilerek boşluğa sokulur. Model: kırılgan
+# olmayan yumuşak eşya, yüksekliği boyunca en fazla %20 sıkıştırılabilir (yüksekliğin 0,8'i). Sıkıştırılmış
+# yön, normal yönlerin ARDINDAN aday olur; amaç fonksiyonu yerleşen kutu hacmini saydığı için arama
+# sıkıştırmayı ancak gerektiğinde (aksi hâlde bir eşya dışarıda kalacaksa) seçer.
+SQUEEZE = 0.8
+
+
 @dataclass(frozen=True)
 class Item:
     """Kullanıcının eşyası (dikdörtgen prizma kabul edilir)."""
@@ -66,10 +73,13 @@ class Item:
     def volume(self) -> float:
         return self.w * self.d * self.h
 
-    def orientations(self) -> list[tuple[float, float, float]]:
-        """İzin verilen yönler (dx, dy, dz).
-        Dik durması gereken eşya yalnızca yatayda 90° döndürülebilir (2 yön),
-        diğerleri 6 farklı yönde konabilir."""
+    @property
+    def squeezable(self) -> bool:
+        """Sıkıştırılabilir mi? Yumuşak ve kırılgan değil (laptop çantası sıkıştırılmaz)."""
+        return self.soft and not self.fragile
+
+    def base_orientations(self) -> list[tuple[float, float, float]]:
+        """Sıkıştırmasız yönler."""
         if self.upright:
             cands = [(self.w, self.d, self.h), (self.d, self.w, self.h)]
         else:
@@ -79,6 +89,20 @@ class Item:
             if c not in seen:
                 seen.add(c)
                 out.append(c)
+        return out
+
+    def is_squeezed(self, dx: float, dy: float, dz: float) -> bool:
+        """Bu kutu boyutları eşyanın sıkıştırılmış hâli mi? (Yalnız sıkıştırma hacmi değiştirir.)"""
+        return abs(dx * dy * dz - self.volume) > 1e-6 * max(1.0, self.volume)
+
+    def orientations(self) -> list[tuple[float, float, float]]:
+        """İzin verilen yönler (dx, dy, dz).
+        Dik durması gereken eşya yalnızca yatayda 90° döndürülebilir (2 yön),
+        diğerleri 6 farklı yönde konabilir. Sıkıştırılabilir (yumuşak) eşyada her yönün
+        yüksekliği %20 ezilmiş bir kopyası da eklenir (önce normal yönler gelir)."""
+        out = self.base_orientations()
+        if self.squeezable:
+            out = out + [(a, b, round(c * SQUEEZE, 3)) for (a, b, c) in out]
         return out
 
 

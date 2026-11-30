@@ -143,14 +143,14 @@ struct PackServiceTests {
 
 @MainActor
 struct DemoItemsTests {
-    @Test("Örnek eşyalar: 8 eşya, her eklemede yeni kimlik")
+    @Test("Örnek eşyalar: 10 eşya (çok dolu yük), her eklemede yeni kimlik")
     func ornek() {
         let s = ItemStore(filename: "test_\(UUID().uuidString).json")
         s.addDemoItems()
         s.addDemoItems()
-        #expect(s.items.count == 16)
-        #expect(Set(s.items.map(\.id)).count == 16)
-        #expect(s.items.filter(\.kirilgan).count == 4)        // cam vazo + laptop çantası, iki kez
-        #expect(s.items.filter(\.yumusakMi).count == 4)       // sırt çantası + laptop çantası, iki kez
+        #expect(s.items.count == 20)
+        #expect(Set(s.items.map(\.id)).count == 20)
+        #expect(s.items.filter(\.kirilgan).count == 4)        // cam eşya kolisi + laptop çantası, iki kez
+        #expect(s.items.filter(\.yumusakMi).count == 10)      // spor, sırt, laptop, 2 poşet — iki kez
     }
 }

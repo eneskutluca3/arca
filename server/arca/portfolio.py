@@ -11,8 +11,9 @@ seçmek, tek yönteme göre çok daha fazla örneği çözer (ör. 12–16 eşya
 YÖNTEMLER (öncelik sırası; çekirdek sayısı kadarı çalışır)
     1. ems-sa   : EMS kod çözücü + benzetimli tavlama (tohum 0)    ← kurallı durumda en güçlü
     2. ep-sa    : uç nokta + benzetimli tavlama (eski yöntem, aynen) ← hiçbir zaman eskiden kötü olmaz
-    3. ems-sa-1 : EMS + tavlama, farklı tohum (farklı arama yolu)
-    4. dive     : rastgeleleştirilmiş açgözlü dalışlar (temas puanı) ← sıkı geometride güçlü
+    3. cpsat    : kurallı CP-SAT modeli + onarım (cpsat_rules.py)  ← çok dolu bagajda kesin arama
+    4. ems-sa-1 : EMS + tavlama, farklı tohum (farklı arama yolu)
+    5. dive     : rastgeleleştirilmiş açgözlü dalışlar (temas puanı) ← sıkı geometride güçlü
 SEÇİM: local_search.objective ile (önce öncelikli hacim, sonra toplam hacim, sonra doğallık).
 """
 from __future__ import annotations
@@ -26,8 +27,9 @@ from .models import Item, PackingResult, Trunk
 from .packing import MERITS, Constraints
 from .dive import dive_pack
 
-METHODS = ("ems-sa", "ep-sa", "ems-sa-1", "dive")
+METHODS = ("ems-sa", "ep-sa", "cpsat", "ems-sa-1", "dive")
 _pool: ProcessPoolExecutor | None = None
+CPSAT_WORKERS = max(1, min(4, (os.cpu_count() or 2) // 2))   # CP-SAT'ın kendi iç iş parçacıkları
 
 
 def default_workers() -> int:
@@ -46,6 +48,10 @@ def run_method(name: str, items: Sequence[Item], trunk: Trunk, constraints: Cons
         r = local_search_pack(items, trunk, constraints=constraints, time_limit=time_limit,
                               polish_time=polish_time, seed=0, modes=MERITS, init_modes=MERITS,
                               t0=0.03, t1=0.0005)
+    elif name == "cpsat":
+        from .cpsat_rules import cpsat_rules_pack
+        r = cpsat_rules_pack(items, trunk, constraints=constraints, time_limit=max(0.3, time_limit - 0.4),
+                             workers=CPSAT_WORKERS)
     elif name == "dive":
         r = dive_pack(items, trunk, constraints=constraints, time_limit=time_limit)
     else:

@@ -19,6 +19,7 @@ struct PlannedBox: Identifiable, Codable, Equatable {
     var dy: Double
     var dz: Double
     var fragile: Bool? = nil
+    var squeezed: Bool? = nil     // yumuşak eşya en fazla %20 sıkıştırılarak konuldu
 }
 
 struct TrunkShape: Codable, Equatable {
@@ -56,21 +57,24 @@ struct PackPlan: Codable, Equatable {
 }
 
 extension PackPlan {
-    /// Gerçek algoritma çıktısı (19.11.2026, kurallar 1–7, doğallık: yatıklık + ağır alçakta + sağlamlık):
-    /// 8 örnek eşya, veritabanındaki Dacia Duster bagajında — servis bağlanmadan demo için.
+    /// Gerçek algoritma çıktısı (30.11.2026, 4 yöntemli portföy, kurallar 1–7 + yumuşak eşya sıkıştırma):
+    /// 10 örnek eşya (eşya hacmi bagajın %86'sı), Dacia Duster bagajı — servis bağlanmadan demo için.
+    /// Spor çantası 30 → 24 cm bastırılarak orta bavulun üstüne giriyor.
     static let demo = PackPlan(
         trunk: TrunkShape(name: "Dacia Duster (3. nesil)", W: 100, D: 66.5, H: 70.6),
         boxes: [
-            PlannedBox(step: 1, name: "Sırt çantası", x: 0, y: 0, z: 0, dx: 30, dy: 20, dz: 45),
-            PlannedBox(step: 2, name: "Büyük bavul", x: 30, y: 0, z: 0, dx: 70, dy: 45, dz: 28),
-            PlannedBox(step: 3, name: "Su kasası", x: 0, y: 20, z: 0, dx: 27, dy: 40, dz: 30),
-            PlannedBox(step: 4, name: "Orta bavul", x: 30, y: 0, z: 28, dx: 40, dy: 60, dz: 25),
-            PlannedBox(step: 5, name: "Market kolisi", x: 70, y: 0, z: 28, dx: 30, dy: 40, dz: 30),
-            PlannedBox(step: 6, name: "Laptop çantası", x: 30, y: 0, z: 53, dx: 30, dy: 42, dz: 8, fragile: true),
-            PlannedBox(step: 7, name: "Ayakkabı kutusu", x: 30, y: 45, z: 0, dx: 35, dy: 13, dz: 22),
-            PlannedBox(step: 8, name: "Cam vazo kutusu", x: 0, y: 20, z: 30, dx: 30, dy: 30, dz: 30, fragile: true),
+            PlannedBox(step: 1, name: "Büyük bavul", x: 0, y: 0, z: 0, dx: 75, dy: 30, dz: 50),
+            PlannedBox(step: 2, name: "Orta bavul", x: 0, y: 30, z: 0, dx: 65, dy: 26, dz: 45),
+            PlannedBox(step: 3, name: "Cam eşya kolisi", x: 0, y: 0, z: 50, dx: 30, dy: 30, dz: 20, fragile: true),
+            PlannedBox(step: 4, name: "Market poşeti", x: 75, y: 0, z: 0, dx: 25, dy: 30, dz: 40),
+            PlannedBox(step: 5, name: "Market kolisi", x: 65, y: 30, z: 0, dx: 30, dy: 30, dz: 40),
+            PlannedBox(step: 6, name: "Market poşeti", x: 75, y: 0, z: 40, dx: 25, dy: 40, dz: 30),
+            PlannedBox(step: 7, name: "Sırt çantası", x: 30, y: 0, z: 50, dx: 45, dy: 30, dz: 20),
+            PlannedBox(step: 8, name: "Spor çantası", x: 0, y: 30, z: 45, dx: 60, dy: 30, dz: 24, squeezed: true),
+            PlannedBox(step: 9, name: "Laptop çantası", x: 0, y: 56, z: 0, dx: 42, dy: 8, dz: 30, fragile: true),
+            PlannedBox(step: 10, name: "Ayakkabı kutusu", x: 65, y: 40, z: 40, dx: 35, dy: 22, dz: 13),
         ],
         unplaced: [],
-        volumeUtilization: 0.619
+        volumeUtilization: 0.837
     )
 }

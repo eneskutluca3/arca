@@ -101,7 +101,7 @@ def _scalar(val: tuple[float, float, float], has_priority: bool) -> float:
 
 
 def _flattest(it: Item) -> int:
-    oris = it.orientations()
+    oris = it.base_orientations()      # başlangıçta sıkıştırma yok
     return max(range(len(oris)), key=lambda k: (oris[k][0] * oris[k][1], -k))
 
 

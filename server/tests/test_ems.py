@@ -122,3 +122,63 @@ class TestPortfolio(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSqueeze(unittest.TestCase):
+
+    def test_yumusak_sikistirilabilir_kirilgan_degil(self):
+        spor = Item("s", "Spor çantası", 60, 30, 30, 7, soft=True)
+        lap = Item("l", "Laptop çantası", 42, 30, 8, 3, fragile=True, soft=True)
+        bavul = Item("b", "Bavul", 55, 40, 20, 8)
+        self.assertTrue(spor.squeezable)
+        self.assertFalse(lap.squeezable)
+        self.assertFalse(bavul.squeezable)
+        self.assertEqual(len(spor.orientations()), 2 * len(spor.base_orientations()))
+        self.assertEqual(lap.orientations(), lap.base_orientations())
+        self.assertTrue(spor.is_squeezed(60, 30, 24))
+        self.assertFalse(spor.is_squeezed(30, 30, 60))
+
+    def test_sikistirma_yalniz_gerektiginde(self):
+        """Yer varken çanta sıkıştırılmaz; 25 cm'lik boşluğa ise sıkıştırılarak (30 → 24 cm) girer."""
+        spor = Item("s", "Spor çantası", 60, 30, 30, 7, soft=True)
+        bol = local_search_pack([spor], Trunk("t", 100, 60, 50), time_limit=0.3)
+        p = bol.placements[0]
+        self.assertFalse(spor.is_squeezed(p.box.dx, p.box.dy, p.box.dz))
+        dar = local_search_pack([spor], Trunk("t", 70, 35, 25), time_limit=0.3)
+        self.assertEqual(len(dar.placements), 1)
+        p = dar.placements[0]
+        self.assertTrue(spor.is_squeezed(p.box.dx, p.box.dy, p.box.dz))
+        self.assertAlmostEqual(p.box.dz, 24.0)
+
+
+class TestCpsatRules(unittest.TestCase):
+
+    def test_kurallara_uyar(self):
+        from arca.cpsat_rules import cpsat_rules_pack
+        rng = random.Random(21)
+        for _ in range(6):
+            t, items = random_instance(rng, 10)
+            r = cpsat_rules_pack(items, t, time_limit=1.0, workers=2)
+            rep = check(r, t)
+            self.assertTrue(rep.ok, rep.violations)
+            self.assertEqual(len(r.placements) + len(r.unplaced), len(items))
+
+    def test_kirilgan_ustte_agir_altta(self):
+        """CP-SAT modeli kırılganın üstüne bir şey koymaz, ağırı hafifin üstüne koymaz."""
+        from arca.cpsat_rules import cpsat_rules_pack
+        t = Trunk("t", 60, 40, 60)
+        items = [Item("a", "Ağır koli", 60, 40, 25, 20), Item("b", "Hafif koli", 60, 40, 25, 2),
+                 Item("c", "Cam", 30, 20, 10, 1, fragile=True)]
+        r = cpsat_rules_pack(items, t, time_limit=2.0, workers=2)
+        self.assertFalse(r.unplaced)
+        z = {p.item.id: p.box.z for p in r.placements}
+        self.assertLess(z["a"], z["b"])
+        self.assertEqual(max(z.values()), z["c"])
+        self.assertTrue(check(r, t).ok)
+
+    def test_yukleme_sirasi(self):
+        from arca.cpsat_rules import loading_sequence
+        alt, ust, on = Box(0, 0, 0, 50, 40, 20), Box(0, 0, 20, 50, 40, 20), Box(0, 40, 0, 50, 20, 30)
+        seq = loading_sequence([ust, on, alt])
+        self.assertLess(seq.index(2), seq.index(0))     # alttaki üsttekinden önce
+        self.assertLess(seq.index(2), seq.index(1))     # arkadaki öndekinden önce (x–z kesişiyor)

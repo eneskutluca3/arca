@@ -80,17 +80,21 @@ final class ItemStore {
 
     func removeAll() { items.removeAll(); save() }
 
-    /// Demo için örnek eşyalar (vize sunumu): 8 eşyanın 7'si "Örnek kompakt hatchback"a sığar,
-    /// kırılgan cam vazo kutusu sığmaz → öneriler ve öncelik özelliği gösterilebilir.
+    /// Örnek eşyalar: ÇOK DOLU bir aile yükü — Dacia Duster bagajının (≈ 470 L) %86'sı (10 eşya, ≈ 403 L).
+    /// Kurallara uyarak hepsinin sığdığı kesin çözücüyle (CP-SAT) doğrulandı; uygulama 2 s'de bulur.
+    /// Elle dizmesi zor: kırılganlar üste ya da sert zemine, ağırlar alta, çantalar ezilmeden, spor çantası
+    /// biraz bastırılarak. (experiments/zor/ ve 30.11 YZ günlüğü)
     static let demoItems: [PackItem] = [
-        PackItem(name: "Büyük bavul", en: 70, boy: 45, yukseklik: 28, agirlik: 18),
-        PackItem(name: "Orta bavul", en: 60, boy: 40, yukseklik: 25, agirlik: 12),
-        PackItem(name: "Sırt çantası", en: 45, boy: 30, yukseklik: 20, agirlik: 6, yumusak: true),
-        PackItem(name: "Su kasası", en: 40, boy: 27, yukseklik: 30, agirlik: 12, dikDurmali: true),
-        PackItem(name: "Cam vazo kutusu", en: 30, boy: 30, yukseklik: 30, agirlik: 3, kirilgan: true),
+        PackItem(name: "Büyük bavul", en: 75, boy: 50, yukseklik: 30, agirlik: 20),
+        PackItem(name: "Orta bavul", en: 65, boy: 45, yukseklik: 26, agirlik: 14),
+        PackItem(name: "Spor çantası", en: 60, boy: 30, yukseklik: 30, agirlik: 7, yumusak: true),
+        PackItem(name: "Sırt çantası", en: 45, boy: 30, yukseklik: 20, agirlik: 5, yumusak: true),
+        PackItem(name: "Cam eşya kolisi", en: 30, boy: 20, yukseklik: 30, agirlik: 6, kirilgan: true),
         PackItem(name: "Laptop çantası", en: 42, boy: 30, yukseklik: 8, agirlik: 3, kirilgan: true, yumusak: true),
         PackItem(name: "Ayakkabı kutusu", en: 35, boy: 22, yukseklik: 13, agirlik: 1),
         PackItem(name: "Market kolisi", en: 40, boy: 30, yukseklik: 30, agirlik: 8),
+        PackItem(name: "Market poşeti", en: 40, boy: 25, yukseklik: 30, agirlik: 3, yumusak: true),
+        PackItem(name: "Market poşeti", en: 40, boy: 25, yukseklik: 30, agirlik: 3, yumusak: true),
     ]
 
     func addDemoItems() {

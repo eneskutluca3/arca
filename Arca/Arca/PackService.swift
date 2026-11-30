@@ -112,7 +112,10 @@ struct PackService {
     }
 
     private struct ResponseDTO: Decodable {
-        struct Placement: Decodable { let step: Int; let itemId: String; let name: String; let x, y, z, dx, dy, dz: Double }
+        struct Placement: Decodable {
+            let step: Int; let itemId: String; let name: String; let x, y, z, dx, dy, dz: Double
+            let squeezed: Bool?           // yumuşak eşya sıkıştırılarak konuldu
+        }
         struct Unplaced: Decodable { let itemId: String; let name: String }
         struct Removal: Decodable { let removeNames: [String]; let removedVolumeL: Double; let removedCabinPlace: [String?] }
         struct Suggestion: Decodable { let itemName: String; let cabinPlace: String?; let removals: [Removal] }
@@ -132,7 +135,8 @@ struct PackService {
             trunk: trunk,
             boxes: r.placements.map {
                 PlannedBox(step: $0.step, name: $0.name, x: $0.x, y: $0.y, z: $0.z,
-                           dx: $0.dx, dy: $0.dy, dz: $0.dz, fragile: fragileIds.contains($0.itemId))
+                           dx: $0.dx, dy: $0.dy, dz: $0.dz, fragile: fragileIds.contains($0.itemId),
+                           squeezed: $0.squeezed)
             },
             unplaced: r.unplaced.map(\.name),
             volumeUtilization: r.volumeUtilization,

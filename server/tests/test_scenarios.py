@@ -14,7 +14,8 @@ from arca.vehicles import load_csv
 
 # Kesin çözücünün (CP-SAT, yalnızca geometri) bulduğu en fazla eşya sayısı — experiments/senaryolar/SONUC.md
 CPSAT_MAX = {"hafta-sonu": 4, "market": 7, "aile-tatili": 7, "tatil-suv": 5, "bebekli": 5,
-             "is-seyahati": 5, "tasinma": 6, "kirilgan": 6, "elektrikli": 4, "sikisik": 4}
+             "is-seyahati": 5, "tasinma": 6, "kirilgan": 6, "elektrikli": 4,
+             "sikisik": 5}   # sikisik: yumuşak sırt çantası %20 sıkıştırılınca 5 eşyanın hepsi sığar (eskiden 4)
 
 DEMO8 = [Item("bb", "Büyük bavul", 70, 45, 28, 18), Item("ob", "Orta bavul", 60, 40, 25, 12),
          Item("sc", "Sırt çantası", 45, 30, 20, 6, soft=True), Item("su", "Su kasası", 40, 27, 30, 12, upright=True),

@@ -227,7 +227,8 @@ struct PlanView: View {
         let cx = b.x + b.dx / 2
         let side: String = cx < t.W * 0.35 ? "sol tarafa" : (cx > t.W * 0.65 ? "sağ tarafa" : "ortaya")
         let level: String = b.z < 1 ? "tabana" : String(format: "%.0f cm yükseğe, alttakinin üstüne", b.z)
-        return "\(depth), \(side), \(level)"
+        let squeeze: String = (b.squeezed == true) ? " · biraz bastırarak (sıkıştırarak) yerleştirin" : ""
+        return "\(depth), \(side), \(level)" + squeeze
     }
 
     // MARK: - Öneri kartı (H6)
