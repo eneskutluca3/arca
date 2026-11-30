@@ -21,12 +21,15 @@ struct PlanView: View {
     @State private var speed: Double = 1.0     // 0,5× / 1× / 2×
     @State private var scene: SCNScene
     @State private var camera: SCNNode
+    @State private var homeTransform: SCNMatrix4 = SCNMatrix4Identity   // başlangıç kamera konumu
+    @State private var viewID: Int = 0                                    // görünümü sıfırlamak için
 
     init(plan: PackPlan) {
         self.plan = plan
         let (s, cam) = TrunkSceneBuilder.makeScene(plan)
         _scene = State(initialValue: s)
         _camera = State(initialValue: cam)
+        _homeTransform = State(initialValue: cam.transform)
     }
 
     private var total: Int { plan.boxes.count }
@@ -37,7 +40,9 @@ struct PlanView: View {
                 SceneView(scene: scene,
                           pointOfView: camera,
                           options: [.allowsCameraControl])
-                    .background(LinearGradient(colors: [Color(white: 0.16), Color(white: 0.08)],
+                    .id(viewID)
+                    .background(LinearGradient(colors: [Color(red: 0.20, green: 0.22, blue: 0.26),
+                                                        Color(red: 0.07, green: 0.08, blue: 0.10)],
                                                startPoint: .top, endPoint: .bottom))
                     .onAppear { TrunkSceneBuilder.show(scene: scene, plan: plan, upTo: step, animation: nil) }
                     .onChange(of: step) { old, new in
@@ -110,6 +115,13 @@ struct PlanView: View {
         VStack(alignment: .leading, spacing: 4) {
             Label("Arka koltuk", systemImage: "arrow.up").font(.caption2)
             Label("Bagaj ağzı", systemImage: "arrow.down").font(.caption2)
+            Button {
+                camera.transform = homeTransform
+                viewID += 1
+            } label: {
+                Label("Görünümü sıfırla", systemImage: "scope").font(.caption2)
+            }
+            .buttonStyle(.plain)
         }
         .padding(8)
         .foregroundStyle(.white.opacity(0.85))
