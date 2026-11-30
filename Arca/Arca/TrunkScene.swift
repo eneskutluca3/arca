@@ -137,10 +137,28 @@ enum TrunkSceneBuilder {
         // Arka koltuk sırtı: alt ön kenarı bagaj tabanının başında (z = 0), üstü yolcu tarafına yatık
         root.addChildNode(seatBack(width: W, height: H))
 
-        // Bagaj eşiği / tampon (ağız tarafı)
-        let bumper = box(W + 0.08, 0.11, 0.07, chamfer: 0.03, material(UIColor(white: 0.30, alpha: 1), roughness: 0.45))
-        bumper.position = SCNVector3(w / 2, -0.045, Float(D + 0.045))
-        root.addChildNode(bumper)
+        // Gerçek araç gövdesi (SUV): bagaj onun içine oturur; yoksa sade tampon
+        let car = CarModel.node(W: W, H: H, D: D, bodyType: t.bodyType)
+        if let car {
+            root.addChildNode(car.node)
+            // bagajla gövde arası boşluk görünmesin: koyu iç kaplama (taban + yan paneller)
+            let inner: SCNMaterial = material(UIColor(white: 0.20, alpha: 1), roughness: 0.9)
+            let innerW: Double = Double(car.fit.carWidth) - 0.10
+            let innerLen: Double = D + 0.30
+            let base = box(innerW, 0.02, innerLen, inner)
+            base.position = SCNVector3(w / 2, -0.035, Float(D - innerLen / 2))
+            root.addChildNode(base)
+            let sideH: Double = H * 0.42
+            for sgn in [Double(-1), 1] {
+                let panel = box(0.03, sideH, innerLen, inner)
+                panel.position = SCNVector3(Float(W / 2 + sgn * (innerW / 2 - 0.015)), Float(sideH / 2 - 0.03), Float(D - innerLen / 2))
+                root.addChildNode(panel)
+            }
+        } else {
+            let bumper = box(W + 0.08, 0.11, 0.07, chamfer: 0.03, material(UIColor(white: 0.30, alpha: 1), roughness: 0.45))
+            bumper.position = SCNVector3(w / 2, -0.045, Float(D + 0.045))
+            root.addChildNode(bumper)
+        }
 
         // Bagaj sınırı: raf hizasında çerçeve + ağız köşelerinde dikey çizgiler (yalnız çizgi, levha yok)
         let edgeMat = SCNMaterial()
@@ -203,7 +221,7 @@ enum TrunkSceneBuilder {
         gmat.lightingModel = .shadowOnly
         ground.materials = [gmat]
         let groundNode = SCNNode(geometry: ground)
-        groundNode.position = SCNVector3(0, -0.11, 0)
+        groundNode.position = SCNVector3(0, car.map { $0.fit.groundY } ?? -0.11, 0)
         root.addChildNode(groundNode)
 
         // Işıklar

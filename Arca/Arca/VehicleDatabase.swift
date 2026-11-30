@@ -31,7 +31,7 @@ struct Vehicle: Identifiable, Hashable, Sendable {
     var ad: String { "\(marka) \(model)" }
 
     /// Yerleştirme algoritmasına giden bagaj şekli
-    var shape: TrunkShape { TrunkShape(name: ad, W: genislikDar, D: uzunluk, H: yukseklik) }
+    var shape: TrunkShape { TrunkShape(name: ad, W: genislikDar, D: uzunluk, H: yukseklik, bodyType: kasa) }
 
     var olcuMetni: String {
         String(format: "%.0f × %.0f × %.0f cm", genislikDar, uzunluk, yukseklik)
