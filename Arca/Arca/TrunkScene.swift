@@ -27,9 +27,26 @@ enum ItemKind {
 
 enum TrunkSceneBuilder {
 
-    static let palette: [UIColor] = [.systemBlue, .systemOrange, .systemGreen, .systemPurple,
-                                     .systemTeal, .systemPink, .systemIndigo, .systemMint,
-                                     .systemBrown, .systemCyan]
+    /// Uyumlu, yumuşak tonlar (açık arka planda net görünür)
+    static let palette: [UIColor] = [
+        UIColor(red: 0.36, green: 0.55, blue: 0.94, alpha: 1),   // mavi
+        UIColor(red: 0.95, green: 0.62, blue: 0.33, alpha: 1),   // turuncu
+        UIColor(red: 0.38, green: 0.76, blue: 0.62, alpha: 1),   // nane
+        UIColor(red: 0.66, green: 0.50, blue: 0.90, alpha: 1),   // mor
+        UIColor(red: 0.94, green: 0.47, blue: 0.54, alpha: 1),   // pembe
+        UIColor(red: 0.33, green: 0.72, blue: 0.82, alpha: 1),   // camgöbeği
+        UIColor(red: 0.90, green: 0.76, blue: 0.30, alpha: 1),   // sarı
+        UIColor(red: 0.52, green: 0.60, blue: 0.70, alpha: 1),   // arduvaz
+        UIColor(red: 0.52, green: 0.74, blue: 0.40, alpha: 1),   // yeşil
+        UIColor(red: 0.85, green: 0.55, blue: 0.75, alpha: 1),   // eflatun
+    ]
+
+    /// Rengi koyulaştır (f = 0…1: koyulaştırma oranı) — kenar çizgileri için
+    static func shade(_ c: UIColor, _ f: CGFloat) -> UIColor {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        c.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return UIColor(red: r * (1 - f), green: g * (1 - f), blue: b * (1 - f), alpha: 1)
+    }
 
     /// Plan noktası (cm) → SceneKit (m)
     static func v(_ x: Double, _ y: Double, _ z: Double) -> SCNVector3 {
@@ -62,10 +79,10 @@ enum TrunkSceneBuilder {
 
     // MARK: - Sahne
     //
-    // Tasarım (30.11): bagaj "kesit" olarak gösterilir — yan duvar levhası YOK (içeriyi kapatıyordu),
-    // bagajın sınırı ince kenar çizgileri ve tabandaki yan şeritlerle belli olur. Koltuk sırtı tabana
-    // YAPIŞIK durur ve gerçekteki gibi yolcu tarafına (geriye) yatıktır: bagajla koltuk arasında boşluk
-    // görünmez. Tabanda 10 cm'lik ızgara ölçek verir. Işık: ortam + anahtar (gölgeli) + dolgu ışığı ve
+    // Tasarım (30.11): açık renkli, sade "ürün görseli" görünümü. Bagaj "kesit" olarak gösterilir — yan
+    // duvar levhası YOK (içeriyi kapatıyordu); sınır ince kenar çizgileri ve tabandaki yan şeritlerle belli
+    // olur. Koltuk sırtı tabana yapışık ve DİK: bagajla koltuk arasında boşluk görünmez. Eşyaların kenarları
+    // koyu ince çizgiyle çizilir (teknik çizim gibi net). Tabanda 10 cm'lik ızgara ölçek verir. Işık: ortam + anahtar (gölgeli) + dolgu ışığı ve
     // yansımalar için yumuşak bir ortam görüntüsü (fiziksel tabanlı malzemeler daha gerçekçi görünür).
 
     static func makeScene(_ plan: PackPlan) -> (SCNScene, SCNNode) {
@@ -81,7 +98,7 @@ enum TrunkSceneBuilder {
         scene.lightingEnvironment.intensity = 1.0
 
         // Taban (halı): bagaj tabanı + koltuğun altına biraz uzanır; üst yüzü y = 0
-        let carpet: UIColor = UIColor(red: 0.16, green: 0.165, blue: 0.18, alpha: 1)
+        let carpet: UIColor = UIColor(red: 0.80, green: 0.81, blue: 0.83, alpha: 1)
         let floorLen: Double = D + 0.16
         let floor = box(W + 0.05, 0.03, floorLen, chamfer: 0.012, material(carpet, roughness: 1))
         floor.position = SCNVector3(w / 2, -0.015, Float(D - floorLen / 2 + 0.02))
@@ -90,7 +107,7 @@ enum TrunkSceneBuilder {
         // Ölçek ızgarası: her 10 cm'de bir ince çizgi
         let gridMat = SCNMaterial()
         gridMat.lightingModel = .constant
-        gridMat.diffuse.contents = UIColor(white: 1, alpha: 0.07)
+        gridMat.diffuse.contents = UIColor(white: 0, alpha: 0.09)
         gridMat.writesToDepthBuffer = false
         var gx: Double = 0.1
         while gx < W - 0.01 {
@@ -110,7 +127,7 @@ enum TrunkSceneBuilder {
         }
 
         // Yan şeritler (bagajın sağ/sol sınırı, alçak plastik kaplama gibi)
-        let trim: SCNMaterial = material(UIColor(white: 0.30, alpha: 1), roughness: 0.7)
+        let trim: SCNMaterial = material(UIColor(white: 0.66, alpha: 1), roughness: 0.7)
         for x in [Double(-0.012), W + 0.012] {
             let lip = box(0.024, 0.05, D, chamfer: 0.008, trim)
             lip.position = SCNVector3(Float(x), 0.025, d / 2)
@@ -121,14 +138,14 @@ enum TrunkSceneBuilder {
         root.addChildNode(seatBack(width: W, height: H))
 
         // Bagaj eşiği / tampon (ağız tarafı)
-        let bumper = box(W + 0.08, 0.11, 0.07, chamfer: 0.03, material(UIColor(white: 0.07, alpha: 1), roughness: 0.45))
+        let bumper = box(W + 0.08, 0.11, 0.07, chamfer: 0.03, material(UIColor(white: 0.30, alpha: 1), roughness: 0.45))
         bumper.position = SCNVector3(w / 2, -0.045, Float(D + 0.045))
         root.addChildNode(bumper)
 
         // Bagaj sınırı: raf hizasında çerçeve + ağız köşelerinde dikey çizgiler (yalnız çizgi, levha yok)
         let edgeMat = SCNMaterial()
         edgeMat.lightingModel = .constant
-        edgeMat.diffuse.contents = UIColor(white: 1, alpha: 0.32)
+        edgeMat.diffuse.contents = UIColor(white: 0.15, alpha: 0.28)
         edgeMat.writesToDepthBuffer = false
         func rod(_ a: SCNVector3, _ b: SCNVector3) {
             let dx: Float = b.x - a.x
@@ -193,19 +210,19 @@ enum TrunkSceneBuilder {
         let ambient = SCNNode()
         ambient.light = SCNLight()
         ambient.light?.type = .ambient
-        ambient.light?.intensity = 320
-        ambient.light?.color = UIColor(red: 0.92, green: 0.95, blue: 1.0, alpha: 1)
+        ambient.light?.intensity = 520
+        ambient.light?.color = UIColor(red: 0.96, green: 0.97, blue: 1.0, alpha: 1)
         root.addChildNode(ambient)
 
         let key = SCNNode()
         key.light = SCNLight()
         key.light?.type = .directional
-        key.light?.intensity = 1150
+        key.light?.intensity = 950
         key.light?.castsShadow = true
         key.light?.shadowMode = .deferred
         key.light?.shadowSampleCount = 16
         key.light?.shadowRadius = 6
-        key.light?.shadowColor = UIColor(white: 0, alpha: 0.45)
+        key.light?.shadowColor = UIColor(white: 0, alpha: 0.28)
         key.eulerAngles = SCNVector3(-1.05, 0.45, 0)
         root.addChildNode(key)
 
@@ -220,24 +237,23 @@ enum TrunkSceneBuilder {
         // Kamera: aracın arkasından, sağ-üst çaprazdan (3/4 görünüm) — hem derinlik hem katlar görünür
         let cam = SCNNode()
         cam.camera = SCNCamera()
-        cam.camera?.fieldOfView = 42
+        cam.camera?.fieldOfView = 38
         cam.camera?.zNear = 0.01
-        cam.camera?.wantsHDR = true
-        cam.camera?.bloomIntensity = 0
-        cam.position = SCNVector3(w * 0.95, h * 1.75, d + Float(max(D, W) * 1.45))
-        cam.look(at: SCNVector3(w / 2, h * 0.32, d * 0.45))
+        // bagaj ekranı doldursun: uzaklık bagajın en büyük boyutuna göre
+        let span: Float = Float(max(W, D, H))
+        cam.position = SCNVector3(w * 0.5 + span * 0.55, h * 0.5 + span * 1.05, d + span * 1.25)
+        cam.look(at: SCNVector3(w / 2, h * 0.30, d * 0.48))
         root.addChildNode(cam)
 
         return (scene, cam)
     }
 
-    /// Arka koltuk sırtı + iki başlık. Alt ön kenar bagaj tabanının başında; ~11° geriye yatık.
+    /// Arka koltuk sırtı + iki başlık: bagaj tabanının başında, DİK (bagajın arka duvarı).
     private static func seatBack(width W: Double, height H: Double) -> SCNNode {
         let seat = SCNNode()
-        let angle: Float = 0.19
         let thickness: Double = 0.13
         let seatH: Double = H * 1.12
-        let fabric: SCNMaterial = material(UIColor(red: 0.11, green: 0.115, blue: 0.13, alpha: 1), roughness: 1)
+        let fabric: SCNMaterial = material(UIColor(red: 0.42, green: 0.44, blue: 0.48, alpha: 1), roughness: 1)
         let slab = box(W + 0.04, seatH, thickness, chamfer: 0.04, fabric)
         slab.position = SCNVector3(0, Float(seatH / 2), Float(-thickness / 2))
         seat.addChildNode(slab)
@@ -250,7 +266,6 @@ enum TrunkSceneBuilder {
             seat.addChildNode(post)
         }
         seat.position = SCNVector3(Float(W / 2), 0, 0)
-        seat.eulerAngles.x = -angle          // negatif: üst kısım yolcu tarafına (−z) yatar
         return seat
     }
 
@@ -283,7 +298,8 @@ enum TrunkSceneBuilder {
         let main: SCNNode
         switch kind {
         case .suitcase:
-            main = box(w, h, l, chamfer: min(0.025, minDim * 0.2), material(color, roughness: 0.3, metalness: 0.15))
+            main = box(w, h, l, chamfer: min(0.012, minDim * 0.12), material(color, roughness: 0.35, metalness: 0.05))
+            addEdges(to: container, w, h, l, color: shade(color, 0.45))
             // kulp: üst yüzde
             let handle = box(min(w * 0.4, 0.16), 0.022, min(l * 0.25, 0.03), chamfer: 0.008,
                              material(UIColor(white: 0.12, alpha: 1), roughness: 0.4))
@@ -293,8 +309,9 @@ enum TrunkSceneBuilder {
             let zip = box(w + 0.002, 0.006, l + 0.002, chamfer: 0.002, material(UIColor(white: 0.1, alpha: 1)))
             container.addChildNode(zip)
         case .box:
-            let cardboard = UIColor(red: 0.78, green: 0.62, blue: 0.43, alpha: 1)
-            main = box(w, h, l, chamfer: 0.004, material(cardboard, roughness: 0.95))
+            let cardboard = UIColor(red: 0.86, green: 0.72, blue: 0.54, alpha: 1)
+            main = box(w, h, l, chamfer: 0.003, material(cardboard, roughness: 0.95))
+            addEdges(to: container, w, h, l, color: shade(cardboard, 0.45))
             // bant: üstte, eşyanın renginde (listeyle eşleşsin)
             let tape = box(w * 0.98, 0.003, min(l * 0.2, 0.06), material(color, roughness: 0.4))
             tape.position = SCNVector3(0, Float(h / 2 + 0.0015), 0)
@@ -307,7 +324,8 @@ enum TrunkSceneBuilder {
             strap.position = SCNVector3(0, Float(h / 2 + 0.002), 0)
             container.addChildNode(strap)
         case .generic:
-            main = box(w, h, l, chamfer: min(0.012, minDim * 0.15), material(color, roughness: 0.6))
+            main = box(w, h, l, chamfer: min(0.008, minDim * 0.1), material(color, roughness: 0.6))
+            addEdges(to: container, w, h, l, color: shade(color, 0.45))
         }
         main.name = "main"
         container.addChildNode(main)
@@ -370,6 +388,33 @@ enum TrunkSceneBuilder {
         return container
     }
 
+    /// Kutunun 12 kenarına ince koyu çizgi (eşyalar birbirinden net ayrılsın)
+    private static func addEdges(to node: SCNNode, _ w: Double, _ h: Double, _ l: Double, color: UIColor) {
+        let m = SCNMaterial()
+        m.lightingModel = .constant
+        m.diffuse.contents = color
+        let r: Double = 0.0028
+        let hx: Float = Float(w / 2), hy: Float = Float(h / 2), hz: Float = Float(l / 2)
+        for sy in [Float(-1), 1] {
+            for sz in [Float(-1), 1] {
+                let e = box(w, r, r, m); e.position = SCNVector3(0, sy * hy, sz * hz); e.castsShadow = false
+                node.addChildNode(e)
+            }
+        }
+        for sx in [Float(-1), 1] {
+            for sz in [Float(-1), 1] {
+                let e = box(r, h, r, m); e.position = SCNVector3(sx * hx, 0, sz * hz); e.castsShadow = false
+                node.addChildNode(e)
+            }
+        }
+        for sx in [Float(-1), 1] {
+            for sy in [Float(-1), 1] {
+                let e = box(r, r, l, m); e.position = SCNVector3(sx * hx, sy * hy, 0); e.castsShadow = false
+                node.addChildNode(e)
+            }
+        }
+    }
+
     // MARK: - Adım gösterimi ve animasyon
 
     /// Adım değişimi: bir sonraki eşya yüklenir (enter) ya da son eşya geri çıkarılır (exit).
@@ -410,7 +455,7 @@ enum TrunkSceneBuilder {
 
             let current = (b.step == upTo)
             if let main = n.childNode(withName: "main", recursively: false) {
-                main.geometry?.firstMaterial?.emission.contents = current ? UIColor(white: 0.18, alpha: 1) : UIColor.black
+                main.geometry?.firstMaterial?.emission.contents = current ? UIColor(white: 0.12, alpha: 1) : UIColor.black
             }
             n.childNode(withName: "badge", recursively: false)?.isHidden = !current
 

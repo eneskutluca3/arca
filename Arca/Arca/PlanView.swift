@@ -41,8 +41,8 @@ struct PlanView: View {
                           pointOfView: camera,
                           options: [.allowsCameraControl])
                     .id(viewID)
-                    .background(LinearGradient(colors: [Color(red: 0.20, green: 0.22, blue: 0.26),
-                                                        Color(red: 0.07, green: 0.08, blue: 0.10)],
+                    .background(LinearGradient(colors: [Color(red: 0.95, green: 0.96, blue: 0.98),
+                                                        Color(red: 0.84, green: 0.87, blue: 0.91)],
                                                startPoint: .top, endPoint: .bottom))
                     .onAppear { TrunkSceneBuilder.show(scene: scene, plan: plan, upTo: step, animation: nil) }
                     .onChange(of: step) { old, new in
@@ -124,8 +124,8 @@ struct PlanView: View {
             .buttonStyle(.plain)
         }
         .padding(8)
-        .foregroundStyle(.white.opacity(0.85))
-        .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 8))
+        .foregroundStyle(.primary.opacity(0.8))
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8))
     }
 
     // MARK: - Oynatma düğmeleri
