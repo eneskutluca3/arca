@@ -35,7 +35,7 @@ struct VehicleDatabaseTests {
     @Test("Araç → bagaj şekli: en dar genişlik, taban uzunluğu, yükseklik")
     func bagajSekli() throws {
         let v = try #require(VehicleDatabase.shared.find("renault-clio-4"))
-        #expect(v.shape == TrunkShape(name: "Renault Clio IV", W: 101.1, D: 64.9, H: 55.8))
+        #expect(v.shape == TrunkShape(name: "Renault Clio IV", W: 101.1, D: 64.9, H: 55.8, bodyType: "hatchback"))
     }
 
     @Test("Arama: marka ve kasa tipine göre, büyük/küçük harf duyarsız")

@@ -137,10 +137,9 @@ enum TrunkSceneBuilder {
         // Arka koltuk sırtı: alt ön kenarı bagaj tabanının başında (z = 0), üstü yolcu tarafına yatık
         root.addChildNode(seatBack(width: W, height: H))
 
-        // Bagaj eşiği / tampon (ağız tarafı)
-        let bumper = box(W + 0.08, 0.11, 0.07, chamfer: 0.03, material(UIColor(white: 0.30, alpha: 1), roughness: 0.45))
-        bumper.position = SCNVector3(w / 2, -0.045, Float(D + 0.045))
-        root.addChildNode(bumper)
+        // Aracın arka gövdesi (kasa tipine göre), bagaj kapağı açık
+        let body = CarBodyBuilder.make(t)
+        root.addChildNode(body.node)
 
         // Bagaj sınırı: raf hizasında çerçeve + ağız köşelerinde dikey çizgiler (yalnız çizgi, levha yok)
         let edgeMat = SCNMaterial()
@@ -203,7 +202,7 @@ enum TrunkSceneBuilder {
         gmat.lightingModel = .shadowOnly
         ground.materials = [gmat]
         let groundNode = SCNNode(geometry: ground)
-        groundNode.position = SCNVector3(0, -0.11, 0)
+        groundNode.position = SCNVector3(0, Float(body.groundY), 0)
         root.addChildNode(groundNode)
 
         // Işıklar
@@ -237,12 +236,12 @@ enum TrunkSceneBuilder {
         // Kamera: aracın arkasından, sağ-üst çaprazdan (3/4 görünüm) — hem derinlik hem katlar görünür
         let cam = SCNNode()
         cam.camera = SCNCamera()
-        cam.camera?.fieldOfView = 38
+        cam.camera?.fieldOfView = 40
         cam.camera?.zNear = 0.01
         // bagaj ekranı doldursun: uzaklık bagajın en büyük boyutuna göre
         let span: Float = Float(max(W, D, H))
-        cam.position = SCNVector3(w * 0.5 + span * 0.55, h * 0.5 + span * 1.05, d + span * 1.25)
-        cam.look(at: SCNVector3(w / 2, h * 0.30, d * 0.48))
+        cam.position = SCNVector3(w * 0.5 + span * 0.85, h * 0.5 + span * 1.0, d + span * 1.75)
+        cam.look(at: SCNVector3(w / 2, h * 0.22, d * 0.45))
         root.addChildNode(cam)
 
         return (scene, cam)
@@ -547,3 +546,177 @@ enum TrunkSceneBuilder {
         return SCNAction.sequence([up, out, away, hide, back, opaque, straight])
     }
 }
+
+
+// MARK: - Aracın arka gövdesi
+
+/// Aracın arka bölümü: yan gövde, tampon, stoplar, arka tekerlekler, camlar ve AÇIK bagaj kapağı.
+/// Marka tasarımı birebir çizilmez; kasa tipine göre (hatchback / SUV / station / sedan) genel bir biçim
+/// kullanılır. Bagajın kendisi (taban, koltuk, ölçüler) veritabanındaki gerçek ölçülerdir.
+/// Camlar ve tavan yarı saydamdır: hangi açıdan bakılırsa bakılsın eşyalar görünür.
+enum CarBodyBuilder {
+
+    struct Result {
+        let node: SCNNode
+        let groundY: Double      // yol seviyesi (bagaj tabanı = 0)
+    }
+
+    private static func mat(_ c: UIColor, rough: Double, metal: Double = 0, alpha: CGFloat = 1) -> SCNMaterial {
+        let m = SCNMaterial()
+        m.lightingModel = .physicallyBased
+        m.diffuse.contents = c
+        m.roughness.contents = NSNumber(value: rough)
+        m.metalness.contents = NSNumber(value: metal)
+        if alpha < 1 {
+            m.transparency = alpha
+            m.isDoubleSided = true
+            m.writesToDepthBuffer = false
+        }
+        return m
+    }
+
+    private static func block(_ w: Double, _ h: Double, _ l: Double, _ chamfer: Double, _ m: SCNMaterial) -> SCNNode {
+        let g = SCNBox(width: w, height: h, length: l, chamferRadius: chamfer)
+        g.materials = [m]
+        return SCNNode(geometry: g)
+    }
+
+    static func make(_ t: TrunkShape) -> Result {
+        let type: String = (t.bodyType ?? "hatchback").lowercased()
+        let sedan: Bool = type.contains("sedan")
+        let suv: Bool = type.contains("suv")
+        let W: Double = t.W / 100
+        let D: Double = t.D / 100
+        let H: Double = t.H / 100
+
+        let carWidth: Double = suv ? 1.84 : 1.78
+        let side: Double = max(0.28, (carWidth - W) / 2)          // bagaj yan duvarından araç dışına
+        let groundY: Double = suv ? -0.74 : -0.60                  // bagaj tabanından yola
+        let wheelR: Double = suv ? 0.36 : 0.32
+        let rearZ: Double = D + 0.07                               // arka yüz
+        let frontZ: Double = -1.15                                 // kabinin bir kısmı görünsün
+        let beltY: Double = sedan ? H + 0.03 : H * 0.55            // gövdenin cam başlangıcı
+        let roofY: Double = sedan ? H + 0.50 : H + 0.12            // tavan
+        let xL: Double = -side
+        let xR: Double = W + side
+        let midX: Double = W / 2
+        let fullW: Double = W + 2 * side
+
+        let paint = mat(UIColor(red: 0.62, green: 0.66, blue: 0.72, alpha: 1), rough: 0.28, metal: 0.55)
+        let plastic = mat(UIColor(white: 0.16, alpha: 1), rough: 0.6)
+        let glass = mat(UIColor(red: 0.20, green: 0.26, blue: 0.32, alpha: 1), rough: 0.05, metal: 0.2, alpha: 0.18)
+        let rubber = mat(UIColor(white: 0.08, alpha: 1), rough: 0.9)
+        let rim = mat(UIColor(white: 0.80, alpha: 1), rough: 0.25, metal: 0.9)
+        let lamp = mat(UIColor(red: 0.85, green: 0.10, blue: 0.12, alpha: 1), rough: 0.2)
+        lamp.emission.contents = UIColor(red: 0.45, green: 0.02, blue: 0.04, alpha: 1)
+
+        let root = SCNNode()
+        let lowY: Double = groundY + 0.20                          // gövdenin alt kenarı
+
+        // Yan gövde (sol / sağ). Bagaja bakan iç yüz boya değil, iç kaplama rengindedir.
+        // SCNBox yüz sırası: ön(+z), sağ(+x), arka(−z), sol(−x), üst(+y), alt(−y)
+        let lining = mat(UIColor(white: 0.62, alpha: 1), rough: 0.9)
+        for (x0, x1) in [(xL, 0.0), (W, xR)] {
+            let g = SCNBox(width: x1 - x0, height: beltY - lowY, length: rearZ - frontZ, chamferRadius: 0.04)
+            let inner: Int = x0 < 0 ? 1 : 3
+            var faces: [SCNMaterial] = [paint, paint, paint, paint, paint, paint]
+            faces[inner] = lining
+            faces[4] = lining
+            g.materials = faces
+            let s = SCNNode(geometry: g)
+            s.position = SCNVector3(Float((x0 + x1) / 2), Float((beltY + lowY) / 2), Float((rearZ + frontZ) / 2))
+            root.addChildNode(s)
+        }
+        // Tabanın altındaki arka panel (tampon üstü)
+        let apron = block(fullW, -lowY - 0.02, 0.14, 0.04, paint)
+        apron.position = SCNVector3(Float(midX), Float(lowY / 2 - 0.01), Float(D + 0.0))
+        root.addChildNode(apron)
+        // Tampon
+        let bumper = block(fullW + 0.03, 0.20, 0.20, 0.08, plastic)
+        bumper.position = SCNVector3(Float(midX), Float(lowY + 0.10), Float(rearZ + 0.02))
+        root.addChildNode(bumper)
+        // Bagaj eşiği (yükleme kenarı)
+        let sill = block(W + 0.04, 0.03, 0.10, 0.012, plastic)
+        sill.position = SCNVector3(Float(midX), -0.012, Float(D + 0.04))
+        root.addChildNode(sill)
+        // Stoplar
+        for x in [xL + 0.09, xR - 0.09] {
+            let l = block(0.14, 0.13, 0.05, 0.02, lamp)
+            l.position = SCNVector3(Float(x), Float(beltY - 0.11), Float(rearZ + 0.005))
+            root.addChildNode(l)
+        }
+        // Arka tekerlekler (aks arka koltuğun hemen altında)
+        for x in [xL + 0.12, xR - 0.12] {
+            let tyre = SCNNode(geometry: SCNCylinder(radius: wheelR, height: 0.22))
+            tyre.geometry?.materials = [rubber]
+            tyre.eulerAngles = SCNVector3(0, 0, Float.pi / 2)
+            tyre.position = SCNVector3(Float(x + (x < 0 ? -0.03 : 0.03)), Float(groundY + wheelR), -0.05)
+            root.addChildNode(tyre)
+            let hub = SCNNode(geometry: SCNCylinder(radius: wheelR * 0.58, height: 0.225))
+            hub.geometry?.materials = [rim]
+            hub.eulerAngles = SCNVector3(0, 0, Float.pi / 2)
+            hub.position = tyre.position
+            root.addChildNode(hub)
+        }
+
+        if sedan {
+            // Sedan: kabin camı ve tavan bagajın önünde; bagaj kapağı arkadan menteşeli, yukarı açık
+            let roof = block(fullW - 0.16, 0.04, 1.0, 0.02, glass)
+            roof.position = SCNVector3(Float(midX), Float(roofY), Float(-0.55))
+            root.addChildNode(roof)
+            let rearGlass = block(fullW - 0.20, 0.02, 0.62, 0.01, glass)
+            rearGlass.position = SCNVector3(Float(midX), Float((roofY + beltY) / 2), Float(-0.05 + 0.0))
+            rearGlass.eulerAngles = SCNVector3(Float(0.80), 0, 0)
+            root.addChildNode(rearGlass)
+            // bagaj kapağı: menteşe camın dibinde; kapak 65° yukarı açık
+            let hinge = SCNNode()
+            hinge.position = SCNVector3(Float(midX), Float(beltY), Float(0.12))
+            let lidLen: Double = rearZ - 0.12
+            let lid = block(fullW - 0.10, 0.05, lidLen, 0.03, paint)
+            lid.position = SCNVector3(0, 0, Float(lidLen / 2))
+            hinge.addChildNode(lid)
+            hinge.eulerAngles = SCNVector3(Float(-1.13), 0, 0)
+            root.addChildNode(hinge)
+        } else {
+            // Hatchback / SUV / station: yan camlar, tavan, arka direkler ve tavandan açılan bagaj kapağı
+            for x in [xL + 0.03, xR - 0.03] {
+                let win = block(0.02, roofY - beltY, rearZ - 0.14 - frontZ, 0.01, glass)
+                win.position = SCNVector3(Float(x), Float((roofY + beltY) / 2), Float((rearZ - 0.14 + frontZ) / 2))
+                root.addChildNode(win)
+                let pillar = block(0.09, roofY - beltY, 0.12, 0.03, paint)
+                pillar.position = SCNVector3(Float(x + (x < 0 ? 0.03 : -0.03)), Float((roofY + beltY) / 2),
+                                             Float(rearZ - 0.08))
+                root.addChildNode(pillar)
+            }
+            let roof = block(fullW - 0.10, 0.05, rearZ - frontZ - 0.06, 0.025, glass)
+            roof.position = SCNVector3(Float(midX), Float(roofY), Float((rearZ - 0.06 + frontZ) / 2))
+            root.addChildNode(roof)
+            let spoiler = block(fullW - 0.24, 0.05, 0.12, 0.02, paint)       // tavanın arka kenarı
+            spoiler.position = SCNVector3(Float(midX), Float(roofY), Float(rearZ - 0.06))
+            root.addChildNode(spoiler)
+
+            // Bagaj kapağı: menteşe tavanın arka kenarında; kapak ~70° yukarı-geriye açık
+            let hinge = SCNNode()
+            hinge.position = SCNVector3(Float(midX), Float(roofY), Float(rearZ - 0.05))
+            let gateLen: Double = roofY - lowY - 0.15
+            let gateW: Double = fullW - 0.22
+            let glassLen: Double = gateLen * 0.48
+            let gGlass = block(gateW - 0.12, 0.02, glassLen, 0.01, glass)
+            gGlass.position = SCNVector3(0, 0, Float(glassLen / 2 + 0.04))
+            let gFrame = block(gateW, 0.06, gateLen - glassLen, 0.03, paint)
+            gFrame.position = SCNVector3(0, 0, Float(glassLen + (gateLen - glassLen) / 2))
+            let gLamp = block(gateW * 0.9, 0.02, 0.04, 0.01, lamp)
+            gLamp.position = SCNVector3(0, Float(-0.035), Float(glassLen + 0.06))
+            let gate = SCNNode()
+            gate.addChildNode(gGlass)
+            gate.addChildNode(gFrame)
+            gate.addChildNode(gLamp)
+            hinge.addChildNode(gate)
+            // kapak yerel +z yönünde uzanır; x ekseni çevresinde −70° döndürülünce yukarı-geriye bakar
+            hinge.eulerAngles = SCNVector3(Float(-1.22), 0, 0)
+            root.addChildNode(hinge)
+        }
+        return Result(node: root, groundY: groundY)
+    }
+}
+
