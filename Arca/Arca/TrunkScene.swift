@@ -13,14 +13,20 @@ import SceneKit
 import UIKit
 
 enum ItemKind {
-    case suitcase, box, bag, generic
+    case suitcase, box, backpack, laptopBag, duffel, plasticBag, bag, generic
+
+    /// Kumaş/yumuşak gövdeli türler (köşeleri yuvarlak çizilir)
+    var isSoft: Bool { [.backpack, .laptopBag, .duffel, .plasticBag, .bag].contains(self) }
 
     static func from(name: String) -> ItemKind {
         let n = name.lowercased(with: Locale(identifier: "tr_TR"))
         if n.contains("bavul") || n.contains("valiz") { return .suitcase }
         if n.contains("koli") || n.contains("kutu") || n.contains("kasa") || n.contains("su (") { return .box }
-        if n.contains("çanta") || n.contains("torba") || n.contains("poşet") || n.contains("yorgan")
-            || n.contains("bez") { return .bag }
+        if n.contains("sırt") { return .backpack }
+        if n.contains("laptop") || n.contains("bilgisayar") { return .laptopBag }
+        if n.contains("spor") || n.contains("seyahat") || n.contains("duffel") { return .duffel }
+        if n.contains("poşet") || n.contains("torba") { return .plasticBag }
+        if n.contains("çanta") || n.contains("yorgan") || n.contains("bez") { return .bag }
         return .generic
     }
 }
@@ -447,19 +453,42 @@ enum TrunkSceneBuilder {
         let handleColor: UIColor? = b.fragile == true ? fragileRed : (b.upright == true ? uprightBlue : nil)
         func edgeColor(_ c: UIColor) -> UIColor { handleColor ?? c }
 
+        // Eksenler: 0 = x (en), 1 = y (yükseklik), 2 = z (derinlik; + bagaj ağzı). Eşya hangi yönde konursa konsun
+        // ayrıntılar gerçek eşyaya göre yerleşir: t = en ince eksen, L = en uzun, M = ortanca.
+        let dims: [Double] = [w, h, l]
+        let order: [Int] = [0, 1, 2].sorted { dims[$0] < dims[$1] }
+        let t: Int = order[0], M: Int = order[1], L: Int = order[2]
+        let dark: SCNMaterial = material(UIColor(white: 0.13, alpha: 1), roughness: 0.6)
+        let metalPart: SCNMaterial = material(UIColor(white: 0.78, alpha: 1), roughness: 0.25, metalness: 0.9)
+        func part(_ size: [Double], _ pos: [Double], _ m: SCNMaterial, chamfer: Double = 0.002) {
+            let n = box(size[0], size[1], size[2], chamfer: chamfer, m)
+            n.position = SCNVector3(Float(pos[0]), Float(pos[1]), Float(pos[2]))
+            n.castsShadow = false
+            container.addChildNode(n)
+        }
+        func axes(_ vt: Double, _ vM: Double, _ vL: Double) -> [Double] {
+            var a: [Double] = [0, 0, 0]
+            a[t] = vt; a[M] = vM; a[L] = vL
+            return a
+        }
+
         let main: SCNNode
         switch kind {
         case .suitcase:
+            // sert kabuk; ortasında fermuar kuşağı, bir ucunda taşıma sapı, öbür ucunda tekerlekler
             main = box(w, h, l, chamfer: min(0.012, minDim * 0.12), material(color, roughness: 0.35, metalness: 0.05))
             addEdges(to: container, w, h, l, color: edgeColor(shade(color, 0.32)))
-            // kulp: üst yüzde
-            let handle = box(min(w * 0.4, 0.16), 0.022, min(l * 0.25, 0.03), chamfer: 0.008,
-                             material(UIColor(white: 0.12, alpha: 1), roughness: 0.4))
-            handle.position = SCNVector3(0, Float(h / 2 + 0.011), 0)
-            container.addChildNode(handle)
-            // fermuar çizgisi: gövdenin ortasında ince koyu kuşak
-            let zip = box(w + 0.002, 0.006, l + 0.002, chamfer: 0.002, material(UIColor(white: 0.1, alpha: 1)))
-            container.addChildNode(zip)
+            part(axes(0.006, dims[M] + 0.002, dims[L] + 0.002), [0, 0, 0], dark)
+            part(axes(0.024, min(0.14, dims[M] * 0.45), 0.012), axes(0, 0, dims[L] / 2 + 0.002), dark, chamfer: 0.005)
+            for sm in [-1.0, 1.0] {
+                for st in [-1.0, 1.0] {
+                    let wheel = SCNNode(geometry: SCNSphere(radius: 0.012))
+                    wheel.geometry?.materials = [dark]
+                    let p = axes(st * (dims[t] / 2 - 0.02), sm * (dims[M] / 2 - 0.03), -(dims[L] / 2 - 0.006))
+                    wheel.position = SCNVector3(Float(p[0]), Float(p[1]), Float(p[2]))
+                    container.addChildNode(wheel)
+                }
+            }
         case .box:
             let cardboard = UIColor(red: 0.86, green: 0.72, blue: 0.54, alpha: 1)
             main = box(w, h, l, chamfer: 0.003, material(cardboard, roughness: 0.95))
@@ -468,13 +497,51 @@ enum TrunkSceneBuilder {
             let tape = box(w * 0.98, 0.003, min(l * 0.2, 0.06), material(color, roughness: 0.4))
             tape.position = SCNVector3(0, Float(h / 2 + 0.0015), 0)
             container.addChildNode(tape)
+        case .backpack:
+            // yuvarlak gövde; önde ayrı cep, arkada iki omuz askısı, tepede tutma halkası
+            main = box(w, h, l, chamfer: minDim * 0.35, material(color, roughness: 0.9))
+            let pt: Double = min(0.05, dims[t] * 0.3)
+            part(axes(pt, dims[M] * 0.7, dims[L] * 0.5), axes(dims[t] / 2 - pt / 2 + 0.006, 0, -dims[L] * 0.15),
+                 material(shade(color, 0.12), roughness: 0.9), chamfer: pt * 0.45)
+            for sm in [-1.0, 1.0] {
+                part(axes(0.01, 0.035, dims[L] * 0.72), axes(-(dims[t] / 2) + 0.002, sm * dims[M] * 0.22, 0), dark,
+                     chamfer: 0.004)
+            }
+            part(axes(0.015, 0.06, 0.012), axes(0, 0, dims[L] / 2 + 0.002), dark, chamfer: 0.005)
+        case .laptopBag:
+            // ince, düz çanta; ön yüzde kapak + metal toka, üst kenarda iki kısa sap
+            main = box(w, h, l, chamfer: minDim * 0.3, material(color, roughness: 0.75))
+            let flapM: Double = dims[M] * 0.55
+            part(axes(0.004, flapM, dims[L] * 0.96), axes(dims[t] / 2 + 0.001, dims[M] / 2 - flapM / 2, 0),
+                 material(shade(color, 0.18), roughness: 0.75))
+            part(axes(0.005, 0.016, 0.03), axes(dims[t] / 2 + 0.004, dims[M] / 2 - flapM, 0), metalPart)
+            for st in [-1.0, 1.0] {
+                part(axes(0.008, 0.014, min(0.12, dims[L] * 0.3)), axes(st * dims[t] * 0.22, dims[M] / 2 + 0.003, 0),
+                     dark, chamfer: 0.004)
+            }
+        case .duffel:
+            // spor çantası: boydan boya fermuar, üstte iki taşıma sapı
+            main = box(w, h, l, chamfer: minDim * 0.4, material(color, roughness: 0.85))
+            let up: Int = L == 1 ? M : 1            // "üst" yüz: mümkünse yukarı bakan yüz
+            let other: Int = [0, 1, 2].first { $0 != up && $0 != L } ?? 0
+            var zs: [Double] = [0, 0, 0]; zs[up] = 0.004; zs[L] = dims[L] * 0.8; zs[other] = 0.008
+            var zp: [Double] = [0, 0, 0]; zp[up] = dims[up] / 2 + 0.001
+            part(zs, zp, dark)
+            for sl in [-1.0, 1.0] {
+                var hs: [Double] = [0, 0, 0]; hs[up] = 0.01; hs[L] = 0.03; hs[other] = dims[other] * 0.5
+                var hp: [Double] = [0, 0, 0]; hp[up] = dims[up] / 2 + 0.004; hp[L] = sl * dims[L] * 0.13
+                part(hs, hp, dark, chamfer: 0.004)
+            }
+        case .plasticBag:
+            // poşet: hafif parlak, üstte iki ince tutamak
+            main = box(w, h, l, chamfer: minDim * 0.3, material(color, roughness: 0.4))
+            for sz in [-1.0, 1.0] {
+                part([w * 0.28, 0.014, 0.006], [0, h / 2 + 0.006, sz * l * 0.15], material(shade(color, 0.25), roughness: 0.4),
+                     chamfer: 0.002)
+            }
         case .bag:
+            // yorgan, bez torba vb.: sade yumuşak gövde
             main = box(w, h, l, chamfer: minDim * 0.35, material(color, roughness: 0.95))
-            // sap: üstte, enine (yatay) koyu tutamak — çanta olduğu bir bakışta anlaşılsın
-            let strap = box(w * 0.55, 0.006, min(l * 0.14, 0.05), chamfer: 0.002,
-                            material(UIColor(white: 0.12, alpha: 1), roughness: 0.8))
-            strap.position = SCNVector3(0, Float(h / 2 + 0.002), 0)
-            container.addChildNode(strap)
         case .generic:
             main = box(w, h, l, chamfer: min(0.008, minDim * 0.1), material(color, roughness: 0.6))
             addEdges(to: container, w, h, l, color: edgeColor(shade(color, 0.32)))
@@ -483,7 +550,7 @@ enum TrunkSceneBuilder {
         container.addChildNode(main)
 
         // Çantada normalde kenar çizgisi yok; kırılgan / dik durmalıysa renkli çerçeve eklenir.
-        if let hc = handleColor, kind == .bag {
+        if let hc = handleColor, kind.isSoft {
             addEdges(to: container, w, h, l, color: hc)
         }
 
