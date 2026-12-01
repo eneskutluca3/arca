@@ -34,4 +34,5 @@ echo "  (iPhone ve Mac aynı Wi-Fi ağında olmalı.)"
 echo "  Durdurmak için: Control + C"
 echo "=============================================================="
 echo ""
-exec ./.venv/bin/uvicorn arca.api:app --host 0.0.0.0 --port 8000
+# --reload: arca/ klasöründe kod değişince servis kendini yeniden başlatır (elle kapat-aç gerekmez)
+exec ./.venv/bin/uvicorn arca.api:app --host 0.0.0.0 --port 8000 --reload --reload-dir arca

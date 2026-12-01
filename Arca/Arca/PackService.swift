@@ -100,12 +100,23 @@ struct PackService {
         let suggestions: Bool
     }
 
+    /// Adından kırılgan olduğu belli eşyalar (kullanıcı işaretlemeyi unutsa da) kırılgan sayılır:
+    /// üstlerine hiçbir şey konmaz.
+    static let fragileWords = ["laptop", "bilgisayar", "notebook", "tablet", "ipad", "monitör", "monitor", "ekran",
+                               "televizyon", "tv", "vazo", "ayna", "cam ", "cam eşya", "camlı", "porselen", "seramik",
+                               "tabak", "bardak", "yumurta", "kırılır", "kırılgan", "kamera", "drone", "konsol"]
+
+    static func looksFragile(_ name: String) -> Bool {
+        let n = " " + name.lowercased(with: Locale(identifier: "tr_TR")) + " "
+        return fragileWords.contains { n.contains($0) }
+    }
+
     static func makeRequest(items: [PackItem], trunk: TrunkShape, timeLimit: Double) -> RequestDTO {
         RequestDTO(
             trunk: .init(name: trunk.name, W: trunk.W, D: trunk.D, H: trunk.H,
                          obstacles: trunk.obstacles.map { .init(x: $0.x, y: $0.y, z: $0.z, dx: $0.dx, dy: $0.dy, dz: $0.dz) }),
             items: items.map { .init(id: $0.id.uuidString, name: $0.name, w: $0.en, d: $0.boy, h: $0.yukseklik,
-                                     weight: $0.agirlik, fragile: $0.kirilgan, upright: $0.dikDurmali,
+                                     weight: $0.agirlik, fragile: $0.kirilgan || looksFragile($0.name), upright: $0.dikDurmali,
                                      priority: $0.oncelikli, soft: $0.yumusakMi) },
             time_limit: timeLimit,
             suggestions: true)
@@ -130,7 +141,7 @@ struct PackService {
         let dec = JSONDecoder()
         dec.keyDecodingStrategy = .convertFromSnakeCase
         guard let r = try? dec.decode(ResponseDTO.self, from: data) else { throw ServiceError.decoding }
-        let fragileIds = Set(items.filter(\.kirilgan).map { $0.id.uuidString })
+        let fragileIds = Set(items.filter { $0.kirilgan || looksFragile($0.name) }.map { $0.id.uuidString })
         return PackPlan(
             trunk: trunk,
             boxes: r.placements.map {

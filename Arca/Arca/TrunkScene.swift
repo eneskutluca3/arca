@@ -304,34 +304,53 @@ enum TrunkSceneBuilder {
     /// Arka koltuk sırtı + iki başlık: bagaj tabanının başında, DİK (bagajın arka duvarı).
     private static func seatBack(width W: Double, height H: Double) -> SCNNode {
         let seat = SCNNode()
-        let thickness: Double = 0.14
+        let thickness: Double = 0.13
         let seatH: Double = H * 1.06
-        let fabric = SCNMaterial()
-        fabric.lightingModel = .physicallyBased
-        fabric.diffuse.contents = fabricTexture(UIColor(red: 0.33, green: 0.34, blue: 0.37, alpha: 1))
-        fabric.diffuse.wrapS = .repeat
-        fabric.diffuse.wrapT = .repeat
-        fabric.diffuse.contentsTransform = SCNMatrix4MakeScale(4, 4, 1)
-        fabric.roughness.contents = NSNumber(value: 1.0)
+        func fabric(_ c: UIColor) -> SCNMaterial {
+            let m = SCNMaterial()
+            m.lightingModel = .physicallyBased
+            m.diffuse.contents = fabricTexture(c)
+            m.diffuse.wrapS = .repeat
+            m.diffuse.wrapT = .repeat
+            m.diffuse.contentsTransform = SCNMatrix4MakeScale(3, 3, 1)
+            m.roughness.contents = NSNumber(value: 0.95)
+            return m
+        }
+        let frameMat = fabric(UIColor(red: 0.25, green: 0.26, blue: 0.29, alpha: 1))
+        let cushionMat = fabric(UIColor(red: 0.36, green: 0.37, blue: 0.41, alpha: 1))
+        let seam = material(UIColor(red: 0.18, green: 0.19, blue: 0.21, alpha: 1), roughness: 1)
+        let chrome = material(UIColor(white: 0.82, alpha: 1), roughness: 0.2, metalness: 0.95)
+
         let full: Double = W + 0.06
-        let gap: Double = 0.01
+        let gap: Double = 0.012
         let parts: [(Double, Double)] = [(0.6, -1), (0.4, 1)]     // 60/40 bölmeli arka koltuk
         for (frac, side) in parts {
             let pw: Double = full * frac - gap / 2
             let cx: Double = side < 0 ? -full / 2 + pw / 2 : full / 2 - pw / 2
-            let slab = box(pw, seatH, thickness, chamfer: 0.045, fabric)
-            slab.position = SCNVector3(Float(cx), Float(seatH / 2), Float(-thickness / 2))
-            seat.addChildNode(slab)
-            // başlık sayısı = oturan kişi: 60'lık bölüm 2 kişilik (2 başlık), 40'lık bölüm 1 kişilik (1 başlık)
-            let heads: [Double] = frac > 0.5 ? [cx - pw / 4, cx + pw / 4] : [cx]
-            let restW: Double = min(0.22, pw / Double(heads.count) * 0.7)
-            for hx in heads {
-                let rest = box(restW, 0.15, 0.10, chamfer: 0.05, fabric)
-                rest.position = SCNVector3(Float(hx), Float(seatH + 0.09), Float(-thickness / 2 - 0.01))
+            // çerçeve (koltuk sırtının dış kabuğu)
+            let frame = box(pw, seatH, thickness, chamfer: 0.05, frameMat)
+            frame.position = SCNVector3(Float(cx), Float(seatH / 2), Float(-thickness / 2 - 0.012))
+            seat.addChildNode(frame)
+            // her oturma yeri: bagaja doğru hafif kabarık minder + ortasında dikiş; üstünde başlık
+            let seats: Int = frac > 0.5 ? 2 : 1
+            let sw: Double = pw / Double(seats)
+            for k in 0..<seats {
+                let sx: Double = cx - pw / 2 + sw * (Double(k) + 0.5)
+                let cush = box(sw - 0.05, seatH - 0.07, 0.05, chamfer: 0.024, cushionMat)
+                cush.position = SCNVector3(Float(sx), Float(seatH / 2 - 0.005), -0.026)
+                seat.addChildNode(cush)
+                let stitch = box(0.004, seatH - 0.16, 0.004, seam)
+                stitch.position = SCNVector3(Float(sx), Float(seatH / 2 - 0.005), -0.0008)
+                stitch.castsShadow = false
+                seat.addChildNode(stitch)
+                let rw: Double = min(0.24, sw * 0.62)
+                let rest = box(rw, 0.15, 0.10, chamfer: 0.05, cushionMat)
+                rest.position = SCNVector3(Float(sx), Float(seatH + 0.10), Float(-thickness / 2 - 0.01))
                 seat.addChildNode(rest)
-                for px in [restW * -0.25, restW * 0.25] {
-                    let post = box(0.01, 0.04, 0.01, material(UIColor(white: 0.75, alpha: 1), roughness: 0.25, metalness: 0.9))
-                    post.position = SCNVector3(Float(hx + px), Float(seatH + 0.008), Float(-thickness / 2 - 0.01))
+                for px in [rw * -0.28, rw * 0.28] {
+                    let post = SCNNode(geometry: SCNCylinder(radius: 0.0055, height: 0.05))
+                    post.geometry?.materials = [chrome]
+                    post.position = SCNVector3(Float(sx + px), Float(seatH + 0.012), Float(-thickness / 2 - 0.01))
                     seat.addChildNode(post)
                 }
             }
