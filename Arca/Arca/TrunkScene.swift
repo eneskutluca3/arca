@@ -289,10 +289,6 @@ enum TrunkSceneBuilder {
         cam.camera = SCNCamera()
         cam.camera?.fieldOfView = 38
         cam.camera?.zNear = 0.01
-        // yumuşak temas gölgeleri (eşyaların birbirine ve tabana değdiği yerler koyulaşır)
-        cam.camera?.screenSpaceAmbientOcclusionIntensity = 0.9
-        cam.camera?.screenSpaceAmbientOcclusionRadius = 0.06
-        cam.camera?.screenSpaceAmbientOcclusionBias = 0.02
         // bagaj ekranı doldursun: uzaklık bagajın en büyük boyutuna göre
         let span: Float = Float(max(W, D, H))
         cam.position = SCNVector3(w * 0.5 + span * 0.55, h * 0.5 + span * 1.05, d + span * 1.25)

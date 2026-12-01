@@ -295,9 +295,6 @@ struct TrunkSceneView: UIViewRepresentable {
         let c = v.defaultCameraController
         c.interactionMode = .orbitTurntable
         c.inertiaEnabled = true
-        c.target = target
-        c.minimumVerticalAngle = 4
-        c.maximumVerticalAngle = 85
         return v
     }
 
