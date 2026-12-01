@@ -78,6 +78,13 @@ def check(result: PackingResult, trunk: Trunk) -> Report:
             if _support(b, rigid) < FRAGILE_SUPPORT - EPS:
                 rep.violations.append(f"kirilgan_zemin:{it.name}")
         for q in pl:
+            if q is p or not q.item.fragile:
+                continue
+            ox = min(b.x2, q.box.x2) - max(b.x, q.box.x)
+            oy = min(b.y2, q.box.y2) - max(b.y, q.box.y)
+            if ox > EPS and oy > EPS and b.z >= q.box.z2 - 1e-3 and not _on(b, q.box):
+                rep.violations.append(f"kirilgan_yukarisi:{q.item.name}<-{it.name}")   # üstü boş kalmalı
+        for q in pl:
             if q is p or not _on(b, q.box):
                 continue
             if q.item.fragile:

@@ -322,13 +322,18 @@ enum TrunkSceneBuilder {
             let slab = box(pw, seatH, thickness, chamfer: 0.045, fabric)
             slab.position = SCNVector3(Float(cx), Float(seatH / 2), Float(-thickness / 2))
             seat.addChildNode(slab)
-            let rest = box(min(0.24, pw * 0.55), 0.16, 0.10, chamfer: 0.05, fabric)
-            rest.position = SCNVector3(Float(cx), Float(seatH + 0.095), Float(-thickness / 2 - 0.01))
-            seat.addChildNode(rest)
-            for px in [Double(-0.05), 0.05] {
-                let post = box(0.011, 0.04, 0.011, material(UIColor(white: 0.75, alpha: 1), roughness: 0.25, metalness: 0.9))
-                post.position = SCNVector3(Float(cx + px), Float(seatH + 0.008), Float(-thickness / 2 - 0.01))
-                seat.addChildNode(post)
+            // başlık sayısı = oturan kişi: 60'lık bölüm 2 kişilik (2 başlık), 40'lık bölüm 1 kişilik (1 başlık)
+            let heads: [Double] = frac > 0.5 ? [cx - pw / 4, cx + pw / 4] : [cx]
+            let restW: Double = min(0.22, pw / Double(heads.count) * 0.7)
+            for hx in heads {
+                let rest = box(restW, 0.15, 0.10, chamfer: 0.05, fabric)
+                rest.position = SCNVector3(Float(hx), Float(seatH + 0.09), Float(-thickness / 2 - 0.01))
+                seat.addChildNode(rest)
+                for px in [restW * -0.25, restW * 0.25] {
+                    let post = box(0.01, 0.04, 0.01, material(UIColor(white: 0.75, alpha: 1), roughness: 0.25, metalness: 0.9))
+                    post.position = SCNVector3(Float(hx + px), Float(seatH + 0.008), Float(-thickness / 2 - 0.01))
+                    seat.addChildNode(post)
+                }
             }
         }
         seat.position = SCNVector3(Float(W / 2), 0, 0)
@@ -346,9 +351,9 @@ enum TrunkSceneBuilder {
         return UIGraphicsImageRenderer(size: size).image { ctx in
             base.setFill()
             ctx.fill(CGRect(origin: .zero, size: size))
-            for _ in 0..<2600 {
+            for _ in 0..<1800 {
                 let light: Bool = rnd() > 0.5
-                let a: CGFloat = 0.03 + rnd() * 0.05
+                let a: CGFloat = 0.012 + rnd() * 0.022
                 (light ? UIColor(white: 1, alpha: a) : UIColor(white: 0, alpha: a)).setFill()
                 ctx.fill(CGRect(x: rnd() * size.width, y: rnd() * size.height, width: 1 + rnd() * 2, height: 1))
             }
@@ -438,8 +443,8 @@ enum TrunkSceneBuilder {
             container.addChildNode(tape)
         case .bag:
             main = box(w, h, l, chamfer: minDim * 0.35, material(color, roughness: 0.95))
-            // kayış: üstten boydan boya koyu bant (çanta olduğu bir bakışta anlaşılsın)
-            let strap = box(min(w * 0.14, 0.05), 0.006, l * 0.92, chamfer: 0.002,
+            // sap: üstte, enine (yatay) koyu tutamak — çanta olduğu bir bakışta anlaşılsın
+            let strap = box(w * 0.55, 0.006, min(l * 0.14, 0.05), chamfer: 0.002,
                             material(UIColor(white: 0.12, alpha: 1), roughness: 0.8))
             strap.position = SCNVector3(0, Float(h / 2 + 0.002), 0)
             container.addChildNode(strap)

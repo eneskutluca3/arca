@@ -115,6 +115,11 @@ def _rests_on(b: Box, s: Box) -> bool:
     return abs(s.z2 - b.z) <= 1e-3 and _overlap_area_xy(b, s) > 0
 
 
+def _above(a: Box, f: Box) -> bool:
+    """a, f'nin yukarısında mı (taban izdüşümleri kesişiyor ve a, f'nin üst yüzünden yukarıda başlıyor)?"""
+    return a.z >= f.z2 - 1e-3 and _overlap_area_xy(a, f) > 1e-6
+
+
 def _blocks_loading(p: Box, b: Box) -> bool:
     """p, b'nin önünde (ağız tarafında) durup b'nin itilerek yüklenmesini engelliyor mu?"""
     return (p.y >= b.y2 - EPS and _overlap_1d(p.x, p.x2, b.x, b.x2)
@@ -138,6 +143,12 @@ def is_valid_position(b: Box, item: Item, trunk: Trunk, placed: Sequence[Placeme
                 return False   # kırılgan eşya sallanmasın: neredeyse tamamen sert zemine otursun
     for p in placed:
         if c.fragile_top and p.item.fragile and _rests_on(b, p.box):
+            return False
+        # Kırılganın ÜSTÜ TAMAMEN BOŞ kalır (2.12): değmese bile kırılgan eşyanın üzerine (yukarısına) hiçbir şey
+        # konmaz — fren/sarsıntıda üstteki yük kayıp kırılganın üstüne düşebilir. Laptop çantası gibi eşyalar da böyle.
+        if c.fragile_top and p.item.fragile and _above(b, p.box):
+            return False
+        if c.fragile_top and item.fragile and _above(p.box, b):
             return False
         if c.heavy_below and _rests_on(b, p.box) and item.weight > p.item.weight + HEAVY_TOL_KG + 1e-9:
             return False
