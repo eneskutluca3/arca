@@ -201,7 +201,7 @@ enum TrunkSceneBuilder {
         // Ölçü etiketleri: genişlik (ağız önünde), derinlik (sağ yanda), yükseklik (sağ arka köşede)
         root.addChildNode(dimensionLabel(String(format: "%.0f cm", t.W), at: SCNVector3(w / 2, 0.02, d + 0.13)))
         root.addChildNode(dimensionLabel(String(format: "%.0f cm", t.D), at: SCNVector3(w + 0.13, 0.02, d / 2)))
-        root.addChildNode(dimensionLabel(String(format: "%.0f cm", t.H), at: SCNVector3(-0.10, h / 2, d + 0.02)))
+        root.addChildNode(dimensionLabel(String(format: "%.0f cm", t.H), at: SCNVector3(-0.06, h / 2, d + 0.02)))
 
         // Davlumbaz kaplamaları (yuvarlatılmış)
         for o in t.obstacles {
