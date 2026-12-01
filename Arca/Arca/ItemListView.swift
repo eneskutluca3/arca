@@ -148,22 +148,20 @@ struct ItemListView: View {
                     Text(trunk.name)
                         .font(.headline)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     Text(vehicleSubtitle)
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                Text("Değiştir")
-                    .font(.subheadline)
-                    .foregroundStyle(.tint)
             }
             .padding(.vertical, 4)
         }
     }
 
     private var vehicleSubtitle: String {
-        let dims = String(format: "%.0f × %.0f × %.0f cm · %.0f L", trunk.W, trunk.D, trunk.H, trunkLitre)
+        let dims = String(format: "%.0f×%.0f×%.0f cm · %.0f L", trunk.W, trunk.D, trunk.H, trunkLitre)
         if let v = selectedVehicle { return "\(v.kasaAdi) · \(dims)" }
         return dims
     }
