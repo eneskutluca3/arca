@@ -291,7 +291,9 @@ enum TrunkSceneBuilder {
         // Kamera: aracın arkasından, sağ-üst çaprazdan (3/4 görünüm) — hem derinlik hem katlar görünür
         let cam = SCNNode()
         cam.camera = SCNCamera()
-        cam.camera?.fieldOfView = 38
+        // dikey telefonda yanlar kesilmesin: görüş açısı yataya göre (bagaj + ölçü etiketleri ekrana sığar)
+        cam.camera?.projectionDirection = .horizontal
+        cam.camera?.fieldOfView = 52
         cam.camera?.zNear = 0.01
         // bagaj ekranı doldursun: uzaklık bagajın en büyük boyutuna göre
         let span: Float = Float(max(W, D, H))
