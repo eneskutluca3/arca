@@ -269,9 +269,13 @@ enum TrunkSceneBuilder {
         key.light?.type = .directional
         key.light?.intensity = 950
         key.light?.castsShadow = true
-        key.light?.shadowMode = .deferred
-        key.light?.shadowSampleCount = 16
-        key.light?.shadowRadius = 6
+        // Not: çok örnekli yumuşak gölge (shadowSampleCount 16) yüzeylerde karıncalı desen bırakıyordu →
+        // tek örnek + büyük gölge haritası (keskin ama temiz); yumuşaklığı tabandaki temas gölgesi veriyor.
+        key.light?.shadowMode = .forward
+        key.light?.shadowSampleCount = 1
+        key.light?.shadowRadius = 2
+        key.light?.shadowMapSize = CGSize(width: 2048, height: 2048)
+        key.light?.orthographicScale = 1.6
         key.light?.shadowColor = UIColor(white: 0, alpha: 0.28)
         key.eulerAngles = SCNVector3(-1.05, 0.45, 0)
         root.addChildNode(key)
