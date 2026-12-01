@@ -39,3 +39,6 @@ Kullanılan araç: Claude (Anthropic), sohbet ve kod yazma asistanı olarak.
 - Hata (Enes'in bulduğu): eşya, kırılgan laptop çantasına değmeden yukarısına konabiliyordu. Kural artık:
   kırılgan eşyanın yukarısı tamamen boş (packing.py `_above`, quality.py denetimi, tests/test_fragile_clear.py).
 - 3B düzeltmeleri: 60/40 koltukta 2+1 başlık, çanta sapı enine, halı dokusu sakinleştirildi.
+- 2.12 (gece): İnce kırılgan eşyalar (laptop çantası vb., en ince kenar < ortanca kenarın %60'ı) artık yalnız düz yatırılır
+  (models.Item.lies_flat). Enes'in bulduğu hata: laptoplar dik konup iki eşya arasına sıkıştırılıyordu. Test: tests/test_flat_fragile.py.
+- Ana ekran yeniden tasarlandı: araç kartı, eşya türü simgeleri, renkli işaretler, altta sabit plan düğmesi + doluluk çubuğu.

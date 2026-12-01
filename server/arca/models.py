@@ -53,6 +53,7 @@ class Box:
 # yön, normal yönlerin ARDINDAN aday olur; amaç fonksiyonu yerleşen kutu hacmini saydığı için arama
 # sıkıştırmayı ancak gerektiğinde (aksi hâlde bir eşya dışarıda kalacaksa) seçer.
 SQUEEZE = 0.8
+FLAT_RATIO = 0.6     # kırılgan eşya bu orandan inceyse yalnız düz yatar (laptop 8/30 = 0,27)
 
 
 @dataclass(frozen=True)
@@ -78,10 +79,23 @@ class Item:
         """Sıkıştırılabilir mi? Yumuşak ve kırılgan değil (laptop çantası sıkıştırılmaz)."""
         return self.soft and not self.fragile
 
+    @property
+    def lies_flat(self) -> bool:
+        """Kırılgan ve ince mi (en ince kenarı ortanca kenarın %60'ından az)? → yalnız düz yatırılır."""
+        if not self.fragile or self.upright:
+            return False
+        a, b, _ = sorted((self.w, self.d, self.h))
+        return a < FLAT_RATIO * b
+
     def base_orientations(self) -> list[tuple[float, float, float]]:
         """Sıkıştırmasız yönler."""
         if self.upright:
             cands = [(self.w, self.d, self.h), (self.d, self.w, self.h)]
+        elif self.lies_flat:
+            # ince kırılgan eşya (laptop, tablet, ayna…) yalnız DÜZ YATAR: en ince kenarı yükseklik olur.
+            # Dik konup iki eşyanın arasına sıkıştırılırsa yandan ezilir / devrilir (2.12, Enes'in bulduğu).
+            t = min(self.w, self.d, self.h)
+            cands = [(a, b, c) for (a, b, c) in permutations((self.w, self.d, self.h)) if c == t]
         else:
             cands = list(permutations((self.w, self.d, self.h)))
         seen, out = set(), []
