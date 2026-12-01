@@ -441,8 +441,11 @@ enum TrunkSceneBuilder {
         let minDim = min(w, h, l)
         let kind = ItemKind.from(name: b.name)
         let container = SCNNode()
+        // Renkli çerçeve yalnız "tutarken dikkat" işaretlerinde: kırılgan → kırmızı, dik durmalı → mavi
         let fragileRed = UIColor(red: 0.90, green: 0.20, blue: 0.20, alpha: 1)
-        func edgeColor(_ c: UIColor) -> UIColor { b.fragile == true ? fragileRed : c }
+        let uprightBlue = UIColor(red: 0.16, green: 0.45, blue: 0.95, alpha: 1)
+        let handleColor: UIColor? = b.fragile == true ? fragileRed : (b.upright == true ? uprightBlue : nil)
+        func edgeColor(_ c: UIColor) -> UIColor { handleColor ?? c }
 
         let main: SCNNode
         switch kind {
@@ -479,9 +482,9 @@ enum TrunkSceneBuilder {
         main.name = "main"
         container.addChildNode(main)
 
-        // Kırılgan: kenar çizgileri kırmızı (çantada normalde çizgi yok; kırılgansa eklenir). Kadeh simgesi rozette.
-        if b.fragile == true && kind == .bag {
-            addEdges(to: container, w, h, l, color: fragileRed)
+        // Çantada normalde kenar çizgisi yok; kırılgan / dik durmalıysa renkli çerçeve eklenir.
+        if let hc = handleColor, kind == .bag {
+            addEdges(to: container, w, h, l, color: hc)
         }
 
         // Sıra numarası rozeti (hep kameraya bakar)
