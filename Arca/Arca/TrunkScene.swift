@@ -105,7 +105,7 @@ enum TrunkSceneBuilder {
         let floorT: Double = 0.04
         let carpet = SCNMaterial()
         carpet.lightingModel = .physicallyBased
-        carpet.diffuse.contents = fabricTexture(UIColor(red: 0.20, green: 0.21, blue: 0.235, alpha: 1))
+        carpet.diffuse.contents = UIColor(red: 0.20, green: 0.21, blue: 0.235, alpha: 1)
         carpet.diffuse.wrapS = .repeat
         carpet.diffuse.wrapT = .repeat
         carpet.diffuse.mipFilter = .linear
@@ -310,7 +310,7 @@ enum TrunkSceneBuilder {
         func fabric(_ c: UIColor) -> SCNMaterial {
             let m = SCNMaterial()
             m.lightingModel = .physicallyBased
-            m.diffuse.contents = fabricTexture(c)
+            m.diffuse.contents = c
             m.diffuse.wrapS = .repeat
             m.diffuse.wrapT = .repeat
             m.diffuse.mipFilter = .linear
