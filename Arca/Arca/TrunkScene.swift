@@ -325,38 +325,37 @@ enum TrunkSceneBuilder {
         let seam = material(UIColor(red: 0.18, green: 0.19, blue: 0.21, alpha: 1), roughness: 1)
         let chrome = material(UIColor(white: 0.82, alpha: 1), roughness: 0.2, metalness: 0.95)
 
+        // Tek parça arka sıra, 3 oturma yeri (her araçta doğal durur, simetrik): yanlar biraz geniş, orta dar;
+        // her yerde başlık var, ortadaki daha küçük ve alçak.
         let full: Double = W + 0.06
-        let gap: Double = 0.012
-        let parts: [(Double, Double)] = [(0.6, -1), (0.4, 1)]     // 60/40 bölmeli arka koltuk
-        for (frac, side) in parts {
-            let pw: Double = full * frac - gap / 2
-            let cx: Double = side < 0 ? -full / 2 + pw / 2 : full / 2 - pw / 2
-            // çerçeve (koltuk sırtının dış kabuğu)
-            let frame = box(pw, seatH, thickness, chamfer: 0.05, frameMat)
-            frame.position = SCNVector3(Float(cx), Float(seatH / 2), Float(-thickness / 2 - 0.012))
-            seat.addChildNode(frame)
-            // her oturma yeri: bagaja doğru hafif kabarık minder + ortasında dikiş; üstünde başlık
-            let seats: Int = frac > 0.5 ? 2 : 1
-            let sw: Double = pw / Double(seats)
-            for k in 0..<seats {
-                let sx: Double = cx - pw / 2 + sw * (Double(k) + 0.5)
-                let cush = box(sw - 0.05, seatH - 0.07, 0.05, chamfer: 0.024, cushionMat)
-                cush.position = SCNVector3(Float(sx), Float(seatH / 2 - 0.005), -0.026)
-                seat.addChildNode(cush)
-                let stitch = box(0.004, seatH - 0.16, 0.004, seam)
-                stitch.position = SCNVector3(Float(sx), Float(seatH / 2 - 0.005), -0.0008)
-                stitch.castsShadow = false
-                seat.addChildNode(stitch)
-                let rw: Double = min(0.24, sw * 0.62)
-                let rest = box(rw, 0.15, 0.10, chamfer: 0.05, cushionMat)
-                rest.position = SCNVector3(Float(sx), Float(seatH + 0.10), Float(-thickness / 2 - 0.01))
-                seat.addChildNode(rest)
-                for px in [rw * -0.28, rw * 0.28] {
-                    let post = SCNNode(geometry: SCNCylinder(radius: 0.0055, height: 0.05))
-                    post.geometry?.materials = [chrome]
-                    post.position = SCNVector3(Float(sx + px), Float(seatH + 0.012), Float(-thickness / 2 - 0.01))
-                    seat.addChildNode(post)
-                }
+        let frame = box(full, seatH, thickness, chamfer: 0.05, frameMat)
+        frame.position = SCNVector3(0, Float(seatH / 2), Float(-thickness / 2 - 0.012))
+        seat.addChildNode(frame)
+        let fracs: [Double] = [0.36, 0.28, 0.36]
+        var left: Double = -full / 2
+        for (k, f) in fracs.enumerated() {
+            let sw: Double = full * f
+            let sx: Double = left + sw / 2
+            left += sw
+            let middle: Bool = k == 1
+            let cush = box(sw - 0.035, seatH - 0.07, 0.05, chamfer: 0.024, cushionMat)
+            cush.position = SCNVector3(Float(sx), Float(seatH / 2 - 0.005), -0.026)
+            seat.addChildNode(cush)
+            let stitch = box(0.004, seatH - 0.16, 0.004, seam)
+            stitch.position = SCNVector3(Float(sx), Float(seatH / 2 - 0.005), -0.0008)
+            stitch.castsShadow = false
+            seat.addChildNode(stitch)
+            let rw: Double = middle ? min(0.17, sw * 0.6) : min(0.24, sw * 0.62)
+            let rh: Double = middle ? 0.11 : 0.15
+            let lift: Double = middle ? 0.075 : 0.10
+            let rest = box(rw, rh, 0.10, chamfer: middle ? 0.04 : 0.05, cushionMat)
+            rest.position = SCNVector3(Float(sx), Float(seatH + lift), Float(-thickness / 2 - 0.01))
+            seat.addChildNode(rest)
+            for px in [rw * -0.28, rw * 0.28] {
+                let post = SCNNode(geometry: SCNCylinder(radius: 0.0055, height: 0.05))
+                post.geometry?.materials = [chrome]
+                post.position = SCNVector3(Float(sx + px), Float(seatH + 0.012), Float(-thickness / 2 - 0.01))
+                seat.addChildNode(post)
             }
         }
         seat.position = SCNVector3(Float(W / 2), 0, 0)
