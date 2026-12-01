@@ -176,7 +176,17 @@ struct PlanView: View {
                 } else {
                     let b = plan.boxes[step - 1]
                     VStack(spacing: 4) {
-                        Text("\(step). \(b.name)").font(.headline)
+                        HStack(spacing: 6) {
+                            Text("\(step). \(b.name)").font(.headline)
+                            if b.fragile == true {
+                                Label("Kırılgan · üstüne yük konmaz", systemImage: "wineglass.fill")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 3)
+                                    .background(Color.red, in: Capsule())
+                            }
+                        }
                         Text(positionDescription(b))
                             .font(.caption)
                             .foregroundStyle(.secondary)

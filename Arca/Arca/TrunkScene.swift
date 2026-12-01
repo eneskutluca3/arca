@@ -441,12 +441,14 @@ enum TrunkSceneBuilder {
         let minDim = min(w, h, l)
         let kind = ItemKind.from(name: b.name)
         let container = SCNNode()
+        let fragileRed = UIColor(red: 0.90, green: 0.20, blue: 0.20, alpha: 1)
+        func edgeColor(_ c: UIColor) -> UIColor { b.fragile == true ? fragileRed : c }
 
         let main: SCNNode
         switch kind {
         case .suitcase:
             main = box(w, h, l, chamfer: min(0.012, minDim * 0.12), material(color, roughness: 0.35, metalness: 0.05))
-            addEdges(to: container, w, h, l, color: shade(color, 0.32))
+            addEdges(to: container, w, h, l, color: edgeColor(shade(color, 0.32)))
             // kulp: üst yüzde
             let handle = box(min(w * 0.4, 0.16), 0.022, min(l * 0.25, 0.03), chamfer: 0.008,
                              material(UIColor(white: 0.12, alpha: 1), roughness: 0.4))
@@ -458,7 +460,7 @@ enum TrunkSceneBuilder {
         case .box:
             let cardboard = UIColor(red: 0.86, green: 0.72, blue: 0.54, alpha: 1)
             main = box(w, h, l, chamfer: 0.003, material(cardboard, roughness: 0.95))
-            addEdges(to: container, w, h, l, color: shade(cardboard, 0.45))
+            addEdges(to: container, w, h, l, color: edgeColor(shade(cardboard, 0.45)))
             // bant: üstte, eşyanın renginde (listeyle eşleşsin)
             let tape = box(w * 0.98, 0.003, min(l * 0.2, 0.06), material(color, roughness: 0.4))
             tape.position = SCNVector3(0, Float(h / 2 + 0.0015), 0)
@@ -472,7 +474,7 @@ enum TrunkSceneBuilder {
             container.addChildNode(strap)
         case .generic:
             main = box(w, h, l, chamfer: min(0.008, minDim * 0.1), material(color, roughness: 0.6))
-            addEdges(to: container, w, h, l, color: shade(color, 0.32))
+            addEdges(to: container, w, h, l, color: edgeColor(shade(color, 0.32)))
         }
         main.name = "main"
         container.addChildNode(main)
@@ -493,22 +495,9 @@ enum TrunkSceneBuilder {
             container.addChildNode(an)
         }
 
-        // Kırılgan uyarısı: ağız tarafındaki yüzde kırmızı şerit + yazı
-        if b.fragile == true {
-            let stripe = box(w * 0.9, min(h * 0.22, 0.06), 0.002, material(.systemRed, roughness: 0.5))
-            stripe.position = SCNVector3(0, 0, Float(l / 2 + 0.002))
-            container.addChildNode(stripe)
-            let text = SCNText(string: "KIRILIR", extrusionDepth: 0.2)
-            text.font = UIFont.systemFont(ofSize: 10, weight: .heavy)
-            text.flatness = 0.1
-            text.materials = [material(.white, roughness: 0.5)]
-            let tn = SCNNode(geometry: text)
-            let (mn, mx) = tn.boundingBox
-            tn.pivot = SCNMatrix4MakeTranslation((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, 0)
-            let s = Float(min(w * 0.8, 0.25)) / max(mx.x - mn.x, 1)
-            tn.scale = SCNVector3(s, s, s)
-            tn.position = SCNVector3(0, 0, Float(l / 2 + 0.004))
-            container.addChildNode(tn)
+        // Kırılgan: kenar çizgileri kırmızı (çantada normalde çizgi yok; kırılgansa eklenir). Kadeh simgesi rozette.
+        if b.fragile == true && kind == .bag {
+            addEdges(to: container, w, h, l, color: fragileRed)
         }
 
         // Sıra numarası rozeti (hep kameraya bakar)
@@ -527,6 +516,15 @@ enum TrunkSceneBuilder {
         nn.scale = SCNVector3(0.0045, 0.0045, 0.0045)
         nn.position = SCNVector3(0, 0, 0.001)
         badge.addChildNode(nn)
+        if b.fragile == true {
+            // uluslararası "kırılır" işareti: kırmızı daire içinde beyaz kadeh — sıra numarasının yanında
+            let icon = SCNPlane(width: 0.07, height: 0.07)
+            icon.materials = [{ let m = SCNMaterial(); m.diffuse.contents = fragileIcon(); m.lightingModel = .constant
+                                m.isDoubleSided = true; return m }()]
+            let iconNode = SCNNode(geometry: icon)
+            iconNode.position = SCNVector3(0.078, 0, 0)
+            badge.addChildNode(iconNode)
+        }
         badge.position = SCNVector3(0, Float(h / 2 + 0.05), 0)
         badge.constraints = [SCNBillboardConstraint()]
         badge.name = "badge"
@@ -534,6 +532,24 @@ enum TrunkSceneBuilder {
 
         return container
     }
+
+    /// Kırılır işareti: kırmızı daire, ortasında beyaz kadeh simgesi (bir kez çizilir)
+    private static let fragileIconImage: UIImage = {
+        let size = CGSize(width: 128, height: 128)
+        return UIGraphicsImageRenderer(size: size).image { _ in
+            UIColor(red: 0.90, green: 0.20, blue: 0.20, alpha: 1).setFill()
+            UIBezierPath(ovalIn: CGRect(origin: .zero, size: size)).fill()
+            let cfg = UIImage.SymbolConfiguration(pointSize: 64, weight: .bold)
+            if let sym = UIImage(systemName: "wineglass.fill", withConfiguration: cfg)?
+                .withTintColor(.white, renderingMode: .alwaysOriginal) {
+                let r = CGRect(x: (size.width - sym.size.width) / 2, y: (size.height - sym.size.height) / 2,
+                               width: sym.size.width, height: sym.size.height)
+                sym.draw(in: r)
+            }
+        }
+    }()
+
+    private static func fragileIcon() -> UIImage { fragileIconImage }
 
     /// Kutunun 12 kenarına ince koyu çizgi (eşyalar birbirinden net ayrılsın)
     private static func addEdges(to node: SCNNode, _ w: Double, _ h: Double, _ l: Double, color: UIColor) {
