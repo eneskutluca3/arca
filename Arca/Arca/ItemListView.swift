@@ -2,7 +2,12 @@
 //  ItemListView.swift
 //  Arca
 //
-//  Ana ekran: eşya listesi. Eşyalar kamerayla ölçülerek ya da elle eklenir.
+//  Ana ekran (2.12 yeniden tasarım):
+//   • Üstte ARAÇ KARTI — planın en önemli girdisi; dokununca araç değişir.
+//   • Ortada EŞYA LİSTESİ — her eşyanın türüne göre simgesi, ölçüsü, ağırlığı, hacmi ve renkli işaretleri
+//     (3B sahnedeki rozetlerle aynı renkler: kırılgan kırmızı, dik mavi, ağır turuncu, yumuşak yeşil, öncelikli mor).
+//   • Altta SABİT PLAN DÜĞMESİ — başparmağın rahat yetiştiği yerde, liste ne kadar uzun olursa olsun görünür;
+//     üstünde eşyaların bagaja göre doluluk çubuğu.
 //
 
 import SwiftUI
@@ -15,6 +20,7 @@ struct ItemListView: View {
     @State private var showPhotoMeasure = false
     @State private var editing: EditTarget?
     @AppStorage("serverAddress") private var serverAddress = ""
+    @AppStorage("trunkPresetId") private var trunkPresetId = "vehicle:dacia-duster-3"
     @State private var showSettings = false
     @State private var planning = false
     @State private var planResult: PackPlan?
@@ -27,110 +33,59 @@ struct ItemListView: View {
         var isNew: Bool
     }
 
+    // MARK: - Seçili bagaj
+
+    private var trunk: TrunkShape {
+        _ = trunkPresetId          // araç değişince yeniden hesaplansın
+        return SettingsView.selectedTrunk()
+    }
+
+    private var selectedVehicle: Vehicle? {
+        guard trunkPresetId.hasPrefix("vehicle:") else { return nil }
+        return VehicleDatabase.shared.find(String(trunkPresetId.dropFirst("vehicle:".count)))
+    }
+
+    /// Bagajın kutu hacmi (L) — plandaki "doluluk" da buna göre hesaplanır
+    private var trunkLitre: Double { trunk.W * trunk.D * trunk.H / 1000 }
+
+    private var fillRatio: Double { trunkLitre > 0 ? store.totalLitre / trunkLitre : 0 }
+
+    // MARK: - Ekran
+
     var body: some View {
         NavigationStack {
             List {
+                Section { vehicleCard }
+
                 if store.items.isEmpty {
-                    ContentUnavailableView {
-                        Label("Henüz eşya yok", systemImage: "shippingbox")
-                    } description: {
-                        Text("Sağ üstteki + ile kamerayla ölçün ya da elle ekleyin.")
-                    } actions: {
-                        Button("Örnek eşyaları ekle") { store.addDemoItems() }
-                            .buttonStyle(.borderedProminent)
-                    }
-                }
-
-                ForEach(store.items) { it in
-                    Button {
-                        editing = EditTarget(item: it, isNew: false)
-                    } label: {
-                        row(it)
-                    }
-                    .tint(.primary)
-                }
-                .onDelete { store.delete(at: $0) }
-
-                Section {
-                    Button {
-                        Task { await makePlan() }
-                    } label: {
-                        HStack {
-                            Image(systemName: "shippingbox.and.arrow.backward.fill")
-                            Text("Yerleştirme planı oluştur").fontWeight(.semibold)
-                            Spacer()
-                            if planning { ProgressView() }
-                        }
-                    }
-                    .disabled(store.items.isEmpty || planning)
-
-                    NavigationLink {
-                        PlanView(plan: .demo)
-                    } label: {
-                        Label("Örnek plan (demo)", systemImage: "cube.transparent")
-                    }
-                } footer: {
-                    Text("Bagaj: \(SettingsView.selectedTrunk().name). Değiştirmek ve servis adresini girmek için sağ üstteki ⚙︎.")
-                }
-
-                if !store.items.isEmpty {
+                    Section { emptyState }
+                } else {
                     Section {
+                        ForEach(store.items) { it in
+                            Button {
+                                editing = EditTarget(item: it, isNew: false)
+                            } label: {
+                                row(it)
+                            }
+                            .tint(.primary)
+                        }
+                        .onDelete { store.delete(at: $0) }
+                    } header: {
                         HStack {
-                            Text("Toplam")
+                            Text("Eşyalar")
                             Spacer()
                             Text("\(store.items.count) eşya · \(String(format: "%.0f", store.totalLitre)) L")
                                 .monospacedDigit()
                         }
-                        .font(.headline)
+                    } footer: {
+                        Text("Düzenlemek için dokunun, silmek için sola kaydırın.")
                     }
                 }
             }
+            .listStyle(.insetGrouped)
             .navigationTitle("Eşyalarım")
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    ShareLink(item: store.h1ExportURL()) {
-                        Label("H1 verisi", systemImage: "square.and.arrow.up")
-                    }
-                    .disabled(!store.items.contains { $0.source.isMeasured })
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showSettings = true } label: { Image(systemName: "gearshape") }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button {
-                            showMeasure = true
-                        } label: {
-                            Label("Kamerayla ölç", systemImage: "camera.viewfinder")
-                        }
-                        Button {
-                            showPhotoMeasure = true
-                        } label: {
-                            Label("Fotoğraftan ölç (A4 kâğıdı)", systemImage: "doc.viewfinder")
-                        }
-                        Button {
-                            editing = EditTarget(item: PackItem(source: .manual), isNew: true)
-                        } label: {
-                            Label("Elle ekle", systemImage: "keyboard")
-                        }
-                        Divider()
-                        Button {
-                            store.addDemoItems()
-                        } label: {
-                            Label("Örnek eşyaları ekle (8 eşya)", systemImage: "suitcase.rolling")
-                        }
-                        if !store.items.isEmpty {
-                            Button(role: .destructive) {
-                                store.removeAll()
-                            } label: {
-                                Label("Tüm eşyaları sil", systemImage: "trash")
-                            }
-                        }
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                }
-            }
+            .toolbar { toolbarContent }
+            .safeAreaInset(edge: .bottom) { planBar }
             .fullScreenCover(isPresented: $showMeasure, onDismiss: openFormForMeasurement) {
                 MeasureView(
                     onComplete: { dims in
@@ -169,6 +124,198 @@ struct ItemListView: View {
         }
     }
 
+    // MARK: - Araç kartı
+
+    private var vehicleCard: some View {
+        NavigationLink {
+            VehiclePickerView(selectedId: selectedVehicle?.id) { v in
+                trunkPresetId = "vehicle:" + v.id
+            }
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "car.side.fill")
+                    .font(.title2)
+                    .foregroundStyle(.white)
+                    .frame(width: 48, height: 48)
+                    .background(LinearGradient(colors: [Color(red: 0.25, green: 0.52, blue: 0.98),
+                                                        Color(red: 0.16, green: 0.38, blue: 0.85)],
+                                               startPoint: .topLeading, endPoint: .bottomTrailing),
+                                in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("BAGAJ")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    Text(trunk.name)
+                        .font(.headline)
+                        .lineLimit(1)
+                    Text(vehicleSubtitle)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Text("Değiştir")
+                    .font(.subheadline)
+                    .foregroundStyle(.tint)
+            }
+            .padding(.vertical, 4)
+        }
+    }
+
+    private var vehicleSubtitle: String {
+        let dims = String(format: "%.0f × %.0f × %.0f cm · %.0f L", trunk.W, trunk.D, trunk.H, trunkLitre)
+        if let v = selectedVehicle { return "\(v.kasaAdi) · \(dims)" }
+        return dims
+    }
+
+    // MARK: - Boş durum
+
+    private var emptyState: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "shippingbox")
+                .font(.system(size: 40))
+                .foregroundStyle(.tint)
+            Text("Henüz eşya yok").font(.headline)
+            Text("Eşyalarınızı kamerayla ölçün ya da elle ekleyin; sonra en uygun yerleşimi biz bulalım.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            HStack(spacing: 10) {
+                Button {
+                    showMeasure = true
+                } label: {
+                    Label("Kamerayla ölç", systemImage: "camera.viewfinder")
+                }
+                .buttonStyle(.borderedProminent)
+                Button("Örnek eşyalar") { store.addDemoItems() }
+                    .buttonStyle(.bordered)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 18)
+    }
+
+    // MARK: - Alttaki sabit plan çubuğu
+
+    private var fillColor: Color {
+        if fillRatio > 1.0 { return .red }
+        if fillRatio > 0.85 { return .orange }
+        return .green
+    }
+
+    private var planBar: some View {
+        VStack(spacing: 10) {
+            if !store.items.isEmpty {
+                VStack(spacing: 6) {
+                    HStack {
+                        Text(fillRatio > 1.0 ? "Eşyalar bagajdan büyük — bazıları sığmayabilir"
+                                             : "Eşyalar bagajın %\(Int((fillRatio * 100).rounded())) kadarı")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(fillRatio > 1.0 ? .red : .secondary)
+                        Spacer()
+                        Text(String(format: "%.0f / %.0f L", store.totalLitre, trunkLitre))
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                    GeometryReader { g in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color(.systemGray5))
+                            Capsule().fill(fillColor.gradient)
+                                .frame(width: g.size.width * min(1, fillRatio))
+                        }
+                    }
+                    .frame(height: 6)
+                }
+            }
+            Button {
+                Task { await makePlan() }
+            } label: {
+                HStack(spacing: 10) {
+                    if planning {
+                        ProgressView().tint(.white)
+                        Text("Yerleşim hesaplanıyor…")
+                    } else {
+                        Image(systemName: "shippingbox.and.arrow.backward.fill")
+                        Text("Yerleştirme planını oluştur")
+                    }
+                }
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .buttonBorderShape(.roundedRectangle(radius: 14))
+            .disabled(store.items.isEmpty || planning)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .background(.bar)
+    }
+
+    // MARK: - Araç çubuğu
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Menu {
+                Button {
+                    planResult = .demo
+                    showPlan = true
+                } label: {
+                    Label("Örnek plan (demo)", systemImage: "cube.transparent")
+                }
+                ShareLink(item: store.h1ExportURL()) {
+                    Label("Ölçüm verisini paylaş (H1)", systemImage: "square.and.arrow.up")
+                }
+                .disabled(!store.items.contains { $0.source.isMeasured })
+                if !store.items.isEmpty {
+                    Divider()
+                    Button(role: .destructive) {
+                        store.removeAll()
+                    } label: {
+                        Label("Tüm eşyaları sil", systemImage: "trash")
+                    }
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button { showSettings = true } label: { Image(systemName: "gearshape") }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                Button {
+                    showMeasure = true
+                } label: {
+                    Label("Kamerayla ölç", systemImage: "camera.viewfinder")
+                }
+                Button {
+                    showPhotoMeasure = true
+                } label: {
+                    Label("Fotoğraftan ölç (A4 kâğıdı)", systemImage: "doc.viewfinder")
+                }
+                Button {
+                    editing = EditTarget(item: PackItem(source: .manual), isNew: true)
+                } label: {
+                    Label("Elle ekle", systemImage: "keyboard")
+                }
+                Divider()
+                Button {
+                    store.addDemoItems()
+                } label: {
+                    Label("Örnek eşyaları ekle", systemImage: "suitcase.rolling")
+                }
+            } label: {
+                Image(systemName: "plus")
+            }
+        }
+    }
+
+    // MARK: - Eylemler
+
     /// Eşyaları servise gönderir, planı açar.
     private func makePlan() async {
         guard let svc = PackService(address: serverAddress) else {
@@ -178,7 +325,7 @@ struct ItemListView: View {
         planning = true
         defer { planning = false }
         do {
-            planResult = try await svc.pack(items: store.items, trunk: SettingsView.selectedTrunk())
+            planResult = try await svc.pack(items: store.items, trunk: trunk)
             showPlan = true
         } catch {
             errorMessage = error.localizedDescription
@@ -195,33 +342,95 @@ struct ItemListView: View {
 
     private func round1(_ v: Float) -> Double { (Double(v) * 10).rounded() / 10 }
 
-    private func row(_ it: PackItem) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: it.source == .ar ? "camera.viewfinder" : it.source == .a4 ? "doc.viewfinder" : "keyboard")
-                .foregroundStyle(.secondary)
-                .frame(width: 24)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(it.name).font(.body.weight(.semibold))
-                Text(String(format: "%.1f × %.1f × %.1f cm", it.en, it.boy, it.yukseklik))
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                HStack(spacing: 6) {
-                    if it.agirlik > 0 { tag(String(format: "%.1f kg", it.agirlik), "scalemass") }
-                    if it.kirilgan { tag("Kırılgan", "wineglass") }
-                    if it.dikDurmali { tag("Dik", "arrow.up.to.line") }
-                    if it.oncelikli { tag("Öncelikli", "star.fill") }
-                    if it.yumusakMi { tag("Yumuşak", "bag") }
-                }
-            }
+    // MARK: - Satır
+
+    private static func icon(for kind: ItemKind) -> String {
+        switch kind {
+        case .suitcase: "suitcase.rolling.fill"
+        case .box: "shippingbox.fill"
+        case .backpack: "backpack.fill"
+        case .laptopBag: "laptopcomputer"
+        case .duffel: "duffle.bag.fill"
+        case .plasticBag: "bag.fill"
+        case .bag: "bag.fill"
+        case .generic: "cube.fill"
         }
-        .padding(.vertical, 2)
     }
 
-    private func tag(_ text: String, _ icon: String) -> some View {
-        Label(text, systemImage: icon)
-            .font(.caption)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(.quaternary, in: Capsule())
+    private static func iconColor(for kind: ItemKind) -> Color {
+        switch kind {
+        case .suitcase: Color(red: 0.36, green: 0.55, blue: 0.94)
+        case .box: Color(red: 0.80, green: 0.60, blue: 0.38)
+        case .backpack, .duffel: Color(red: 0.38, green: 0.70, blue: 0.58)
+        case .laptopBag: Color(red: 0.55, green: 0.45, blue: 0.85)
+        case .plasticBag, .bag: Color(red: 0.92, green: 0.62, blue: 0.33)
+        case .generic: Color(.systemGray)
+        }
+    }
+
+    /// Listede gösterilecek işaretler (3B'deki rozetlerle aynı renk ve simgeler)
+    private static func marks(_ it: PackItem) -> [ItemMark] {
+        var m: [ItemMark] = []
+        if it.kirilgan || PackService.looksFragile(it.name) { m.append(.fragile) }
+        if it.dikDurmali { m.append(.upright) }
+        if it.agirlik >= 15 { m.append(.heavy) }
+        if it.yumusakMi { m.append(.soft) }
+        if it.oncelikli { m.append(.priority) }
+        return m
+    }
+
+    private static func shortLabel(_ m: ItemMark) -> String {
+        switch m {
+        case .fragile: "Kırılgan"
+        case .upright: "Dik"
+        case .heavy: "Ağır"
+        case .soft: "Yumuşak"
+        case .squeezed: "Bastır"
+        case .priority: "Öncelikli"
+        }
+    }
+
+    private func row(_ it: PackItem) -> some View {
+        let kind = ItemKind.from(name: it.name)
+        let tint = Self.iconColor(for: kind)
+        return HStack(spacing: 12) {
+            Image(systemName: Self.icon(for: kind))
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 42, height: 42)
+                .background(tint.opacity(0.15), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(it.name.isEmpty ? "Adsız eşya" : it.name)
+                        .font(.body.weight(.semibold))
+                        .lineLimit(1)
+                    if it.source.isMeasured {
+                        Image(systemName: it.source == .ar ? "camera.viewfinder" : "doc.viewfinder")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Text(String(format: "%.0f × %.0f × %.0f cm · %.0f L", it.en, it.boy, it.yukseklik, it.hacimLitre)
+                     + (it.agirlik > 0 ? String(format: " · %.1f kg", it.agirlik) : ""))
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                let ms = Self.marks(it)
+                if !ms.isEmpty {
+                    HStack(spacing: 5) {
+                        ForEach(ms, id: \.self) { m in
+                            let c = Color(red: m.rgb.0, green: m.rgb.1, blue: m.rgb.2)
+                            Label(Self.shortLabel(m), systemImage: m.symbol)
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(c)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(c.opacity(0.13), in: Capsule())
+                        }
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 3)
     }
 }
