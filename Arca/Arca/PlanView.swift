@@ -37,9 +37,8 @@ struct PlanView: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack(alignment: .topTrailing) {
-                SceneView(scene: scene,
-                          pointOfView: camera,
-                          options: [.allowsCameraControl])
+                TrunkSceneView(scene: scene, pointOfView: camera,
+                               target: SCNVector3(Float(plan.trunk.W / 200), Float(plan.trunk.H / 300), Float(plan.trunk.D / 200)))
                     .id(viewID)
                     .background(LinearGradient(colors: [Color(red: 0.95, green: 0.96, blue: 0.98),
                                                         Color(red: 0.84, green: 0.87, blue: 0.91)],
@@ -277,4 +276,30 @@ struct PlanView: View {
 
 #Preview {
     NavigationStack { PlanView(plan: .demo) }
+}
+
+/// SceneKit görünümü: 4× kenar yumuşatma (tırtıklı kenar yok), bagajın ortası etrafında döner, zeminin altına inmez.
+struct TrunkSceneView: UIViewRepresentable {
+    let scene: SCNScene
+    let pointOfView: SCNNode
+    let target: SCNVector3
+
+    func makeUIView(context: Context) -> SCNView {
+        let v = SCNView(frame: .zero)
+        v.scene = scene
+        v.pointOfView = pointOfView
+        v.backgroundColor = .clear
+        v.antialiasingMode = .multisampling4X
+        v.preferredFramesPerSecond = 60
+        v.allowsCameraControl = true
+        let c = v.defaultCameraController
+        c.interactionMode = .orbitTurntable
+        c.inertiaEnabled = true
+        c.target = target
+        c.minimumVerticalAngle = 4
+        c.maximumVerticalAngle = 85
+        return v
+    }
+
+    func updateUIView(_ uiView: SCNView, context: Context) {}
 }
