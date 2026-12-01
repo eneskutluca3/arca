@@ -31,7 +31,6 @@ struct TrunkShape: Codable, Equatable {
     var D: Double
     var H: Double
     var obstacles: [Obstacle] = []
-    var bodyType: String? = nil      // kasa tipi (hatchback / sedan / suv / station) → 3B'de gerçek araç modeli
 }
 
 /// Sığmayan eşya için öneri (H6)
@@ -62,7 +61,7 @@ extension PackPlan {
     /// 10 örnek eşya (eşya hacmi bagajın %86'sı), Dacia Duster bagajı — servis bağlanmadan demo için.
     /// Spor çantası 30 → 24 cm bastırılarak orta bavulun üstüne giriyor.
     static let demo = PackPlan(
-        trunk: TrunkShape(name: "Dacia Duster (3. nesil)", W: 100, D: 66.5, H: 70.6, bodyType: "suv"),
+        trunk: TrunkShape(name: "Dacia Duster (3. nesil)", W: 100, D: 66.5, H: 70.6),
         boxes: [
             PlannedBox(step: 1, name: "Büyük bavul", x: 0, y: 0, z: 0, dx: 75, dy: 30, dz: 50),
             PlannedBox(step: 2, name: "Orta bavul", x: 0, y: 30, z: 0, dx: 65, dy: 26, dz: 45),
