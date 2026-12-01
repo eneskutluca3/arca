@@ -27,7 +27,11 @@ from .models import Item, PackingResult, Trunk
 from .packing import MERITS, Constraints
 from .dive import dive_pack
 
-METHODS = ("ems-sa", "ep-sa", "cpsat", "ems-sa-1", "dive")
+import importlib.util
+
+# CP-SAT (OR-Tools) kurulu değilse o yöntem atlanır; servis yine çalışır (2.12: Mac'te ortools eksikti → 500 hatası)
+HAS_ORTOOLS = importlib.util.find_spec("ortools") is not None
+METHODS = tuple(m for m in ("ems-sa", "ep-sa", "cpsat", "ems-sa-1", "dive") if m != "cpsat" or HAS_ORTOOLS)
 _pool: ProcessPoolExecutor | None = None
 CPSAT_WORKERS = max(1, min(4, (os.cpu_count() or 2) // 2))   # CP-SAT'ın kendi iç iş parçacıkları
 

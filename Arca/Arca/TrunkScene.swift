@@ -108,6 +108,7 @@ enum TrunkSceneBuilder {
         carpet.diffuse.contents = fabricTexture(UIColor(red: 0.20, green: 0.21, blue: 0.235, alpha: 1))
         carpet.diffuse.wrapS = .repeat
         carpet.diffuse.wrapT = .repeat
+        carpet.diffuse.mipFilter = .linear
         carpet.diffuse.contentsTransform = SCNMatrix4MakeScale(Float(W * 5), Float(D * 5), 1)
         carpet.roughness.contents = NSNumber(value: 1.0)
         let floor = box(W + 0.06, floorT, D + 0.06, chamfer: 0.016, carpet)
@@ -312,6 +313,7 @@ enum TrunkSceneBuilder {
             m.diffuse.contents = fabricTexture(c)
             m.diffuse.wrapS = .repeat
             m.diffuse.wrapT = .repeat
+            m.diffuse.mipFilter = .linear
             m.diffuse.contentsTransform = SCNMatrix4MakeScale(3, 3, 1)
             m.roughness.contents = NSNumber(value: 0.95)
             return m
@@ -370,9 +372,9 @@ enum TrunkSceneBuilder {
         return UIGraphicsImageRenderer(size: size).image { ctx in
             base.setFill()
             ctx.fill(CGRect(origin: .zero, size: size))
-            for _ in 0..<1800 {
+            for _ in 0..<1400 {
                 let light: Bool = rnd() > 0.5
-                let a: CGFloat = 0.012 + rnd() * 0.022
+                let a: CGFloat = 0.004 + rnd() * 0.008
                 (light ? UIColor(white: 1, alpha: a) : UIColor(white: 0, alpha: a)).setFill()
                 ctx.fill(CGRect(x: rnd() * size.width, y: rnd() * size.height, width: 1 + rnd() * 2, height: 1))
             }

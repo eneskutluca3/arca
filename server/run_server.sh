@@ -18,6 +18,9 @@ if [ ! -d .venv ]; then
   ./.venv/bin/pip install --upgrade pip -q
   ./.venv/bin/pip install -r requirements.txt -q
 fi
+# her başlatışta eksik paket varsa tamamlanır (zaten kuruluysa birkaç saniye sürer)
+echo "Gerekli paketler kontrol ediliyor..."
+./.venv/bin/pip install -r requirements.txt -q --disable-pip-version-check || echo "UYARI: paket kurulamadı (internet?) — servis yine başlıyor."
 
 IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo "BULUNAMADI")
 HOSTN=$(scutil --get LocalHostName 2>/dev/null || hostname -s)
