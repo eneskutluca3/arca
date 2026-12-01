@@ -176,15 +176,18 @@ struct PlanView: View {
                 } else {
                     let b = plan.boxes[step - 1]
                     VStack(spacing: 4) {
-                        HStack(spacing: 6) {
-                            Text("\(step). \(b.name)").font(.headline)
-                            if b.fragile == true {
-                                Label("Kırılgan · üstüne yük konmaz", systemImage: "wineglass.fill")
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(.white)
-                                    .padding(.horizontal, 7)
-                                    .padding(.vertical, 3)
-                                    .background(Color.red, in: Capsule())
+                        Text("\(step). \(b.name)").font(.headline)
+                        if !b.marks.isEmpty {
+                            HStack(spacing: 4) {
+                                ForEach(b.marks, id: \.self) { m in
+                                    Label(m.label, systemImage: m.symbol)
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(.white)
+                                        .padding(.horizontal, 7)
+                                        .padding(.vertical, 3)
+                                        .background(Color(red: m.rgb.0, green: m.rgb.1, blue: m.rgb.2), in: Capsule())
+                                        .lineLimit(1)
+                                }
                             }
                         }
                         Text(positionDescription(b))

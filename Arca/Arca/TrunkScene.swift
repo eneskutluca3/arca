@@ -479,22 +479,6 @@ enum TrunkSceneBuilder {
         main.name = "main"
         container.addChildNode(main)
 
-        // Sıkıştırılarak konan yumuşak eşya: üstünde aşağı ok ("bastır")
-        if b.squeezed == true {
-            let arrow = SCNText(string: "⬇︎", extrusionDepth: 0.5)
-            arrow.font = UIFont.systemFont(ofSize: 10, weight: .bold)
-            arrow.flatness = 0.1
-            arrow.materials = [material(.white, roughness: 0.4)]
-            let an = SCNNode(geometry: arrow)
-            let (amn, amx) = an.boundingBox
-            an.pivot = SCNMatrix4MakeTranslation((amn.x + amx.x) / 2, (amn.y + amx.y) / 2, 0)
-            let sc: Float = 0.006
-            an.scale = SCNVector3(sc, sc, sc)
-            an.position = SCNVector3(0, Float(h / 2 + 0.045), 0)
-            an.constraints = [SCNBillboardConstraint()]
-            container.addChildNode(an)
-        }
-
         // Kırılgan: kenar çizgileri kırmızı (çantada normalde çizgi yok; kırılgansa eklenir). Kadeh simgesi rozette.
         if b.fragile == true && kind == .bag {
             addEdges(to: container, w, h, l, color: fragileRed)
@@ -516,13 +500,16 @@ enum TrunkSceneBuilder {
         nn.scale = SCNVector3(0.0045, 0.0045, 0.0045)
         nn.position = SCNVector3(0, 0, 0.001)
         badge.addChildNode(nn)
-        if b.fragile == true {
-            // uluslararası "kırılır" işareti: kırmızı daire içinde beyaz kadeh — sıra numarasının yanında
-            let icon = SCNPlane(width: 0.07, height: 0.07)
-            icon.materials = [{ let m = SCNMaterial(); m.diffuse.contents = fragileIcon(); m.lightingModel = .constant
-                                m.isDoubleSided = true; return m }()]
+        // İşaret rozetleri (kırılgan, dik, ağır, bastırarak, yumuşak, öncelikli): sıra numarasının sağında yan yana
+        for (k, mark) in b.marks.enumerated() {
+            let icon = SCNPlane(width: 0.066, height: 0.066)
+            let im = SCNMaterial()
+            im.diffuse.contents = markIcon(mark)
+            im.lightingModel = .constant
+            im.isDoubleSided = true
+            icon.materials = [im]
             let iconNode = SCNNode(geometry: icon)
-            iconNode.position = SCNVector3(0.078, 0, 0)
+            iconNode.position = SCNVector3(Float(0.075 * Double(k + 1)), 0, 0)
             badge.addChildNode(iconNode)
         }
         badge.position = SCNVector3(0, Float(h / 2 + 0.05), 0)
@@ -533,23 +520,22 @@ enum TrunkSceneBuilder {
         return container
     }
 
-    /// Kırılır işareti: kırmızı daire, ortasında beyaz kadeh simgesi (bir kez çizilir)
-    private static let fragileIconImage: UIImage = {
+    /// İşaret rozeti: renkli daire, ortasında beyaz simge
+    static func markIcon(_ mark: ItemMark) -> UIImage {
         let size = CGSize(width: 128, height: 128)
+        let (r, g, b) = mark.rgb
         return UIGraphicsImageRenderer(size: size).image { _ in
-            UIColor(red: 0.90, green: 0.20, blue: 0.20, alpha: 1).setFill()
+            UIColor(red: r, green: g, blue: b, alpha: 1).setFill()
             UIBezierPath(ovalIn: CGRect(origin: .zero, size: size)).fill()
-            let cfg = UIImage.SymbolConfiguration(pointSize: 64, weight: .bold)
-            if let sym = UIImage(systemName: "wineglass.fill", withConfiguration: cfg)?
+            let cfg = UIImage.SymbolConfiguration(pointSize: 62, weight: .bold)
+            if let sym = UIImage(systemName: mark.symbol, withConfiguration: cfg)?
                 .withTintColor(.white, renderingMode: .alwaysOriginal) {
-                let r = CGRect(x: (size.width - sym.size.width) / 2, y: (size.height - sym.size.height) / 2,
-                               width: sym.size.width, height: sym.size.height)
-                sym.draw(in: r)
+                let rect = CGRect(x: (size.width - sym.size.width) / 2, y: (size.height - sym.size.height) / 2,
+                                  width: sym.size.width, height: sym.size.height)
+                sym.draw(in: rect)
             }
         }
-    }()
-
-    private static func fragileIcon() -> UIImage { fragileIconImage }
+    }
 
     /// Kutunun 12 kenarına ince koyu çizgi (eşyalar birbirinden net ayrılsın)
     private static func addEdges(to node: SCNNode, _ w: Double, _ h: Double, _ l: Double, color: UIColor) {

@@ -20,6 +20,61 @@ struct PlannedBox: Identifiable, Codable, Equatable {
     var dz: Double
     var fragile: Bool? = nil
     var squeezed: Bool? = nil     // yumuşak eşya en fazla %20 sıkıştırılarak konuldu
+    var upright: Bool? = nil      // dik durmalı
+    var soft: Bool? = nil         // yumuşak (çanta, poşet…)
+    var heavy: Bool? = nil        // ağır (≥ 15 kg)
+    var priority: Bool? = nil     // öncelikli (yolda ilk lazım olacak)
+}
+
+/// Eşyanın üzerindeki işaretler (3B'de rozet, alt panelde etiket). Kolilerdeki uluslararası işaretlere benzer.
+enum ItemMark: Hashable, CaseIterable {
+    case fragile, upright, soft, heavy, squeezed, priority
+
+    var symbol: String {
+        switch self {
+        case .fragile: "wineglass.fill"
+        case .upright: "arrow.up"
+        case .soft: "cloud.fill"
+        case .heavy: "scalemass.fill"
+        case .squeezed: "arrow.down.to.line"
+        case .priority: "star.fill"
+        }
+    }
+
+    /// Rozet rengi (r, g, b)
+    var rgb: (Double, Double, Double) {
+        switch self {
+        case .fragile: (0.90, 0.20, 0.20)    // kırmızı
+        case .upright: (0.16, 0.45, 0.95)    // mavi
+        case .soft: (0.20, 0.68, 0.45)       // yeşil
+        case .heavy: (0.85, 0.45, 0.10)      // koyu turuncu
+        case .squeezed: (0.95, 0.72, 0.10)   // sarı
+        case .priority: (0.55, 0.32, 0.88)   // mor
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .fragile: "Kırılgan · üstüne yük yok"
+        case .upright: "Dik durmalı"
+        case .soft: "Yumuşak"
+        case .heavy: "Ağır · altta"
+        case .squeezed: "Bastırarak koyun"
+        case .priority: "Öncelikli"
+        }
+    }
+}
+
+extension PlannedBox {
+    var marks: [ItemMark] {
+        var m: [ItemMark] = []
+        if fragile == true { m.append(.fragile) }
+        if upright == true { m.append(.upright) }
+        if heavy == true { m.append(.heavy) }
+        if squeezed == true { m.append(.squeezed) } else if soft == true { m.append(.soft) }
+        if priority == true { m.append(.priority) }
+        return m
+    }
 }
 
 struct TrunkShape: Codable, Equatable {

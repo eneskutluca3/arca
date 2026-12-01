@@ -142,12 +142,17 @@ struct PackService {
         dec.keyDecodingStrategy = .convertFromSnakeCase
         guard let r = try? dec.decode(ResponseDTO.self, from: data) else { throw ServiceError.decoding }
         let fragileIds = Set(items.filter { $0.kirilgan || looksFragile($0.name) }.map { $0.id.uuidString })
+        var byId: [String: PackItem] = [:]
+        for it in items { byId[it.id.uuidString] = it }
         return PackPlan(
             trunk: trunk,
-            boxes: r.placements.map {
-                PlannedBox(step: $0.step, name: $0.name, x: $0.x, y: $0.y, z: $0.z,
-                           dx: $0.dx, dy: $0.dy, dz: $0.dz, fragile: fragileIds.contains($0.itemId),
-                           squeezed: $0.squeezed)
+            boxes: r.placements.map { p in
+                let it = byId[p.itemId]
+                return PlannedBox(step: p.step, name: p.name, x: p.x, y: p.y, z: p.z,
+                                  dx: p.dx, dy: p.dy, dz: p.dz, fragile: fragileIds.contains(p.itemId),
+                                  squeezed: p.squeezed,
+                                  upright: it?.dikDurmali, soft: it?.yumusakMi,
+                                  heavy: it.map { $0.agirlik >= 15 }, priority: it?.oncelikli)
             },
             unplaced: r.unplaced.map(\.name),
             volumeUtilization: r.volumeUtilization,
