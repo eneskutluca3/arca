@@ -79,6 +79,7 @@ class Item:
     priority: bool = False  # kullanıcı "mutlaka bagaja" dedi → önce bunlar sığdırılır
     soft: bool = False      # yumuşak (çanta vb.) → taşıyıcı yüzey olamaz; üstüne yalnızca yumuşak eşya
     top_load: str = ""      # kırılgan eşyanın üstüne konabilecek yük: none | light | any ("" = none)
+    access: bool = False    # kapağa yakın, kolay ulaşılsın: önü ve üstü boş kalır (yolda lazım olacak çanta)
 
     @property
     def is_light(self) -> bool:

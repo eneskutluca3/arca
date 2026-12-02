@@ -97,6 +97,7 @@ def _solve(items: Sequence[Item], trunk: Trunk, c: Constraints, time_limit: floa
             if i == j:
                 continue
             forbid = ((c.fragile_top and not a.can_carry(b)) or
+                      (c.access and a.access) or
                       (c.soft_support and a.soft and not b.soft) or
                       (c.heavy_below and b.weight > a.weight + HEAVY_TOL_KG))
             if forbid:

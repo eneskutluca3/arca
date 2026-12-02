@@ -78,12 +78,13 @@ class Constraints:
     heavy_below: bool = True     # 5. kural
     loading_order: bool = True   # 6. kural
     soft_support: bool = True    # 7. kural: yumuşak eşyanın (çanta) üstüne sert eşya konmaz
+    access: bool = True          # 8. kural (3.12): "kapağa yakın" eşyanın önü ve üstü boş kalır
 
     @staticmethod
     def geometry_only() -> "Constraints":
         """Yalnızca sınır + çakışmama (CP-SAT kesin modeliyle aynı gevşetme)."""
         return Constraints(support_ratio=0.0, fragile_top=False, heavy_below=False, loading_order=False,
-                           soft_support=False)
+                           soft_support=False, access=False)
 
 
 def _inside(b: Box, t: Trunk) -> bool:
@@ -157,6 +158,13 @@ def is_valid_position(b: Box, item: Item, trunk: Trunk, placed: Sequence[Placeme
             return False   # çanta ezilir / üstteki kutu devrilir
         if c.loading_order and _blocks_loading(p.box, b):
             return False
+        # 8. kural (3.12): "kapağa yakın" eşya bagaj açılınca hiçbir şey kaldırmadan alınabilmeli →
+        # önünde (ağız tarafında, aynı genişlik ve yükseklik aralığında) ve üstünde eşya olmaz.
+        if c.access:
+            if p.item.access and (_above(b, p.box) or _blocks_loading(b, p.box)):
+                return False
+            if item.access and (_above(p.box, b) or _blocks_loading(p.box, b)):
+                return False
         # TERS YÖN: daha önce konmuş bir eşya, yeni eşyanın ÜSTÜNE denk geliyorsa (çıkıntının altına
         # kaydırma) aynı kurallar geçerli — kırılganın/çantanın üstünde sert eşya kalmasın, ağır üstte olmasın.
         if _rests_on(p.box, b):
@@ -197,7 +205,7 @@ def _new_extreme_points(b: Box, solids: Sequence[Box]) -> list[tuple[float, floa
 
 def default_order(items: Sequence[Item]) -> list[Item]:
     """Başlangıç sırası: öncelikliler önce; kırılganlar ve yumuşaklar (çanta) sona; ağırdan hafife; büyükten küçüğe."""
-    return sorted(items, key=lambda it: (not it.priority, it.fragile, it.soft, -it.weight, -it.volume, it.id))
+    return sorted(items, key=lambda it: (not it.priority, it.access, it.fragile, it.soft, -it.weight, -it.volume, it.id))
 
 
 MERITS = ("zyx", "yzx", "top")

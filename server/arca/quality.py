@@ -12,6 +12,7 @@ kendi kurallarını doğru uyguladığı dışarıdan doğrulanır.
   yumusak_ustu    yumuşak eşyanın (çanta) üstünde sert eşya var
   agir_ustte      üstteki eşya alttakinden 5 kg'dan fazla ağır
   yukleme_sirasi  bir eşya, kendisinden ÖNCE yüklenmesi gereken bir eşyanın önünü kapatıyor
+  erisim          "kapağa yakın" eşyanın önünde ya da üstünde başka eşya var
 Doğallık göstergeleri (büyük olan iyi, 0–1):
   yatiklik        eşyalar en geniş yüzleri altta mı (hacimle ağırlıklı)
   agir_alcak      ağır eşyalar alçakta mı (1 − ağırlıkla ağırlıklı merkez yüksekliği / H)
@@ -100,6 +101,17 @@ def check(result: PackingResult, trunk: Trunk) -> Report:
             if (b.y >= qb.y2 - EPS and b.x < qb.x2 - EPS and qb.x < b.x2 - EPS
                     and b.z < qb.z2 - EPS and qb.z < b.z2 - EPS):
                 rep.violations.append(f"yukleme_sirasi:{it.name} önce konmuş ama {q.item.name} arkasında")
+        # erişim: "kapağa yakın" eşyanın önü (ağız tarafı) ve üstü boş olmalı
+        if it.access:
+            for q in pl:
+                if q is p:
+                    continue
+                qb = q.box
+                xo = b.x < qb.x2 - EPS and qb.x < b.x2 - EPS
+                yo = b.y < qb.y2 - EPS and qb.y < b.y2 - EPS
+                zo = b.z < qb.z2 - EPS and qb.z < b.z2 - EPS
+                if (xo and yo and qb.z >= b.z2 - 1e-3) or (xo and zo and qb.y >= b.y2 - EPS):
+                    rep.violations.append(f"erisim:{it.name}<-{q.item.name}")
 
     if pl:
         tv = sum(p.box.volume for p in pl)

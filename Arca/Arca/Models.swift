@@ -64,6 +64,7 @@ struct PackItem: Identifiable, Codable, Equatable {
     var dikDurmali = false      // yatırılamaz
     var oncelik: Bool?          // "mutlaka bagaja" (eski kayıtlarda yok → nil = hayır)
     var yumusak: Bool?          // çanta vb.: üstüne kutu/bavul konmaz (eski kayıtlarda yok → nil = hayır)
+    var erisim: Bool?           // kapağa yakın, kolay ulaşılsın: önü ve üstü boş kalır (nil = hayır)
     var source: MeasureSource = .manual
     var createdAt = Date()
 
@@ -81,6 +82,11 @@ struct PackItem: Identifiable, Codable, Equatable {
     var ustYukEtkin: TopLoad {
         get { ustYuk ?? TopLoad.defaultFor(name: name) }
         set { ustYuk = newValue }
+    }
+
+    var erisimli: Bool {
+        get { erisim ?? false }
+        set { erisim = newValue }
     }
 
     var yumusakMi: Bool {

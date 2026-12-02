@@ -573,13 +573,32 @@ enum TrunkSceneBuilder {
             main = box(w, h, l, chamfer: min(0.012, minDim * 0.12), material(color, roughness: 0.35, metalness: 0.05))
             addEdges(to: container, w, h, l, color: edgeColor(shade(color, 0.32)))
             part(axes(0.006, dims[M] + 0.002, dims[L] + 0.002), [0, 0, 0], dark)
-            part(axes(0.024, min(0.14, dims[M] * 0.45), 0.012), axes(0, 0, dims[L] / 2 + 0.002), dark, chamfer: 0.005)
+            // çekme kolu (içeride, kapalı): üst uçta gömülü tutamak, arka yüzde kolun yuvası.
+            // Tekerlek ve kol eşyanın ölçüsünün İÇİNDE kalır (bavul ölçüsü tekerlekle birlikte alınır), komşuya girmez.
+            let gripM: Double = min(0.16, dims[M] * 0.5)
+            part(axes(0.022, gripM, 0.012), axes(-dims[t] * 0.18, 0, dims[L] / 2 + 0.001), dark, chamfer: 0.005)
+            part(axes(0.004, gripM, dims[L] * 0.78), axes(-(dims[t] / 2 + 0.0015), 0, 0),
+                 material(shade(color, 0.2), roughness: 0.5), chamfer: 0.002)
+            // yan taşıma sapı
+            part(axes(0.012, 0.016, min(0.12, dims[L] * 0.25)), axes(0, dims[M] / 2 + 0.004, dims[L] * 0.1), dark,
+                 chamfer: 0.005)
+            // alt uçta 4 döner tekerlek: gövdeye gömülü yuva + teker
+            let wheelR: Double = min(0.022, dims[t] * 0.16)
             for sm in [-1.0, 1.0] {
                 for st in [-1.0, 1.0] {
-                    let wheel = SCNNode(geometry: SCNSphere(radius: 0.012))
-                    wheel.geometry?.materials = [dark]
-                    let p = axes(st * (dims[t] / 2 - 0.02), sm * (dims[M] / 2 - 0.03), -(dims[L] / 2 - 0.006))
+                    let base = axes(st * (dims[t] / 2 - wheelR - 0.008), sm * (dims[M] / 2 - wheelR - 0.012), 0)
+                    var hp = base
+                    hp[L] = -(dims[L] / 2 - 0.005)
+                    part(axes(wheelR * 1.6, wheelR * 1.6, 0.012), hp, dark, chamfer: 0.004)
+                    let wheel = SCNNode(geometry: SCNCylinder(radius: wheelR, height: wheelR * 0.8))
+                    wheel.geometry?.materials = [material(UIColor(white: 0.08, alpha: 1), roughness: 0.7)]
+                    // dingil M ekseni boyunca
+                    if M == 0 { wheel.eulerAngles = SCNVector3(0, 0, Float.pi / 2) }
+                    if M == 2 { wheel.eulerAngles = SCNVector3(Float.pi / 2, 0, 0) }
+                    var p = base
+                    p[L] = -(dims[L] / 2 - wheelR * 0.45)   // yarısından azı dışarıda: görünür ama komşuya girmez
                     wheel.position = SCNVector3(Float(p[0]), Float(p[1]), Float(p[2]))
+                    wheel.castsShadow = false
                     container.addChildNode(wheel)
                 }
             }
@@ -621,10 +640,17 @@ enum TrunkSceneBuilder {
             var zs: [Double] = [0, 0, 0]; zs[up] = 0.004; zs[L] = dims[L] * 0.8; zs[other] = 0.008
             var zp: [Double] = [0, 0, 0]; zp[up] = dims[up] / 2 + 0.001
             part(zs, zp, dark)
-            for sl in [-1.0, 1.0] {
-                var hs: [Double] = [0, 0, 0]; hs[up] = 0.01; hs[L] = 0.03; hs[other] = dims[other] * 0.5
-                var hp: [Double] = [0, 0, 0]; hp[up] = dims[up] / 2 + 0.004; hp[L] = sl * dims[L] * 0.13
-                part(hs, hp, dark, chamfer: 0.004)
+            // iki taşıma sapı fermuarın iki yanında, çantanın BOYUNCA uzanır (gerçek spor çantası gibi)
+            for so in [-1.0, 1.0] {
+                var hs: [Double] = [0, 0, 0]; hs[up] = 0.012; hs[L] = dims[L] * 0.42; hs[other] = 0.022
+                var hp: [Double] = [0, 0, 0]; hp[up] = dims[up] / 2 + 0.006; hp[other] = so * dims[other] * 0.2
+                part(hs, hp, dark, chamfer: 0.005)
+                for sl in [-1.0, 1.0] {   // sapın gövdeye dikildiği uçlar
+                    var ts: [Double] = [0, 0, 0]; ts[up] = 0.006; ts[L] = 0.05; ts[other] = 0.03
+                    var tp: [Double] = [0, 0, 0]; tp[up] = dims[up] / 2 + 0.002; tp[other] = so * dims[other] * 0.2
+                    tp[L] = sl * dims[L] * 0.23
+                    part(ts, tp, material(shade(color, 0.25), roughness: 0.85), chamfer: 0.003)
+                }
             }
         case .plasticBag:
             // poşet: hafif parlak, üstte iki ince tutamak

@@ -382,6 +382,7 @@ struct ItemListView: View {
         if it.agirlik >= 15 { m.append(.heavy) }
         if it.yumusakMi { m.append(.soft) }
         if it.oncelikli { m.append(.priority) }
+        if it.erisimli { m.append(.access) }
         return m
     }
 
@@ -395,6 +396,7 @@ struct ItemListView: View {
         case .soft: "Yumuşak"
         case .squeezed: "Bastır"
         case .priority: "Öncelikli"
+        case .access: "Kapakta"
         }
     }
 

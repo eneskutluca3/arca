@@ -162,6 +162,7 @@ struct PackService {
             let w, d, h, weight: Double
             let fragile, upright, priority, soft: Bool
             let top_load: String          // kırılganın üstüne: none | light | any ("" = kırılgan değil)
+            let access: Bool              // kapağa yakın, kolay ulaşılsın
         }
         let trunk: Trunk
         let items: [Item]
@@ -189,7 +190,8 @@ struct PackService {
                 return .init(id: $0.id.uuidString, name: $0.name, w: $0.en, d: $0.boy, h: $0.yukseklik,
                              weight: $0.agirlik, fragile: fragile, upright: $0.dikDurmali,
                              priority: $0.oncelikli, soft: $0.yumusakMi,
-                             top_load: fragile ? $0.ustYukEtkin.rawValue : "")
+                             top_load: fragile ? $0.ustYukEtkin.rawValue : "",
+                             access: $0.erisimli)
             },
             time_limit: timeLimit,
             suggestions: true)
@@ -226,7 +228,8 @@ struct PackService {
                                   topLoad: fragileIds.contains(p.itemId) ? it?.ustYukEtkin.rawValue : nil,
                                   squeezed: p.squeezed,
                                   upright: it?.dikDurmali, soft: it?.yumusakMi,
-                                  heavy: it.map { $0.agirlik >= 15 }, priority: it?.oncelikli)
+                                  heavy: it.map { $0.agirlik >= 15 }, priority: it?.oncelikli,
+                                  access: it?.erisimli)
             },
             unplaced: r.unplaced.map(\.name),
             volumeUtilization: r.volumeUtilization,

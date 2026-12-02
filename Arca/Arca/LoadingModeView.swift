@@ -257,6 +257,7 @@ struct LoadingModeView: View {
         }
         if b.upright == true { tips.append("Dik tutun, yan yatırmayın.") }
         if b.heavy == true { tips.append("Ağır, iki elle ve dizlerden güç alarak kaldırın.") }
+        if b.access == true { tips.append("Kapağa yakın kalacak; önüne ve üstüne bir şey gelmeyecek.") }
         return tips.isEmpty ? nil : tips.joined(separator: " ")
     }
 }

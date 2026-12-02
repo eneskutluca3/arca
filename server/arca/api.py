@@ -67,6 +67,7 @@ class ItemIn(BaseModel):
     priority: bool = False   # "mutlaka bagaja"
     soft: bool = False       # yumuşak (çanta vb.)
     top_load: str = Field(default="", description="kırılganın üstüne: none | light | any (boş = none)")
+    access: bool = False     # kapağa yakın, kolay ulaşılsın
 
 
 class PackRequest(BaseModel):
@@ -151,7 +152,7 @@ def _log_last_request(req, result) -> None:
 def pack(req: PackRequest) -> PackResponse:
     trunk = Trunk(req.trunk.name, req.trunk.W, req.trunk.D, req.trunk.H,
                   tuple(Box(o.x, o.y, o.z, o.dx, o.dy, o.dz) for o in req.trunk.obstacles))
-    items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright, i.priority, i.soft, i.top_load) for i in req.items]
+    items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright, i.priority, i.soft, i.top_load, i.access) for i in req.items]
     # Zor (çok dolu) bagajda süre sığdırmaya harcanır; her şey sığınca en fazla 0,5 s doğallaştırılır.
     result = portfolio_pack(items, trunk, time_limit=req.time_limit, polish_time=min(0.5, req.time_limit),
                             workers=_workers())

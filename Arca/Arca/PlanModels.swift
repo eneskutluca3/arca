@@ -25,11 +25,12 @@ struct PlannedBox: Identifiable, Codable, Equatable {
     var soft: Bool? = nil         // yumuşak (çanta, poşet…)
     var heavy: Bool? = nil        // ağır (≥ 15 kg)
     var priority: Bool? = nil     // öncelikli (yolda ilk lazım olacak)
+    var access: Bool? = nil       // kapağa yakın: önü ve üstü boş
 }
 
 /// Eşyanın üzerindeki işaretler (3B'de rozet, alt panelde etiket). Kolilerdeki uluslararası işaretlere benzer.
 enum ItemMark: Hashable, CaseIterable {
-    case fragile, fragileLight, fragileCareful, upright, soft, heavy, squeezed, priority
+    case fragile, fragileLight, fragileCareful, upright, soft, heavy, squeezed, priority, access
 
     /// Kırılgan eşyanın işareti, üstüne ne konabileceğine göre
     static func fragileMark(_ t: TopLoad) -> ItemMark {
@@ -50,6 +51,7 @@ enum ItemMark: Hashable, CaseIterable {
         case .heavy: "scalemass.fill"
         case .squeezed: "arrow.down.to.line"
         case .priority: "star.fill"
+        case .access: "hand.point.up.left.fill"
         }
     }
 
@@ -64,6 +66,7 @@ enum ItemMark: Hashable, CaseIterable {
         case .heavy: (0.85, 0.45, 0.10)      // koyu turuncu
         case .squeezed: (0.95, 0.72, 0.10)   // sarı
         case .priority: (0.55, 0.32, 0.88)   // mor
+        case .access: (0.05, 0.62, 0.70)     // camgöbeği
         }
     }
 
@@ -77,6 +80,7 @@ enum ItemMark: Hashable, CaseIterable {
         case .heavy: "Ağır"
         case .squeezed: "Bastır"
         case .priority: "Öncelikli"
+        case .access: "Kapakta"
         }
     }
 
@@ -90,6 +94,7 @@ enum ItemMark: Hashable, CaseIterable {
         case .heavy: "Ağır · altta"
         case .squeezed: "Bastırarak koyun"
         case .priority: "Öncelikli"
+        case .access: "Kapağa yakın"
         }
     }
 }
@@ -102,6 +107,7 @@ extension PlannedBox {
         if heavy == true { m.append(.heavy) }
         if squeezed == true { m.append(.squeezed) } else if soft == true { m.append(.soft) }
         if priority == true { m.append(.priority) }
+        if access == true { m.append(.access) }
         return m
     }
 }

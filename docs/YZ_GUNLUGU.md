@@ -60,3 +60,7 @@ Kullanılan araç: Claude (Anthropic), sohbet ve kod yazma asistanı olarak.
   sedan → koltuk görünmez, halı kaplı ara duvar + kapalı bagaj kapağı; hatchback/SUV → raf hizasında koltuk + ince
   bagaj rafı; station → sarmal bagaj örtüsü; yükseklik ağza kadar ölçülmüşse ya da MPV → raf yok, koltuk sırtı
   bagajdan alçak (en fazla 64 cm). TrunkShape.top, Vehicle.topStyle.
+- Enes'in önerileri (3.12 gece): spor çantasının sapları boyuna; bavullara 4 döner tekerlek, gömülü çekme kolu ve
+  yan sap (ayrıntılar eşyanın ölçüsü içinde kalır). Yeni kural "Kapağa yakın" (8. kural, Item.access): işaretli
+  eşyanın önü ve üstü boş kalır, kapak açılınca hiçbir şey kaldırmadan alınır. Sunucu (packing, CP-SAT, quality
+  "erisim") ve uygulama (form, işaret, yükleme modu). Test: tests/test_access.py.

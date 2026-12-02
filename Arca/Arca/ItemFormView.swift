@@ -62,6 +62,12 @@ struct ItemFormView: View {
                     Toggle("Dik durmalı (yatırılamaz)", isOn: $item.dikDurmali)
                     Toggle("Yumuşak (çanta vb. - üstüne kutu konmaz)", isOn: $item.yumusakMi)
                     Toggle("Mutlaka bagaja (öncelikli)", isOn: $item.oncelikli)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Toggle("Kapağa yakın (kolay ulaşılsın)", isOn: $item.erisimli)
+                        Text("Yolda lazım olacak çanta için: önüne ve üstüne eşya konmaz, kapağı açınca hemen alınır.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
                 if item.source.isMeasured {
