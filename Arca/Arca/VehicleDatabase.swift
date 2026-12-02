@@ -56,6 +56,7 @@ struct Vehicle: Identifiable, Hashable, Sendable, Codable {
         case "ikincil_resmi": return "Kaynak: ikincil site (resmî veri)"
         case "kendi_olcum": return "Kaynak: kendi ölçümümüz"
         case "kullanici": return "Kaynak: senin girdiğin ölçüler"
+        case "topluluk": return "Kaynak: topluluk (kullanıcı ölçümü, doğrulanmamış)"
         default: return "Kaynak: \(kaynakTuru)"
         }
     }

@@ -19,10 +19,15 @@ struct VehiclePickerView: View {
     @State private var editingVehicle: Vehicle?
     private let db = VehicleDatabase.shared
     private var userStore: UserVehicleStore { UserVehicleStore.shared }
+    private var community: CommunityVehicleStore { CommunityVehicleStore.shared }
+    @AppStorage("serverAddress") private var serverAddress = ""
 
     var body: some View {
         let results = db.search(query)
         let mine = userStore.search(query)
+        let shared = community.search(query)
+        // Herkesle paylaşılan araçlar doğrudan ana listeye, kendi markalarının altına karışır
+        let all = (results + shared).sorted { $0.model.localizedCompare($1.model) == .orderedAscending }
         List {
             Section {
                 Button {
@@ -66,9 +71,9 @@ struct VehiclePickerView: View {
                         .foregroundStyle(.orange)
                 }
             }
-            ForEach(Array(Set(results.map(\.marka))).sorted(), id: \.self) { marka in
+            ForEach(Array(Set(all.map(\.marka))).sorted(), id: \.self) { marka in
                 Section(marka) {
-                    ForEach(results.filter { $0.marka == marka }) { v in
+                    ForEach(all.filter { $0.marka == marka }) { v in
                         Button {
                             onSelect(v)
                             dismiss()
@@ -79,7 +84,7 @@ struct VehiclePickerView: View {
                     }
                 }
             }
-            if results.isEmpty && mine.isEmpty && db.loadError == nil {
+            if all.isEmpty && mine.isEmpty && db.loadError == nil {
                 Section {
                     VStack(spacing: 10) {
                         Text("\"\(query)\" bulunamadı").font(.headline)
@@ -96,6 +101,8 @@ struct VehiclePickerView: View {
         .searchable(text: $query, prompt: "Marka, model ya da SUV, sedan…")
         .navigationTitle("Aracını seç")
         .navigationBarTitleDisplayMode(.inline)
+        .task { await community.refresh(address: serverAddress) }
+        .refreshable { await community.refresh(address: serverAddress) }
         .sheet(isPresented: $showAdd) {
             AddVehicleView { v in
                 onSelect(v)          // yeni eklenen araç hemen seçilir
@@ -109,17 +116,24 @@ struct VehiclePickerView: View {
         }
     }
 
+    private func badge(_ text: String, _ color: Color = .secondary) -> some View {
+        Text(text)
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(color)
+            .padding(.horizontal, 6).padding(.vertical, 1)
+            .background(color.opacity(0.12), in: Capsule())
+    }
+
     private func row(_ v: Vehicle) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(v.isUserAdded ? v.ad : v.model).font(.body.weight(.medium))
                     if v.isUserAdded {
-                        Text("Benim")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.tint)
-                            .padding(.horizontal, 6).padding(.vertical, 1)
-                            .background(Color.accentColor.opacity(0.12), in: Capsule())
+                        badge("Benim", .accentColor)
+                        if userStore.isShared(v.id) { badge("Paylaşıldı", .green) }
+                    } else if v.kaynakTuru == "topluluk" {
+                        badge("Kullanıcı ekledi", .secondary)
                     }
                 }
                 Text([v.kasaAdi, v.yillar].filter { !$0.isEmpty }.joined(separator: " · "))

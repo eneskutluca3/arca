@@ -42,3 +42,9 @@ Kullanılan araç: Claude (Anthropic), sohbet ve kod yazma asistanı olarak.
 - 2.12 (gece): İnce kırılgan eşyalar (laptop çantası vb., en ince kenar < ortanca kenarın %60'ı) artık yalnız düz yatırılır
   (models.Item.lies_flat). Enes'in bulduğu hata: laptoplar dik konup iki eşya arasına sıkıştırılıyordu. Test: tests/test_flat_fragile.py.
 - Ana ekran yeniden tasarlandı: araç kartı, eşya türü simgeleri, renkli işaretler, altta sabit plan düğmesi + doluluk çubuğu.
+
+## 3.12 — Kullanıcının kendi aracı
+- "Aracımı ekle": marka, model, kasa, bagaj ölçüleri (elle ya da kamerayla). Araç varsayılan olarak yalnız telefonda kalır.
+- İsteğe bağlı "Herkesle paylaş": araç servise gönderilir (POST /vehicles/community, data/community_vehicles.json)
+  ve tüm kullanıcıların araç listesinde, markasının altında "Kullanıcı ekledi" etiketiyle görünür.
+  Aynı araç neredeyse aynı ölçülerle tekrar paylaşılırsa yeni kayıt açılmaz. Test: tests/test_community.py.

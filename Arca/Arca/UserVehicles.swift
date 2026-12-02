@@ -28,6 +28,16 @@ final class UserVehicleStore {
 
     func find(_ id: String) -> Vehicle? { vehicles.first { $0.id == id } }
 
+    /// Herkesle paylaşılmış kendi araçlarım (kimlikleri)
+    private(set) var sharedIds: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "sharedVehicleIds") ?? [])
+
+    func isShared(_ id: String) -> Bool { sharedIds.contains(id) }
+
+    func markShared(_ id: String) {
+        sharedIds.insert(id)
+        UserDefaults.standard.set(Array(sharedIds), forKey: "sharedVehicleIds")
+    }
+
     /// Yeni araç ekler ya da aynı kimlikli aracı günceller
     func save(_ v: Vehicle) {
         if let i = vehicles.firstIndex(where: { $0.id == v.id }) { vehicles[i] = v } else { vehicles.append(v) }
@@ -53,11 +63,53 @@ final class UserVehicleStore {
     }
 }
 
-/// Gömülü + kullanıcı araçlarında arama (seçili aracı bulmak için tek giriş noktası)
+/// Herkesin paylaştığı araçlar: sunucudan alınır, çevrimdışı da seçilebilsin diye telefonda önbelleklenir.
+@MainActor @Observable
+final class CommunityVehicleStore {
+    static let shared = CommunityVehicleStore()
+
+    private(set) var vehicles: [Vehicle] = []
+    private(set) var lastError: String?
+    @ObservationIgnored private let url = URL.documentsDirectory.appending(path: "community_vehicles_cache.json")
+
+    init() {
+        if let data = try? Data(contentsOf: url), let v = try? JSONDecoder().decode([Vehicle].self, from: data) {
+            vehicles = v
+        }
+    }
+
+    func find(_ id: String) -> Vehicle? { vehicles.first { $0.id == id } }
+
+    func search(_ text: String) -> [Vehicle] {
+        let q = text.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return vehicles }
+        return vehicles.filter {
+            "\($0.ad) \($0.kasaAdi) \($0.yillar)".range(of: q, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+        }
+    }
+
+    func refresh(address: String) async {
+        guard let svc = PackService(address: address) else { return }
+        do {
+            let v = try await svc.communityVehicles()
+            vehicles = v.sorted { $0.ad.localizedCompare($1.ad) == .orderedAscending }
+            lastError = nil
+            if let data = try? JSONEncoder().encode(vehicles) { try? data.write(to: url, options: .atomic) }
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+
+    func insert(_ v: Vehicle) {
+        if !vehicles.contains(where: { $0.id == v.id }) { vehicles.append(v) }
+    }
+}
+
+/// Kendi + topluluk + gömülü araçlarda arama (seçili aracı bulmak için tek giriş noktası)
 @MainActor
 enum VehicleCatalog {
     static func find(_ id: String) -> Vehicle? {
-        UserVehicleStore.shared.find(id) ?? VehicleDatabase.shared.find(id)
+        UserVehicleStore.shared.find(id) ?? CommunityVehicleStore.shared.find(id) ?? VehicleDatabase.shared.find(id)
     }
 }
 
@@ -96,6 +148,11 @@ struct AddVehicleView: View {
     @State private var rafVar = true
     @State private var showMeasure = false
     @State private var measured = false
+    @State private var shareWithEveryone = false
+    @State private var sharing = false
+    @State private var shareError: String?
+    @State private var savedVehicle: Vehicle?
+    @AppStorage("serverAddress") private var serverAddress = ""
 
     init(editing: Vehicle? = nil, onSaved: @escaping (Vehicle) -> Void) {
         self.editing = editing
@@ -110,6 +167,7 @@ struct AddVehicleView: View {
             _yukseklik = State(initialValue: v.yukseklik)
             _hacim = State(initialValue: v.hacim)
             _rafVar = State(initialValue: v.yukseklikTanimi != "bagaj_agzi")
+            _measured = State(initialValue: v.kaynakTuru == "kendi_olcum")
         }
     }
 
@@ -177,14 +235,17 @@ struct AddVehicleView: View {
                     Section { Label(p, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
                 }
 
-                if let v = editing {
-                    Section {
-                        ShareLink(item: v.csvLine) {
-                            Label("Ortak veritabanına öner (CSV satırı)", systemImage: "square.and.arrow.up")
+                Section {
+                    if let v = editing, UserVehicleStore.shared.isShared(v.id) {
+                        Label("Herkesle paylaşıldı", systemImage: "checkmark.seal.fill")
+                            .foregroundStyle(.green)
+                    } else {
+                        Toggle(isOn: $shareWithEveryone) {
+                            Label("Herkesle paylaş", systemImage: "person.2.fill")
                         }
-                    } footer: {
-                        Text("Bu satır, Arca'nın araç listesine (data/vehicles.csv) eklenebilir.")
                     }
+                } footer: {
+                    Text("Kapalıysa araç yalnız bu telefonda kalır. Açarsan araç, uygulamadaki araç listesine (markasının altına) eklenir; herkes görüp seçebilir. Adın ya da hesabın paylaşılmaz.")
                 }
             }
             .navigationTitle(editing == nil ? "Aracımı ekle" : "Aracı düzenle")
@@ -192,10 +253,24 @@ struct AddVehicleView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Kaydet") { save() }
-                        .fontWeight(.semibold)
-                        .disabled(problem != nil)
+                    if sharing {
+                        ProgressView()
+                    } else {
+                        Button("Kaydet") { Task { await save() } }
+                            .fontWeight(.semibold)
+                            .disabled(problem != nil)
+                    }
                 }
+            }
+            .alert("Araç kaydedildi ama paylaşılamadı", isPresented: Binding(get: { shareError != nil },
+                                                                              set: { if !$0 {
+                shareError = nil
+                if let sv = savedVehicle { onSaved(sv) }
+                dismiss()
+            } })) {
+                Button("Tamam", role: .cancel) {}
+            } message: {
+                Text((shareError ?? "") + "\n\nAraç telefonunda kayıtlı. Sonra düzenleme ekranından tekrar paylaşabilirsin.")
             }
             .fullScreenCover(isPresented: $showMeasure) {
                 TrunkMeasureView { d in
@@ -226,7 +301,7 @@ struct AddVehicleView: View {
         }
     }
 
-    private func save() {
+    private func save() async {
         guard problem == nil, let w = genislik, let d = derinlik, let h = yukseklik else { return }
         let v = Vehicle(
             id: editing?.id ?? "user-" + UUID().uuidString.prefix(8).lowercased(),
@@ -238,7 +313,24 @@ struct AddVehicleView: View {
             yukseklikTanimi: rafVar ? "raf_alti" : "bagaj_agzi",
             hacim: hacim, kaynakTuru: measured ? "kendi_olcum" : "kullanici", kaynakURL: "",
             notlar: measured ? "Kamerayla ölçüldü" : "Kullanıcı girdi")
-        UserVehicleStore.shared.save(v)
+        UserVehicleStore.shared.save(v)          // her durumda önce telefona kaydedilir
+        savedVehicle = v
+        if shareWithEveryone {
+            guard let svc = PackService(address: serverAddress) else {
+                shareError = "Sunucu adresi girilmemiş (Ayarlar)."
+                return
+            }
+            sharing = true
+            defer { sharing = false }
+            do {
+                let shared = try await svc.shareVehicle(v)
+                UserVehicleStore.shared.markShared(v.id)
+                CommunityVehicleStore.shared.insert(shared)
+            } catch {
+                shareError = error.localizedDescription
+                return
+            }
+        }
         onSaved(v)
         dismiss()
     }

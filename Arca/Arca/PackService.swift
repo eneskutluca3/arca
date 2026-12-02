@@ -62,6 +62,74 @@ struct PackService {
         }
     }
 
+    // MARK: - Topluluk araç listesi (3.12)
+
+    /// Sunucudaki topluluk aracı kaydı (alan adları sunucuyla aynı)
+    struct CommunityVehicleDTO: Codable {
+        var id: String?
+        var marka: String
+        var model: String
+        var kasa: String
+        var yillar: String
+        var uzunluk: Double
+        var genislik_dar: Double
+        var yukseklik: Double
+        var yukseklik_tanimi: String
+        var hacim: Double?
+        var olcum: String?
+        var eklenme: String?
+
+        var vehicle: Vehicle {
+            Vehicle(id: id ?? "community-?", marka: marka, model: model, kasa: kasa, yillar: yillar,
+                    uzunluk: uzunluk, genislikDar: genislik_dar, genislikMax: nil, yukseklik: yukseklik,
+                    yukseklikTanimi: yukseklik_tanimi, hacim: hacim, kaynakTuru: "topluluk", kaynakURL: "",
+                    notlar: olcum == "kamera" ? "Topluluk: kamerayla ölçülmüş" : "Topluluk: elle girilmiş")
+        }
+
+        init(_ v: Vehicle) {
+            marka = v.marka; model = v.model; kasa = v.kasa; yillar = v.yillar
+            uzunluk = v.uzunluk; genislik_dar = v.genislikDar; yukseklik = v.yukseklik
+            yukseklik_tanimi = v.yukseklikTanimi; hacim = v.hacim
+            olcum = v.kaynakTuru == "kendi_olcum" ? "kamera" : "elle"
+        }
+    }
+
+    /// Herkesin paylaştığı araçlar
+    func communityVehicles() async throws -> [Vehicle] {
+        let data: Data
+        let resp: URLResponse
+        do {
+            (data, resp) = try await URLSession.shared.data(for: request("vehicles/community"))
+        } catch {
+            throw ServiceError.unreachable(baseURL.absoluteString)
+        }
+        guard (resp as? HTTPURLResponse)?.statusCode == 200 else {
+            throw ServiceError.server((resp as? HTTPURLResponse)?.statusCode ?? 0)
+        }
+        guard let rows = try? JSONDecoder().decode([CommunityVehicleDTO].self, from: data) else { throw ServiceError.decoding }
+        return rows.map(\.vehicle)
+    }
+
+    /// Aracı herkesle paylaşır; topluluktaki kaydı döndürür
+    func shareVehicle(_ v: Vehicle) async throws -> Vehicle {
+        struct Reply: Decodable { let vehicle: CommunityVehicleDTO; let new: Bool }
+        var req = request("vehicles/community")
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try JSONEncoder().encode(CommunityVehicleDTO(v))
+        let data: Data
+        let resp: URLResponse
+        do {
+            (data, resp) = try await URLSession.shared.data(for: req)
+        } catch {
+            throw ServiceError.unreachable(baseURL.absoluteString)
+        }
+        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        guard code == 200 else { throw ServiceError.server(code) }
+        guard let r = try? JSONDecoder().decode(Reply.self, from: data) else { throw ServiceError.decoding }
+        return r.vehicle.vehicle
+    }
+
     /// Eşyaları gönderir, planı döndürür.
     func pack(items: [PackItem], trunk: TrunkShape, timeLimit: Double = 2.0) async throws -> PackPlan {
         var req = request("pack")

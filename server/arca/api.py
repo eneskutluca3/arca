@@ -21,6 +21,7 @@ import os
 
 from .portfolio import default_workers, portfolio_pack, warm_up
 from .suggest import suggest
+from . import community
 
 app = FastAPI(title="Arca yerleştirme servisi", version="0.2.0")
 
@@ -154,3 +155,35 @@ def pack(req: PackRequest) -> PackResponse:
                                    removals=[RemovalOut(**vars(o)) for o in x.removals]) for x in sugg],
         suggestions_ms=sugg_ms,
     )
+
+
+# ---------- Topluluk araç listesi (3.12) ----------
+
+class CommunityVehicleIn(BaseModel):
+    marka: str
+    model: str
+    kasa: str
+    yillar: str = ""
+    uzunluk: float = Field(description="taban derinliği, cm")
+    genislik_dar: float = Field(description="en dar genişlik, cm")
+    yukseklik: float
+    yukseklik_tanimi: str = "raf_alti"
+    hacim: Optional[float] = None
+    olcum: str = "elle"          # elle | kamera
+
+
+@app.get("/vehicles/community")
+def community_list() -> list[dict]:
+    """Kullanıcıların herkesle paylaştığı araçlar."""
+    return community.load()
+
+
+@app.post("/vehicles/community")
+def community_add(v: CommunityVehicleIn) -> dict:
+    from fastapi import HTTPException
+    data = v.model_dump()
+    err = community.validate(data)
+    if err:
+        raise HTTPException(status_code=422, detail=err)
+    rec, new = community.add(data)
+    return {"vehicle": rec, "new": new}
