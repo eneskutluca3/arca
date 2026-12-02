@@ -24,6 +24,7 @@ struct PlanView: View {
     @State private var homeTransform: SCNMatrix4 = SCNMatrix4Identity   // başlangıç kamera konumu
     @State private var viewID: Int = 0                                    // görünümü sıfırlamak için
     @State private var picked: Int? = nil                                 // dokunulan eşya (üstünde ad balonu)
+    @State private var loading = false                                    // yükleme modu (tam ekran)
 
     init(plan: PackPlan) {
         self.plan = plan
@@ -61,6 +62,17 @@ struct PlanView: View {
         }
         .navigationTitle(plan.trunk.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { playing = false; loading = true } label: {
+                    Label("Yükle", systemImage: "shippingbox.and.arrow.backward")
+                        .labelStyle(.titleAndIcon)
+                }
+                .disabled(total == 0)
+                .accessibilityLabel("Yükleme modu")
+            }
+        }
+        .fullScreenCover(isPresented: $loading) { LoadingModeView(plan: plan) }
         .task(id: playing) {
             guard playing else { return }
             if step >= total { step = 0 }
@@ -183,20 +195,8 @@ struct PlanView: View {
                     let b = plan.boxes[step - 1]
                     VStack(spacing: 4) {
                         Text("\(step). \(b.name)").font(.headline)
-                        if !b.marks.isEmpty {
-                            HStack(spacing: 4) {
-                                ForEach(b.marks, id: \.self) { m in
-                                    Label(m.label, systemImage: m.symbol)
-                                        .font(.caption2.weight(.semibold))
-                                        .foregroundStyle(.white)
-                                        .padding(.horizontal, 7)
-                                        .padding(.vertical, 3)
-                                        .background(Color(red: m.rgb.0, green: m.rgb.1, blue: m.rgb.2), in: Capsule())
-                                        .lineLimit(1)
-                                }
-                            }
-                        }
-                        Text(positionDescription(b))
+                        if !b.marks.isEmpty { MarkChips(marks: b.marks) }
+                        Text(plan.placementText(b))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -247,18 +247,6 @@ struct PlanView: View {
         }
         .padding()
         .background(.bar)
-    }
-
-    /// İnsan diliyle konum: "En arkaya, sol tarafa, tabana"
-    private func positionDescription(_ b: PlannedBox) -> String {
-        let t = plan.trunk
-        let depth: String = b.y < 1 ? "en arkaya (koltuğa yaslı)"
-            : (b.y + b.dy > t.D - 1 ? "bagaj ağzının önüne" : String(format: "arkadan %.0f cm ileriye", b.y))
-        let cx = b.x + b.dx / 2
-        let side: String = cx < t.W * 0.35 ? "sol tarafa" : (cx > t.W * 0.65 ? "sağ tarafa" : "ortaya")
-        let level: String = b.z < 1 ? "tabana" : String(format: "%.0f cm yükseğe, alttakinin üstüne", b.z)
-        let squeeze: String = (b.squeezed == true) ? " · biraz bastırarak (sıkıştırarak) yerleştirin" : ""
-        return "\(depth), \(side), \(level)" + squeeze
     }
 
     // MARK: - Öneri kartı (H6)

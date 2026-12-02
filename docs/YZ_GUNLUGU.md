@@ -48,3 +48,7 @@ Kullanılan araç: Claude (Anthropic), sohbet ve kod yazma asistanı olarak.
 - İsteğe bağlı "Herkesle paylaş": araç servise gönderilir (POST /vehicles/community, data/community_vehicles.json)
   ve tüm kullanıcıların araç listesinde, markasının altında "Kullanıcı ekledi" etiketiyle görünür.
   Aynı araç neredeyse aynı ölçülerle tekrar paylaşılırsa yeni kayıt açılmaz. Test: tests/test_community.py.
+- Deney kılavuzu (H1, A4, H4, H5) Claude ile hazırlandı; analiz betikleri: experiments/H1/analiz.py, experiments/H4/analiz.py
+  (CSV → SONUC.md). H4 için araç yerine yerde bantla Duster bagajı düzeneği; elle/plan sırası dönüşümlü.
+- Yükleme modu (LoadingModeView): plan ekranında "Yükle" → tam ekran, adım adım büyük yazı, "Yerleştirdim" düğmesi,
+  kaydırarak ileri/geri, Türkçe sesli anlatım (AVSpeechSynthesizer), ekran kararmaz, sonda özet ve sığmayanlar.
