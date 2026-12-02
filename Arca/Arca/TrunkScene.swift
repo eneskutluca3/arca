@@ -156,8 +156,21 @@ enum TrunkSceneBuilder {
         sill.position = SCNVector3(w / 2, 0.007, Float(D + 0.03))
         root.addChildNode(sill)
 
-        // Arka koltuk sırtı (60/40 bölmeli, dik): bagajın arka duvarı
-        root.addChildNode(seatBack(width: W, height: H))
+        // Arka duvar ve bagajın üstü, kasa tipine göre (3.12): her araçta bagaj aynı kapanmıyor.
+        //   sedan (lid)   → koltuk görünmez: halı kaplı ara duvar + kapalı bagaj kapağı
+        //   raf (shelf)   → koltuk sırtı raf hizasında, başlıklar rafın üstünde; ince bagaj rafı
+        //   station (cover) → sarmal bagaj örtüsü (kaset + örtü)
+        //   açık (open)   → raf yok, yükseklik ağza kadar: koltuk sırtı bagajdan alçak, üstü kabine açık
+        let top: String = t.top ?? "shelf"
+        switch top {
+        case "lid":
+            root.addChildNode(bulkhead(width: W, height: H))
+        case "open":
+            root.addChildNode(seatBack(width: W, seatHeight: min(H * 1.06, 0.64)))
+        default:
+            root.addChildNode(seatBack(width: W, seatHeight: H * 1.06))
+        }
+        if let lid = trunkTop(top, W: W, D: D, H: H) { root.addChildNode(lid) }
 
         // Bagaj hacmi: yanlarda neredeyse görünmez cam + vurgu renginde ince çerçeve ve köşe noktaları
         let glass = SCNMaterial()
@@ -310,11 +323,87 @@ enum TrunkSceneBuilder {
         return (scene, cam)
     }
 
-    /// Arka koltuk sırtı + iki başlık: bagaj tabanının başında, DİK (bagajın arka duvarı).
-    private static func seatBack(width W: Double, height H: Double) -> SCNNode {
+    /// Sedan: arka koltuk bagajdan görünmez; halı kaplı ara duvar ve üstte koltuk yatırma kolları.
+    private static func bulkhead(width W: Double, height H: Double) -> SCNNode {
+        let node = SCNNode()
+        let felt = material(UIColor(red: 0.24, green: 0.25, blue: 0.28, alpha: 1), roughness: 1)
+        let wall = box(W + 0.06, H, 0.05, chamfer: 0.01, felt)
+        wall.position = SCNVector3(Float(W / 2), Float(H / 2), -0.025)
+        node.addChildNode(wall)
+        let seamMat = material(UIColor(red: 0.18, green: 0.19, blue: 0.21, alpha: 1), roughness: 1)
+        let seam = box(W, 0.004, 0.004, seamMat)
+        seam.position = SCNVector3(Float(W / 2), Float(H * 0.55), 0.0005)
+        seam.castsShadow = false
+        node.addChildNode(seam)
+        let chrome = material(UIColor(white: 0.82, alpha: 1), roughness: 0.2, metalness: 0.95)
+        for fx in [0.2, 0.8] {   // koltuk yatırma kolları
+            let lever = box(0.06, 0.014, 0.02, chamfer: 0.006, chrome)
+            lever.position = SCNVector3(Float(W * fx), Float(H - 0.035), 0.01)
+            node.addChildNode(lever)
+        }
+        return node
+    }
+
+    /// Bagajın üstü: kapak (sedan), bagaj rafı, sarmal örtü ya da hiçbiri (açık). Saydam çizilir ki içi görünsün;
+    /// kenarları opak, böylece "eşyalar bu yüksekliğin altında kalır" sınırı okunur.
+    private static func trunkTop(_ style: String, W: Double, D: Double, H: Double) -> SCNNode? {
+        guard style != "open" else { return nil }
+        let node = SCNNode()
+        let sheet = SCNMaterial()
+        sheet.lightingModel = .constant
+        sheet.isDoubleSided = true
+        sheet.writesToDepthBuffer = false
+        let edgeMat = material(UIColor(red: 0.22, green: 0.23, blue: 0.26, alpha: 1), roughness: 0.6)
+        func add(_ n: SCNNode) { n.castsShadow = false; node.addChildNode(n) }
+        switch style {
+        case "lid":
+            // kapalı bagaj kapağı: koyu, hafif saydam; çevresinde kalın kapak kenarı
+            sheet.diffuse.contents = UIColor(white: 0.12, alpha: 0.16)
+            let plate = box(W + 0.06, 0.006, D + 0.06, sheet)
+            plate.position = SCNVector3(Float(W / 2), Float(H + 0.003), Float(D / 2))
+            plate.renderingOrder = 6
+            add(plate)
+            for x in [Double(-0.015), W + 0.015] {
+                let lip = box(0.03, 0.03, D + 0.06, chamfer: 0.01, edgeMat)
+                lip.position = SCNVector3(Float(x), Float(H + 0.015), Float(D / 2))
+                add(lip)
+            }
+            let front = box(W + 0.06, 0.03, 0.03, chamfer: 0.01, edgeMat)
+            front.position = SCNVector3(Float(W / 2), Float(H + 0.015), Float(D + 0.015))
+            add(front)
+        case "cover":
+            // sarmal bagaj örtüsü: koltuk sırtında kaset, ağız tarafında tutamak çubuğu, aradaki örtü
+            sheet.diffuse.contents = UIColor(white: 0.10, alpha: 0.13)
+            let cloth = box(W, 0.003, D * 0.96, sheet)
+            cloth.position = SCNVector3(Float(W / 2), Float(H + 0.0015), Float(D * 0.48))
+            cloth.renderingOrder = 6
+            add(cloth)
+            let cassette = SCNNode(geometry: SCNCapsule(capRadius: 0.028, height: W + 0.04))
+            cassette.geometry?.materials = [edgeMat]
+            cassette.eulerAngles = SCNVector3(0, 0, Float.pi / 2)
+            cassette.position = SCNVector3(Float(W / 2), Float(H + 0.02), 0.03)
+            add(cassette)
+            let bar = box(W, 0.012, 0.03, chamfer: 0.005, edgeMat)
+            bar.position = SCNVector3(Float(W / 2), Float(H + 0.006), Float(D * 0.96))
+            add(bar)
+        default:
+            // bagaj rafı (pandizot): ince, hafif saydam levha; ön kenarı opak
+            sheet.diffuse.contents = UIColor(white: 0.12, alpha: 0.12)
+            let plate = box(W, 0.012, D, sheet)
+            plate.position = SCNVector3(Float(W / 2), Float(H + 0.006), Float(D / 2))
+            plate.renderingOrder = 6
+            add(plate)
+            let edge = box(W, 0.014, 0.022, chamfer: 0.005, edgeMat)
+            edge.position = SCNVector3(Float(W / 2), Float(H + 0.007), Float(D - 0.011))
+            add(edge)
+        }
+        return node
+    }
+
+    /// Arka koltuk sırtı + başlıklar: bagaj tabanının başında, DİK (bagajın arka duvarı).
+    private static func seatBack(width W: Double, seatHeight seatH: Double) -> SCNNode {
         let seat = SCNNode()
         let thickness: Double = 0.13
-        let seatH: Double = H * 1.06
         func fabric(_ c: UIColor) -> SCNMaterial {
             let m = SCNMaterial()
             m.lightingModel = .physicallyBased

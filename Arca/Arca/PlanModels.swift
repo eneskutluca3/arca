@@ -115,6 +115,9 @@ struct TrunkShape: Codable, Equatable {
     var D: Double
     var H: Double
     var obstacles: [Obstacle] = []
+    /// Bagajın üstü nasıl kapanıyor (3B görünüm için): lid (sedan, kapalı bagaj) | shelf (bagaj rafı) |
+    /// cover (station: sarmal örtü) | open (raf yok, yükseklik ağza kadar). nil → shelf.
+    var top: String? = nil
 }
 
 /// Sığmayan eşya için öneri (H6)

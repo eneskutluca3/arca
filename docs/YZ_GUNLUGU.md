@@ -56,3 +56,7 @@ Kullanılan araç: Claude (Anthropic), sohbet ve kod yazma asistanı olarak.
   Hafif = en fazla 3 kg; ağırlığı girilmemişse yalnız yumuşak ya da 15 L'den küçük eşya. Varsayılan: laptop, tablet,
   kamera gibi elektronik → hafif eşya; cam, vazo, tabak → hiçbir şey. Sunucu: Item.top_load + can_carry (packing,
   CP-SAT, kural denetimi). Test: tests/test_top_load.py. Amaç: laptopun üstündeki sütunun tamamen boşa gitmemesi.
+- 3B'de bagajın üstü kasa tipine göre (Enes'in fark ettiği: koltuk her araçta bagaj yüksekliğinde çiziliyordu):
+  sedan → koltuk görünmez, halı kaplı ara duvar + kapalı bagaj kapağı; hatchback/SUV → raf hizasında koltuk + ince
+  bagaj rafı; station → sarmal bagaj örtüsü; yükseklik ağza kadar ölçülmüşse ya da MPV → raf yok, koltuk sırtı
+  bagajdan alçak (en fazla 64 cm). TrunkShape.top, Vehicle.topStyle.
