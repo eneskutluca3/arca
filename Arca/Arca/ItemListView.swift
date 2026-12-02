@@ -226,26 +226,33 @@ struct ItemListView: View {
                 }
             }
             Button {
+                guard !planning else { return }          // hesaplanırken ikinci dokunuş yok sayılır
                 Task { await makePlan() }
             } label: {
-                // Hesaplanırken yalnız simge yükleme göstergesine döner; yazı ve hizası hiç değişmez (kaymasın)
-                HStack(spacing: 10) {
-                    ZStack {
+                // İki durum üst üste, ikisi de kendi içinde ortalı → geçişte yazı kaymaz; düğme mavi kalır
+                ZStack {
+                    HStack(spacing: 10) {
                         Image(systemName: "shippingbox.and.arrow.backward.fill")
-                            .opacity(planning ? 0 : 1)
-                        if planning { ProgressView().tint(.white) }
+                        Text("Yerleştirme planını oluştur")
                     }
-                    .frame(width: 26, height: 22)
-                    Text("Yerleştirme planını oluştur")
+                    .opacity(planning ? 0 : 1)
+                    .scaleEffect(planning ? 0.96 : 1)
+                    HStack(spacing: 10) {
+                        ProgressView().tint(.white)
+                        Text("En iyi yerleşim aranıyor…")
+                    }
+                    .opacity(planning ? 1 : 0)
+                    .scaleEffect(planning ? 1 : 1.04)
                 }
                 .font(.headline)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
+                .animation(.easeInOut(duration: 0.22), value: planning)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .buttonBorderShape(.roundedRectangle(radius: 14))
-            .disabled(store.items.isEmpty || planning)
+            .disabled(store.items.isEmpty)
         }
         .padding(.horizontal, 16)
         .padding(.top, 12)
