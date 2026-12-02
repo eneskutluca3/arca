@@ -590,6 +590,76 @@ enum TrunkSceneBuilder {
         return container
     }
 
+    // MARK: - Dokunulan eşyanın ad balonu
+
+    /// Seçili eşyanın üstünde ad + ölçü + işaretler balonu (her açıdan okunur, eşyaların önünde çizilir).
+    /// step nil → balon kaldırılır. Eşya da kısa bir "zıplama" ile seçildiğini gösterir.
+    static func showPickLabel(scene: SCNScene, plan: PackPlan, step: Int?) {
+        let root = scene.rootNode
+        root.childNode(withName: "pick-label", recursively: false)?.removeFromParentNode()
+        guard let step, let b = plan.boxes.first(where: { $0.step == step }) else { return }
+        if let item = root.childNode(withName: "item-\(step)", recursively: false) {
+            item.runAction(.sequence([.scale(to: 1.05, duration: 0.09), .scale(to: 1.0, duration: 0.16)]))
+        }
+        let img = pickLabelImage(b, color: palette[(b.step - 1) % palette.count])
+        let height: CGFloat = 0.09
+        let plane = SCNPlane(width: height * img.size.width / img.size.height, height: height)
+        let m = SCNMaterial()
+        m.diffuse.contents = img
+        m.lightingModel = .constant
+        m.isDoubleSided = true
+        m.readsFromDepthBuffer = false
+        m.writesToDepthBuffer = false
+        plane.materials = [m]
+        let n = SCNNode(geometry: plane)
+        n.name = "pick-label"
+        n.renderingOrder = 100
+        n.castsShadow = false
+        let c = center(b)
+        n.position = SCNVector3(c.x, c.y + Float(b.dz / 200) + 0.14, c.z)
+        n.constraints = [SCNBillboardConstraint()]
+        n.opacity = 0
+        root.addChildNode(n)
+        n.runAction(.fadeIn(duration: 0.15))
+    }
+
+    private static func pickLabelImage(_ b: PlannedBox, color: UIColor) -> UIImage {
+        let title = "\(b.step). \(b.name)"
+        var sub = String(format: "%.0f × %.0f × %.0f cm", b.dx, b.dy, b.dz)
+        let marks = b.marks.map(\.short)
+        if !marks.isEmpty { sub += "  ·  " + marks.joined(separator: ", ") }
+        let tAttr: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 34, weight: .bold),
+                                                     .foregroundColor: UIColor(white: 0.1, alpha: 1)]
+        let sAttr: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 25, weight: .medium),
+                                                     .foregroundColor: UIColor(white: 0.38, alpha: 1)]
+        let ts = (title as NSString).size(withAttributes: tAttr)
+        let ss = (sub as NSString).size(withAttributes: sAttr)
+        let pad: CGFloat = 24, dot: CGFloat = 16, tip: CGFloat = 16
+        let bw: CGFloat = max(ts.width + dot + 12, ss.width) + pad * 2
+        let bh: CGFloat = ts.height + ss.height + 6 + pad * 1.4
+        let size = CGSize(width: bw, height: bh + tip)
+        return UIGraphicsImageRenderer(size: size).image { ctx in
+            let body = UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: bw, height: bh), cornerRadius: 22)
+            let arrow = UIBezierPath()
+            arrow.move(to: CGPoint(x: bw / 2 - tip, y: bh - 1))
+            arrow.addLine(to: CGPoint(x: bw / 2, y: bh + tip))
+            arrow.addLine(to: CGPoint(x: bw / 2 + tip, y: bh - 1))
+            arrow.close()
+            UIColor(white: 1, alpha: 0.97).setFill()
+            body.fill()
+            arrow.fill()
+            UIColor(white: 0, alpha: 0.10).setStroke()
+            body.lineWidth = 2
+            body.stroke()
+            color.setFill()
+            let ty: CGFloat = pad * 0.7
+            UIBezierPath(ovalIn: CGRect(x: pad, y: ty + (ts.height - dot) / 2, width: dot, height: dot)).fill()
+            (title as NSString).draw(at: CGPoint(x: pad + dot + 12, y: ty), withAttributes: tAttr)
+            (sub as NSString).draw(at: CGPoint(x: pad, y: ty + ts.height + 6), withAttributes: sAttr)
+            _ = ctx
+        }
+    }
+
     /// İşaret rozeti: renkli daire, ortasında beyaz simge
     static func markIcon(_ mark: ItemMark) -> UIImage {
         let size = CGSize(width: 128, height: 128)

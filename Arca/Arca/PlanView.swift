@@ -23,6 +23,7 @@ struct PlanView: View {
     @State private var camera: SCNNode
     @State private var homeTransform: SCNMatrix4 = SCNMatrix4Identity   // başlangıç kamera konumu
     @State private var viewID: Int = 0                                    // görünümü sıfırlamak için
+    @State private var picked: Int? = nil                                 // dokunulan eşya (üstünde ad balonu)
 
     init(plan: PackPlan) {
         self.plan = plan
@@ -38,7 +39,8 @@ struct PlanView: View {
         VStack(spacing: 0) {
             ZStack(alignment: .topTrailing) {
                 TrunkSceneView(scene: scene, pointOfView: camera,
-                               target: SCNVector3(Float(plan.trunk.W / 200), Float(plan.trunk.H / 300), Float(plan.trunk.D / 200)))
+                               target: SCNVector3(Float(plan.trunk.W / 200), Float(plan.trunk.H / 300), Float(plan.trunk.D / 200)),
+                               onPick: { s in picked = (s == picked) ? nil : s })
                     .id(viewID)
                     .background(LinearGradient(colors: [Color(red: 0.95, green: 0.96, blue: 0.98),
                                                         Color(red: 0.84, green: 0.87, blue: 0.91)],
@@ -46,6 +48,10 @@ struct PlanView: View {
                     .onAppear { TrunkSceneBuilder.show(scene: scene, plan: plan, upTo: step, animation: nil) }
                     .onChange(of: step) { old, new in
                         stepChanged(from: old, to: new)
+                        if let p = picked, p > new { picked = nil }     // geri alınan eşyanın balonu kalmasın
+                    }
+                    .onChange(of: picked) { _, new in
+                        TrunkSceneBuilder.showPickLabel(scene: scene, plan: plan, step: new)
                     }
 
                 legend
@@ -296,6 +302,31 @@ struct TrunkSceneView: UIViewRepresentable {
     let scene: SCNScene
     let pointOfView: SCNNode
     let target: SCNVector3
+    var onPick: (Int?) -> Void = { _ in }
+
+    func makeCoordinator() -> Coordinator { Coordinator(onPick: onPick) }
+
+    /// Dokunulan noktadaki eşyayı bulur (görünür "item-N" düğümü); boş yere dokunulursa nil.
+    @MainActor final class Coordinator: NSObject {
+        var onPick: (Int?) -> Void
+        init(onPick: @escaping (Int?) -> Void) { self.onPick = onPick }
+
+        @objc func tapped(_ g: UITapGestureRecognizer) {
+            guard let v = g.view as? SCNView else { return }
+            let hits = v.hitTest(g.location(in: v), options: [.searchMode: SCNHitTestSearchMode.all.rawValue])
+            for h in hits {
+                var n: SCNNode? = h.node
+                while let c = n {
+                    if let name = c.name, name.hasPrefix("item-"), let s = Int(name.dropFirst(5)) {
+                        onPick(s)
+                        return
+                    }
+                    n = c.parent
+                }
+            }
+            onPick(nil)
+        }
+    }
 
     func makeUIView(context: Context) -> SCNView {
         let v = SCNView(frame: .zero)
@@ -308,8 +339,10 @@ struct TrunkSceneView: UIViewRepresentable {
         let c = v.defaultCameraController
         c.interactionMode = .orbitTurntable
         c.inertiaEnabled = true
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped(_:)))
+        v.addGestureRecognizer(tap)
         return v
     }
 
-    func updateUIView(_ uiView: SCNView, context: Context) {}
+    func updateUIView(_ uiView: SCNView, context: Context) { context.coordinator.onPick = onPick }
 }

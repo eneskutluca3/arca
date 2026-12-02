@@ -53,6 +53,17 @@ enum ItemMark: Hashable, CaseIterable {
         }
     }
 
+    var short: String {
+        switch self {
+        case .fragile: "Kırılgan"
+        case .upright: "Dik"
+        case .soft: "Yumuşak"
+        case .heavy: "Ağır"
+        case .squeezed: "Bastır"
+        case .priority: "Öncelikli"
+        }
+    }
+
     var label: String {
         switch self {
         case .fragile: "Kırılgan · üstüne yük yok"
