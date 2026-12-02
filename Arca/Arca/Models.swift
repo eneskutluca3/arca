@@ -17,6 +17,40 @@ enum MeasureSource: String, Codable {
     var isMeasured: Bool { self != .manual }
 }
 
+/// Kırılgan eşyanın üstüne ne konabilir? Kırılganlık tek tip değil: cam vazonun üstü tamamen boş kalmalı,
+/// kılıfındaki laptopun üstüne ise bir mont konabilir (3.12). Sunucudaki karşılığı: none / light / any.
+enum TopLoad: String, Codable, CaseIterable, Identifiable {
+    case nothing = "none"      // hiçbir şey
+    case light = "light"       // yalnız hafif eşya (≤ 3 kg; ağırlığı girilmemişse yumuşak ya da küçük)
+    case anything = "any"      // her şey (yalnız dikkatli taşınır)
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .nothing: "Hiçbir şey"
+        case .light: "Hafif eşya"
+        case .anything: "Her şey"
+        }
+    }
+
+    var explanation: String {
+        switch self {
+        case .nothing: "Üstü tamamen boş kalır. Cam, vazo, tabak, kek gibi eşyalar için."
+        case .light: "Üstüne yalnız 3 kg'a kadar ya da yumuşak eşya (mont, poşet, sırt çantası) konur. Kılıfındaki laptop, kamera gibi."
+        case .anything: "Yalnız dikkatli taşınır; üstüne her şey konabilir."
+        }
+    }
+
+    /// Adına göre varsayılan: elektronik cihazlar (kılıfında taşınır) → hafif eşya, diğer kırılganlar → hiçbir şey
+    static let lightWords = ["laptop", "bilgisayar", "notebook", "tablet", "ipad", "kamera", "drone", "konsol", "kulaklık"]
+
+    static func defaultFor(name: String) -> TopLoad {
+        let n = name.lowercased(with: Locale(identifier: "tr_TR"))
+        return lightWords.contains { n.contains($0) } ? .light : .nothing
+    }
+}
+
 /// Kullanıcının bagaja koyacağı eşya (dikdörtgen prizma kabul edilir).
 struct PackItem: Identifiable, Codable, Equatable {
     var id = UUID()
@@ -25,7 +59,8 @@ struct PackItem: Identifiable, Codable, Equatable {
     var boy: Double = 0         // cm
     var yukseklik: Double = 0   // cm
     var agirlik: Double = 0     // kg
-    var kirilgan = false        // üste konmalı
+    var kirilgan = false        // kırılgan
+    var ustYuk: TopLoad?        // kırılganın üstüne ne konabilir (nil → adına göre varsayılan)
     var dikDurmali = false      // yatırılamaz
     var oncelik: Bool?          // "mutlaka bagaja" (eski kayıtlarda yok → nil = hayır)
     var yumusak: Bool?          // çanta vb.: üstüne kutu/bavul konmaz (eski kayıtlarda yok → nil = hayır)
@@ -40,6 +75,12 @@ struct PackItem: Identifiable, Codable, Equatable {
     var oncelikli: Bool {
         get { oncelik ?? false }
         set { oncelik = newValue }
+    }
+
+    /// Etkin "üstüne konabilir" seçimi (kullanıcı seçmediyse adına göre)
+    var ustYukEtkin: TopLoad {
+        get { ustYuk ?? TopLoad.defaultFor(name: name) }
+        set { ustYuk = newValue }
     }
 
     var yumusakMi: Bool {

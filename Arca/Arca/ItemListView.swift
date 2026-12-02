@@ -377,7 +377,7 @@ struct ItemListView: View {
     /// Listede gösterilecek işaretler (3B'deki rozetlerle aynı renk ve simgeler)
     private static func marks(_ it: PackItem) -> [ItemMark] {
         var m: [ItemMark] = []
-        if it.kirilgan || PackService.looksFragile(it.name) { m.append(.fragile) }
+        if it.kirilgan || PackService.looksFragile(it.name) { m.append(.fragileMark(it.ustYukEtkin)) }
         if it.dikDurmali { m.append(.upright) }
         if it.agirlik >= 15 { m.append(.heavy) }
         if it.yumusakMi { m.append(.soft) }
@@ -388,6 +388,8 @@ struct ItemListView: View {
     private static func shortLabel(_ m: ItemMark) -> String {
         switch m {
         case .fragile: "Kırılgan"
+        case .fragileLight: "Kırılgan·hafif"
+        case .fragileCareful: "Dikkatli"
         case .upright: "Dik"
         case .heavy: "Ağır"
         case .soft: "Yumuşak"

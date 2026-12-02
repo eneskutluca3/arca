@@ -70,3 +70,4 @@ __pycache__/
 .venv/
 .pytest_cache/
 data/community_vehicles.json
+data/son_plan_istegi.json

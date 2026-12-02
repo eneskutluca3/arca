@@ -161,6 +161,7 @@ struct PackService {
             let id, name: String
             let w, d, h, weight: Double
             let fragile, upright, priority, soft: Bool
+            let top_load: String          // kırılganın üstüne: none | light | any ("" = kırılgan değil)
         }
         let trunk: Trunk
         let items: [Item]
@@ -168,11 +169,11 @@ struct PackService {
         let suggestions: Bool
     }
 
-    /// Adından kırılgan olduğu belli eşyalar (kullanıcı işaretlemeyi unutsa da) kırılgan sayılır:
-    /// üstlerine hiçbir şey konmaz.
+    /// Adından kırılgan olduğu belli eşyalar (kullanıcı işaretlemeyi unutsa da) kırılgan sayılır;
+    /// üstüne ne konabileceği TopLoad.defaultFor(name:) ile belirlenir (laptop → hafif eşya, vazo → hiçbir şey).
     static let fragileWords = ["laptop", "bilgisayar", "notebook", "tablet", "ipad", "monitör", "monitor", "ekran",
                                "televizyon", "tv", "vazo", "ayna", "cam ", "cam eşya", "camlı", "porselen", "seramik",
-                               "tabak", "bardak", "yumurta", "kırılır", "kırılgan", "kamera", "drone", "konsol"]
+                               "tabak", "bardak", "yumurta", "kırılır", "kırılgan", "kamera", "drone", "konsol", "kulaklık"]
 
     static func looksFragile(_ name: String) -> Bool {
         let n = " " + name.lowercased(with: Locale(identifier: "tr_TR")) + " "
@@ -183,9 +184,13 @@ struct PackService {
         RequestDTO(
             trunk: .init(name: trunk.name, W: trunk.W, D: trunk.D, H: trunk.H,
                          obstacles: trunk.obstacles.map { .init(x: $0.x, y: $0.y, z: $0.z, dx: $0.dx, dy: $0.dy, dz: $0.dz) }),
-            items: items.map { .init(id: $0.id.uuidString, name: $0.name, w: $0.en, d: $0.boy, h: $0.yukseklik,
-                                     weight: $0.agirlik, fragile: $0.kirilgan || looksFragile($0.name), upright: $0.dikDurmali,
-                                     priority: $0.oncelikli, soft: $0.yumusakMi) },
+            items: items.map {
+                let fragile = $0.kirilgan || looksFragile($0.name)
+                return .init(id: $0.id.uuidString, name: $0.name, w: $0.en, d: $0.boy, h: $0.yukseklik,
+                             weight: $0.agirlik, fragile: fragile, upright: $0.dikDurmali,
+                             priority: $0.oncelikli, soft: $0.yumusakMi,
+                             top_load: fragile ? $0.ustYukEtkin.rawValue : "")
+            },
             time_limit: timeLimit,
             suggestions: true)
     }
@@ -218,6 +223,7 @@ struct PackService {
                 let it = byId[p.itemId]
                 return PlannedBox(step: p.step, name: p.name, x: p.x, y: p.y, z: p.z,
                                   dx: p.dx, dy: p.dy, dz: p.dz, fragile: fragileIds.contains(p.itemId),
+                                  topLoad: fragileIds.contains(p.itemId) ? it?.ustYukEtkin.rawValue : nil,
                                   squeezed: p.squeezed,
                                   upright: it?.dikDurmali, soft: it?.yumusakMi,
                                   heavy: it.map { $0.agirlik >= 15 }, priority: it?.oncelikli)

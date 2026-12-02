@@ -52,3 +52,7 @@ Kullanılan araç: Claude (Anthropic), sohbet ve kod yazma asistanı olarak.
   (CSV → SONUC.md). H4 için araç yerine yerde bantla Duster bagajı düzeneği; elle/plan sırası dönüşümlü.
 - Yükleme modu (LoadingModeView): plan ekranında "Yükle" → tam ekran, adım adım büyük yazı, "Yerleştirdim" düğmesi,
   kaydırarak ileri/geri, Türkçe sesli anlatım (AVSpeechSynthesizer), ekran kararmaz, sonda özet ve sığmayanlar.
+- Kırılganın üstüne ne konabilir (Enes'in önerisi): her kırılgan eşya için "Hiçbir şey / Hafif eşya / Her şey".
+  Hafif = en fazla 3 kg; ağırlığı girilmemişse yalnız yumuşak ya da 15 L'den küçük eşya. Varsayılan: laptop, tablet,
+  kamera gibi elektronik → hafif eşya; cam, vazo, tabak → hiçbir şey. Sunucu: Item.top_load + can_carry (packing,
+  CP-SAT, kural denetimi). Test: tests/test_top_load.py. Amaç: laptopun üstündeki sütunun tamamen boşa gitmemesi.

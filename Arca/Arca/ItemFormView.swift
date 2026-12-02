@@ -43,7 +43,22 @@ struct ItemFormView: View {
 
                 Section("Özellikler") {
                     numberRow("Ağırlık (kg)", value: $item.agirlik)
-                    Toggle("Kırılgan (üste konsun)", isOn: $item.kirilgan)
+                    Toggle("Kırılgan", isOn: $item.kirilgan)
+                    if item.kirilgan || PackService.looksFragile(item.name) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Üstüne konabilir").font(.subheadline)
+                            Picker("Üstüne konabilir", selection: $item.ustYukEtkin) {
+                                ForEach(TopLoad.allCases) { Text($0.title).tag($0) }
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                            Text(item.ustYukEtkin.explanation
+                                 + (item.kirilgan ? "" : " (Adından kırılgan sayıldı.)"))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 2)
+                    }
                     Toggle("Dik durmalı (yatırılamaz)", isOn: $item.dikDurmali)
                     Toggle("Yumuşak (çanta vb. - üstüne kutu konmaz)", isOn: $item.yumusakMi)
                     Toggle("Mutlaka bagaja (öncelikli)", isOn: $item.oncelikli)

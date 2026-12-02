@@ -248,7 +248,13 @@ struct LoadingModeView: View {
     /// Eşyayı nasıl tutup bırakacağına dair kısa uyarı (işaretlerden).
     static func handlingTip(_ b: PlannedBox) -> String? {
         var tips: [String] = []
-        if b.fragile == true { tips.append("Kırılabilir, yavaşça bırakın; üstüne hiçbir şey gelmeyecek.") }
+        if b.fragile == true {
+            switch TopLoad(rawValue: b.topLoad ?? "") ?? .nothing {
+            case .nothing: tips.append("Kırılabilir, yavaşça bırakın; üstüne hiçbir şey gelmeyecek.")
+            case .light: tips.append("Kırılabilir, yavaşça bırakın; üstüne yalnız hafif eşya gelecek.")
+            case .anything: tips.append("Kırılabilir, yavaşça bırakın.")
+            }
+        }
         if b.upright == true { tips.append("Dik tutun, yan yatırmayın.") }
         if b.heavy == true { tips.append("Ağır, iki elle ve dizlerden güç alarak kaldırın.") }
         return tips.isEmpty ? nil : tips.joined(separator: " ")

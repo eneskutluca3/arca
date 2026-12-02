@@ -96,7 +96,7 @@ def _solve(items: Sequence[Item], trunk: Trunk, c: Constraints, time_limit: floa
         for j, b in enumerate(items):
             if i == j:
                 continue
-            forbid = ((c.fragile_top and a.fragile) or
+            forbid = ((c.fragile_top and not a.can_carry(b)) or
                       (c.soft_support and a.soft and not b.soft) or
                       (c.heavy_below and b.weight > a.weight + HEAVY_TOL_KG))
             if forbid:
@@ -131,8 +131,8 @@ def _solve(items: Sequence[Item], trunk: Trunk, c: Constraints, time_limit: floa
                     continue
                 if c.soft_support and items[j].soft and not items[i].soft:
                     continue                                      # sert eşya yumuşağın üstüne oturamaz
-                if c.fragile_top and items[j].fragile:
-                    continue                                      # kırılganın üstüne oturulmaz
+                if c.fragile_top and not items[j].can_carry(items[i]):
+                    continue                                      # kırılganın üstüne oturulmaz (hafif izinli olabilir)
                 if fragile_i and items[j].soft:
                     continue                                      # kırılgan sert zemine oturur
                 for oi, (ax, ay) in enumerate(opts):

@@ -19,6 +19,7 @@ struct PlannedBox: Identifiable, Codable, Equatable {
     var dy: Double
     var dz: Double
     var fragile: Bool? = nil
+    var topLoad: String? = nil    // kırılganın üstüne: none | light | any
     var squeezed: Bool? = nil     // yumuşak eşya en fazla %20 sıkıştırılarak konuldu
     var upright: Bool? = nil      // dik durmalı
     var soft: Bool? = nil         // yumuşak (çanta, poşet…)
@@ -28,11 +29,22 @@ struct PlannedBox: Identifiable, Codable, Equatable {
 
 /// Eşyanın üzerindeki işaretler (3B'de rozet, alt panelde etiket). Kolilerdeki uluslararası işaretlere benzer.
 enum ItemMark: Hashable, CaseIterable {
-    case fragile, upright, soft, heavy, squeezed, priority
+    case fragile, fragileLight, fragileCareful, upright, soft, heavy, squeezed, priority
+
+    /// Kırılgan eşyanın işareti, üstüne ne konabileceğine göre
+    static func fragileMark(_ t: TopLoad) -> ItemMark {
+        switch t {
+        case .nothing: .fragile
+        case .light: .fragileLight
+        case .anything: .fragileCareful
+        }
+    }
 
     var symbol: String {
         switch self {
         case .fragile: "wineglass.fill"
+        case .fragileLight: "wineglass"
+        case .fragileCareful: "hand.raised.fill"
         case .upright: "arrow.up"
         case .soft: "cloud.fill"
         case .heavy: "scalemass.fill"
@@ -45,6 +57,8 @@ enum ItemMark: Hashable, CaseIterable {
     var rgb: (Double, Double, Double) {
         switch self {
         case .fragile: (0.90, 0.20, 0.20)    // kırmızı
+        case .fragileLight: (0.93, 0.36, 0.42)    // açık kırmızı
+        case .fragileCareful: (0.93, 0.36, 0.42)
         case .upright: (0.16, 0.45, 0.95)    // mavi
         case .soft: (0.20, 0.68, 0.45)       // yeşil
         case .heavy: (0.85, 0.45, 0.10)      // koyu turuncu
@@ -56,6 +70,8 @@ enum ItemMark: Hashable, CaseIterable {
     var short: String {
         switch self {
         case .fragile: "Kırılgan"
+        case .fragileLight: "Kırılgan·hafif"
+        case .fragileCareful: "Dikkatli"
         case .upright: "Dik"
         case .soft: "Yumuşak"
         case .heavy: "Ağır"
@@ -67,6 +83,8 @@ enum ItemMark: Hashable, CaseIterable {
     var label: String {
         switch self {
         case .fragile: "Kırılgan · üstüne yük yok"
+        case .fragileLight: "Kırılgan · üstüne yalnız hafif"
+        case .fragileCareful: "Kırılgan · dikkatli taşı"
         case .upright: "Dik durmalı"
         case .soft: "Yumuşak"
         case .heavy: "Ağır · altta"
@@ -79,7 +97,7 @@ enum ItemMark: Hashable, CaseIterable {
 extension PlannedBox {
     var marks: [ItemMark] {
         var m: [ItemMark] = []
-        if fragile == true { m.append(.fragile) }
+        if fragile == true { m.append(.fragileMark(TopLoad(rawValue: topLoad ?? "") ?? .nothing)) }
         if upright == true { m.append(.upright) }
         if heavy == true { m.append(.heavy) }
         if squeezed == true { m.append(.squeezed) } else if soft == true { m.append(.soft) }

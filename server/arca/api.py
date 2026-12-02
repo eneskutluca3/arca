@@ -66,6 +66,7 @@ class ItemIn(BaseModel):
     upright: bool = False
     priority: bool = False   # "mutlaka bagaja"
     soft: bool = False       # yumuşak (çanta vb.)
+    top_load: str = Field(default="", description="kırılganın üstüne: none | light | any (boş = none)")
 
 
 class PackRequest(BaseModel):
@@ -126,14 +127,35 @@ def health() -> dict:
     return {"status": "ok"}
 
 
+def _log_last_request(req, result) -> None:
+    """Son plan isteğini ve sonucun özetini data/son_plan_istegi.json'a yazar (hata ayıklama; git'e girmez)."""
+    if os.environ.get("ARCA_NO_LOG"):
+        return
+    try:
+        import json
+        from pathlib import Path
+        out = Path(__file__).resolve().parents[2] / "data" / "son_plan_istegi.json"
+        out.parent.mkdir(exist_ok=True)
+        out.write_text(json.dumps({
+            "request": req.model_dump(),
+            "placed": [p.item.name for p in result.placements],
+            "unplaced": [u.name for u in result.unplaced],
+            "volume_utilization": result.volume_utilization(Trunk(req.trunk.name, req.trunk.W, req.trunk.D, req.trunk.H)),
+            "algorithm": result.algorithm,
+        }, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:
+        pass
+
+
 @app.post("/pack", response_model=PackResponse)
 def pack(req: PackRequest) -> PackResponse:
     trunk = Trunk(req.trunk.name, req.trunk.W, req.trunk.D, req.trunk.H,
                   tuple(Box(o.x, o.y, o.z, o.dx, o.dy, o.dz) for o in req.trunk.obstacles))
-    items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright, i.priority, i.soft) for i in req.items]
+    items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright, i.priority, i.soft, i.top_load) for i in req.items]
     # Zor (çok dolu) bagajda süre sığdırmaya harcanır; her şey sığınca en fazla 0,5 s doğallaştırılır.
     result = portfolio_pack(items, trunk, time_limit=req.time_limit, polish_time=min(0.5, req.time_limit),
                             workers=_workers())
+    _log_last_request(req, result)
     sugg, sugg_ms = [], 0.0
     if req.suggestions and result.unplaced:
         import time

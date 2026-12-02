@@ -55,6 +55,15 @@ class Box:
 SQUEEZE = 0.8
 FLAT_RATIO = 0.6     # kırılgan eşya bu orandan inceyse yalnız düz yatar (laptop 8/30 = 0,27)
 
+# Kırılgan eşyanın üstüne ne konabilir (3.12, Enes'in önerisi)? Kırılganlık tek tip değil:
+#   "none"  → hiçbir şey (cam vazo, tabak, kek): üstü tamamen boş kalır  [varsayılan]
+#   "light" → yalnız hafif eşya (kılıfında laptop, kamera): en fazla LIGHT_ON_TOP_KG; ağırlığı girilmemişse
+#             yalnız yumuşak ya da küçük (≤ LIGHT_UNKNOWN_L litre) eşya
+#   "any"   → her şey (yalnız dikkatli taşınır; üst üste koyma kısıtı yok)
+TOP_LOADS = ("none", "light", "any")
+LIGHT_ON_TOP_KG = 3.0
+LIGHT_UNKNOWN_L = 15.0
+
 
 @dataclass(frozen=True)
 class Item:
@@ -69,6 +78,25 @@ class Item:
     upright: bool = False  # dik durmalı → yüksekliği değişemez
     priority: bool = False  # kullanıcı "mutlaka bagaja" dedi → önce bunlar sığdırılır
     soft: bool = False      # yumuşak (çanta vb.) → taşıyıcı yüzey olamaz; üstüne yalnızca yumuşak eşya
+    top_load: str = ""      # kırılgan eşyanın üstüne konabilecek yük: none | light | any ("" = none)
+
+    @property
+    def is_light(self) -> bool:
+        """Kırılganın üstüne "hafif eşya" olarak konabilir mi?"""
+        if self.weight > 0:
+            return self.weight <= LIGHT_ON_TOP_KG + 1e-9
+        return self.soft or self.volume <= LIGHT_UNKNOWN_L * 1000
+
+    def can_carry(self, other: "Item") -> bool:
+        """Kırılganlık açısından bu eşyanın üstünde / yukarısında `other` bulunabilir mi?"""
+        if not self.fragile:
+            return True
+        tl = self.top_load if self.top_load in TOP_LOADS else "none"
+        if tl == "any":
+            return True
+        if tl == "light":
+            return other.is_light
+        return False
 
     @property
     def volume(self) -> float:

@@ -142,13 +142,14 @@ def is_valid_position(b: Box, item: Item, trunk: Trunk, placed: Sequence[Placeme
             if support_fraction(b, rigid) < FRAGILE_SUPPORT - EPS:
                 return False   # kırılgan eşya sallanmasın: neredeyse tamamen sert zemine otursun
     for p in placed:
-        if c.fragile_top and p.item.fragile and _rests_on(b, p.box):
+        if c.fragile_top and not p.item.can_carry(item) and _rests_on(b, p.box):
             return False
-        # Kırılganın ÜSTÜ TAMAMEN BOŞ kalır (2.12): değmese bile kırılgan eşyanın üzerine (yukarısına) hiçbir şey
-        # konmaz — fren/sarsıntıda üstteki yük kayıp kırılganın üstüne düşebilir. Laptop çantası gibi eşyalar da böyle.
-        if c.fragile_top and p.item.fragile and _above(b, p.box):
+        # Kırılganın ÜSTÜ BOŞ kalır (2.12): değmese bile kırılgan eşyanın üzerine (yukarısına) konmaz — fren/sarsıntıda
+        # üstteki yük kayıp kırılganın üstüne düşebilir. 3.12: kullanıcı "üstüne hafif eşya konabilir" (light) ya da
+        # "her şey konabilir" (any) dediyse yalnız buna uymayan eşyalar yasak (Item.can_carry).
+        if c.fragile_top and not p.item.can_carry(item) and _above(b, p.box):
             return False
-        if c.fragile_top and item.fragile and _above(p.box, b):
+        if c.fragile_top and not item.can_carry(p.item) and _above(p.box, b):
             return False
         if c.heavy_below and _rests_on(b, p.box) and item.weight > p.item.weight + HEAVY_TOL_KG + 1e-9:
             return False
@@ -159,7 +160,7 @@ def is_valid_position(b: Box, item: Item, trunk: Trunk, placed: Sequence[Placeme
         # TERS YÖN: daha önce konmuş bir eşya, yeni eşyanın ÜSTÜNE denk geliyorsa (çıkıntının altına
         # kaydırma) aynı kurallar geçerli — kırılganın/çantanın üstünde sert eşya kalmasın, ağır üstte olmasın.
         if _rests_on(p.box, b):
-            if c.fragile_top and item.fragile:
+            if c.fragile_top and not item.can_carry(p.item):
                 return False
             if c.soft_support and item.soft and not p.item.soft:
                 return False
