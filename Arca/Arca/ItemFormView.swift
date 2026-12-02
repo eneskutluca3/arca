@@ -45,7 +45,7 @@ struct ItemFormView: View {
                     numberRow("Ağırlık (kg)", value: $item.agirlik)
                     Toggle("Kırılgan (üste konsun)", isOn: $item.kirilgan)
                     Toggle("Dik durmalı (yatırılamaz)", isOn: $item.dikDurmali)
-                    Toggle("Yumuşak (çanta vb. — üstüne kutu konmaz)", isOn: $item.yumusakMi)
+                    Toggle("Yumuşak (çanta vb. - üstüne kutu konmaz)", isOn: $item.yumusakMi)
                     Toggle("Mutlaka bagaja (öncelikli)", isOn: $item.oncelikli)
                 }
 
@@ -99,7 +99,7 @@ struct ItemFormView: View {
         HStack {
             Text(title)
             Spacer()
-            TextField("—", value: value, format: .number)
+            TextField("-", value: value, format: .number)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 120)

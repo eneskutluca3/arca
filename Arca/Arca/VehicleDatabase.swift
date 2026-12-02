@@ -41,7 +41,7 @@ struct Vehicle: Identifiable, Hashable, Sendable {
         switch yukseklikTanimi {
         case "raf_alti": return "yükseklik: bagaj rafı altına kadar"
         case "bagaj_agzi": return "yükseklik: bagaj ağzı açıklığı"
-        case "hacimden_tahmin": return "yükseklik: hacimden tahmin — ölçmen önerilir"
+        case "hacimden_tahmin": return "yükseklik: hacimden tahmin - ölçmen önerilir"
         case "yukleme_yuksekligi": return "yükseklik: üreticinin yükleme yüksekliği (raf yokken)"
         default: return "yükseklik: \(yukseklikTanimi)"
         }

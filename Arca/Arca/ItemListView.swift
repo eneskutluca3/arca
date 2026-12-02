@@ -206,7 +206,7 @@ struct ItemListView: View {
             if !store.items.isEmpty {
                 VStack(spacing: 6) {
                     HStack {
-                        Text(fillRatio > 1.0 ? "Eşyalar bagajdan büyük — bazıları sığmayabilir"
+                        Text(fillRatio > 1.0 ? "Eşyalar bagajdan büyük - bazıları sığmayabilir"
                                              : "Eşyalar bagajın %\(Int((fillRatio * 100).rounded())) kadarı")
                             .font(.caption.weight(.medium))
                             .foregroundStyle(fillRatio > 1.0 ? .red : .secondary)
@@ -228,14 +228,15 @@ struct ItemListView: View {
             Button {
                 Task { await makePlan() }
             } label: {
+                // Hesaplanırken yalnız simge yükleme göstergesine döner; yazı ve hizası hiç değişmez (kaymasın)
                 HStack(spacing: 10) {
-                    if planning {
-                        ProgressView().tint(.white)
-                        Text("Yerleşim hesaplanıyor…")
-                    } else {
+                    ZStack {
                         Image(systemName: "shippingbox.and.arrow.backward.fill")
-                        Text("Yerleştirme planını oluştur")
+                            .opacity(planning ? 0 : 1)
+                        if planning { ProgressView().tint(.white) }
                     }
+                    .frame(width: 26, height: 22)
+                    Text("Yerleştirme planını oluştur")
                 }
                 .font(.headline)
                 .frame(maxWidth: .infinity)

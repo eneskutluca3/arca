@@ -56,7 +56,7 @@ final class TrunkMeasureController: ARPointPicking {
         "2/5 · Aynı hizada SAĞ davlumbazın iç yüzü (GENİŞLİK)",
         "3/5 · Arka koltuk sırtlığının DİBİ, tabanın ortası",
         "4/5 · Tabanın bagaj ağzı tarafındaki UCU (UZUNLUK)",
-        "5/5 · Bagaj rafının ALT yüzü — raf yoksa bagaj ağzının üst kenarı (YÜKSEKLİK)"
+        "5/5 · Bagaj rafının ALT yüzü - raf yoksa bagaj ağzının üst kenarı (YÜKSEKLİK)"
     ]
 
     var message = TrunkMeasureController.prompts[0]
