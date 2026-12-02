@@ -20,7 +20,7 @@ struct SettingsView: View {
 
     private var selectedVehicle: Vehicle? {
         guard trunkPresetId.hasPrefix("vehicle:") else { return nil }
-        return VehicleDatabase.shared.find(String(trunkPresetId.dropFirst("vehicle:".count)))
+        return VehicleCatalog.find(String(trunkPresetId.dropFirst("vehicle:".count)))
     }
 
     @State private var testState: TestState = .idle
@@ -170,7 +170,7 @@ struct SettingsView: View {
             return TrunkPreset.shape(name: name.isEmpty ? "Özel bagaj" : name, W: v("customW", 100), D: v("customD", 75),
                                      H: v("customH", 50), arch: v("customArch", 0))
         }
-        if id.hasPrefix("vehicle:"), let v = VehicleDatabase.shared.find(String(id.dropFirst("vehicle:".count))) {
+        if id.hasPrefix("vehicle:"), let v = VehicleCatalog.find(String(id.dropFirst("vehicle:".count))) {
             return v.shape
         }
         return (TrunkPreset.find(id) ?? TrunkPreset.all[0]).shape

@@ -12,7 +12,7 @@
 import Foundation
 import SQLite3
 
-struct Vehicle: Identifiable, Hashable, Sendable {
+struct Vehicle: Identifiable, Hashable, Sendable, Codable {
     let id: String
     let marka: String
     let model: String
@@ -55,6 +55,7 @@ struct Vehicle: Identifiable, Hashable, Sendable {
         case "uretici_basin": return "Kaynak: üretici basın bülteni"
         case "ikincil_resmi": return "Kaynak: ikincil site (resmî veri)"
         case "kendi_olcum": return "Kaynak: kendi ölçümümüz"
+        case "kullanici": return "Kaynak: senin girdiğin ölçüler"
         default: return "Kaynak: \(kaynakTuru)"
         }
     }

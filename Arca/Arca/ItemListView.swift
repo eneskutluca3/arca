@@ -42,7 +42,7 @@ struct ItemListView: View {
 
     private var selectedVehicle: Vehicle? {
         guard trunkPresetId.hasPrefix("vehicle:") else { return nil }
-        return VehicleDatabase.shared.find(String(trunkPresetId.dropFirst("vehicle:".count)))
+        return VehicleCatalog.find(String(trunkPresetId.dropFirst("vehicle:".count)))
     }
 
     /// Bagajın kutu hacmi (L) — plandaki "doluluk" da buna göre hesaplanır
