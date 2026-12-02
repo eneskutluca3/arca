@@ -21,6 +21,12 @@ Kural: Hiçbir madde atlanmaz; ertelenen iş bu listede kalır ve haftalık öze
 - [ ] **Kutu ölçümü denemesi:** + → Kamerayla ölç → 3 alt köşe + 1 üst köşe → şerit metre değerleriyle karşılaştır (en / boy / yükseklik)
 - [ ] **Kamerayla ölç → Bu ölçüyü kullan → form** akışı çalışıyor mu?
 
+## Deney takvimi (ayrıntılı adımlar: "Arca - Deney Kılavuzu" belgesi)
+- [ ] **4-5 Aralık · H1** (1-1,5 saat): 10 eşya × 3 kamera ölçümü + şerit metre → ⋯ → "Ölçüm verisini paylaş (H1)" → CSV'yi experiments/H1'e koy
+- [ ] **5 Aralık · A4** (30 dk): en az 3 kutu, fotoğraftan ölçüm (veri H1 CSV'sine eklenir)
+- [ ] **6-9 Aralık · H4** (yaklaşık 3 saat): yerde Duster düzeneği (100 × 66,5 × 70,6 cm), 5 senaryo × elle/plan → experiments/H4/h4_sonuclar.csv + fotoğraflar (foto/)
+- [ ] **Araç bulursan · H5** (30 dk): bagajı kamerayla ve şerit metreyle ölç, değerleri bana ver
+
 ## H1 ölçüm deneyi (yaklaşık 1–1,5 saat)
 - [ ] En uzun kenarı 20–80 cm olan **10 eşya** topla (kutu, bavul, sırt çantası, ayakkabı kutusu, kargo kutusu…)
 - [ ] Her eşyanın en / boy / yüksekliğini **şerit metreyle** ölç
