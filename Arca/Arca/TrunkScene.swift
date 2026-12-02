@@ -358,7 +358,7 @@ enum TrunkSceneBuilder {
         switch style {
         case "lid":
             // kapalı bagaj kapağı: koyu, hafif saydam; çevresinde kalın kapak kenarı
-            sheet.diffuse.contents = UIColor(white: 1, alpha: 0.22)
+            sheet.diffuse.contents = UIColor(white: 1, alpha: 0.10)
             let plate = box(W + 0.06, 0.006, D + 0.06, sheet)
             plate.position = SCNVector3(Float(W / 2), Float(H + 0.003), Float(D / 2))
             plate.renderingOrder = 6

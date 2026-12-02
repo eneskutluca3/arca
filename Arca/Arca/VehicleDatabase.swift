@@ -33,11 +33,13 @@ struct Vehicle: Identifiable, Hashable, Sendable, Codable {
     /// Yerleştirme algoritmasına giden bagaj şekli
     var shape: TrunkShape { TrunkShape(name: ad, W: genislikDar, D: uzunluk, H: yukseklik, top: topStyle) }
 
-    /// Bagajın üstü: sedanda kapalı (kapak), station'da sarmal örtü, yükseklik ağza kadar ölçülmüşse ya da
-    /// MPV'de açık (raf yok; koltuk sırtı bagajdan alçak), diğerlerinde bagaj rafı.
+    /// Bagajın üstü: sedanda kapalı (kapak), station'da sarmal örtü, diğerlerinde bagaj rafı. Açık (raf yok,
+    /// koltuk sırtı bagajdan alçak) yalnız MPV'de ve kullanıcının "bagaj rafı yok" dediği araçlarda. Kaynaktan gelen
+    /// araçlarda yükseklik bazen ağza kadar ölçülmüştür (Duster) ama araçta raf vardır → raflı çizilir.
     var topStyle: String {
         if kasa == "sedan" { return "lid" }
-        if kasa == "mpv" || yukseklikTanimi == "bagaj_agzi" { return "open" }
+        let userMade = id.hasPrefix("user-") || kaynakTuru == "topluluk"
+        if kasa == "mpv" || (userMade && yukseklikTanimi == "bagaj_agzi") { return "open" }
         if kasa == "station" { return "cover" }
         return "shelf"
     }
