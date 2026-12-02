@@ -358,7 +358,7 @@ enum TrunkSceneBuilder {
         switch style {
         case "lid":
             // kapalı bagaj kapağı: koyu, hafif saydam; çevresinde kalın kapak kenarı
-            sheet.diffuse.contents = UIColor(white: 0.12, alpha: 0.16)
+            sheet.diffuse.contents = UIColor(white: 1, alpha: 0.22)
             let plate = box(W + 0.06, 0.006, D + 0.06, sheet)
             plate.position = SCNVector3(Float(W / 2), Float(H + 0.003), Float(D / 2))
             plate.renderingOrder = 6
@@ -373,7 +373,7 @@ enum TrunkSceneBuilder {
             add(front)
         case "cover":
             // sarmal bagaj örtüsü: koltuk sırtında kaset, ağız tarafında tutamak çubuğu, aradaki örtü
-            sheet.diffuse.contents = UIColor(white: 0.10, alpha: 0.13)
+            sheet.diffuse.contents = UIColor(white: 1, alpha: 0.16)
             let cloth = box(W, 0.003, D * 0.96, sheet)
             cloth.position = SCNVector3(Float(W / 2), Float(H + 0.0015), Float(D * 0.48))
             cloth.renderingOrder = 6
@@ -386,9 +386,14 @@ enum TrunkSceneBuilder {
             let bar = box(W, 0.012, 0.03, chamfer: 0.005, edgeMat)
             bar.position = SCNVector3(Float(W / 2), Float(H + 0.006), Float(D * 0.96))
             add(bar)
+            for x in [Double(0.006), W - 0.006] {   // yan raylar: örtü bunlara takılı
+                let rail = box(0.012, 0.012, D * 0.96, chamfer: 0.004, edgeMat)
+                rail.position = SCNVector3(Float(x), Float(H + 0.006), Float(D * 0.48))
+                add(rail)
+            }
         default:
             // bagaj rafı (pandizot): ince, hafif saydam levha; ön kenarı opak
-            sheet.diffuse.contents = UIColor(white: 0.12, alpha: 0.12)
+            sheet.diffuse.contents = UIColor(white: 1, alpha: 0.15)
             let plate = box(W, 0.012, D, sheet)
             plate.position = SCNVector3(Float(W / 2), Float(H + 0.006), Float(D / 2))
             plate.renderingOrder = 6
