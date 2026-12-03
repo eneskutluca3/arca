@@ -70,13 +70,32 @@ final class CommunityVehicleStore {
 
     private(set) var vehicles: [Vehicle] = []
     private(set) var lastError: String?
+    /// Doğrulama durumu: id → (doğrulandı mı, onay sayısı)
+    private(set) var verified: [String: Bool] = [:]
+    private(set) var confirms: [String: Int] = [:]
     @ObservationIgnored private let url = URL.documentsDirectory.appending(path: "community_vehicles_cache.json")
+    @ObservationIgnored private let statusURL = URL.documentsDirectory.appending(path: "community_status_cache.json")
 
     init() {
         if let data = try? Data(contentsOf: url), let v = try? JSONDecoder().decode([Vehicle].self, from: data) {
             vehicles = v
         }
+        if let data = try? Data(contentsOf: statusURL), let s = try? JSONDecoder().decode([String: Bool].self, from: data) {
+            verified = s
+        }
     }
+
+    func isVerified(_ id: String) -> Bool { verified[id] ?? false }
+
+    /// Sunucudan gelen kaydın durumunu işler (paylaşım, onay, bildirim sonrası)
+    func apply(_ dto: PackService.CommunityVehicleDTO) {
+        guard let id = dto.id else { return }
+        verified[id] = dto.durum == "dogrulandi"
+        confirms[id] = dto.onay ?? 0
+        if let data = try? JSONEncoder().encode(verified) { try? data.write(to: statusURL, options: .atomic) }
+    }
+
+    func remove(_ id: String) { vehicles.removeAll { $0.id == id } }
 
     func find(_ id: String) -> Vehicle? { vehicles.first { $0.id == id } }
 
@@ -91,8 +110,9 @@ final class CommunityVehicleStore {
     func refresh(address: String) async {
         guard let svc = PackService(address: address) else { return }
         do {
-            let v = try await svc.communityVehicles()
-            vehicles = v.sorted { $0.ad.localizedCompare($1.ad) == .orderedAscending }
+            let rows = try await svc.communityVehicles()
+            rows.forEach(apply)
+            vehicles = rows.map(\.vehicle).sorted { $0.ad.localizedCompare($1.ad) == .orderedAscending }
             lastError = nil
             if let data = try? JSONEncoder().encode(vehicles) { try? data.write(to: url, options: .atomic) }
         } catch {
@@ -151,6 +171,7 @@ struct AddVehicleView: View {
     @State private var shareWithEveryone = false
     @State private var sharing = false
     @State private var shareError: String?
+    @State private var shareWarnings: [String]?
     @State private var savedVehicle: Vehicle?
     @AppStorage("serverAddress") private var serverAddress = ""
 
@@ -244,8 +265,14 @@ struct AddVehicleView: View {
                             Label("Herkesle paylaş", systemImage: "person.2.fill")
                         }
                     }
+                    if shareWithEveryone && !measured && hacim == nil {
+                        Label("Herkesle paylaşmak için bagajı kamerayla ölç ya da üreticinin verdiği bagaj hacmini (L) gir.",
+                              systemImage: "exclamationmark.triangle")
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                    }
                 } footer: {
-                    Text("Kapalıysa araç yalnız bu telefonda kalır. Açarsan araç, uygulamadaki araç listesine (markasının altına) eklenir; herkes görüp seçebilir. Adın ya da hesabın paylaşılmaz.")
+                    Text("Kapalıysa araç yalnız bu telefonda kalır. Açarsan araç, uygulamadaki araç listesine (markasının altına) eklenir; herkes görüp seçebilir. Adın ya da hesabın paylaşılmaz.\n\nYanlış ölçüler herkesi etkilediği için paylaşırken ölçüler kontrol edilir. Araç önce \"Doğrulanmadı\" görünür; aynı araca sahip başka biri onaylayınca \"Doğrulandı\" olur.")
                 }
             }
             .navigationTitle(editing == nil ? "Aracımı ekle" : "Aracı düzenle")
@@ -271,6 +298,20 @@ struct AddVehicleView: View {
                 Button("Tamam", role: .cancel) {}
             } message: {
                 Text((shareError ?? "") + "\n\nAraç telefonunda kayıtlı. Sonra düzenleme ekranından tekrar paylaşabilirsin.")
+            }
+            .alert("Ölçüler tutarsız görünüyor", isPresented: Binding(get: { shareWarnings != nil },
+                                                                     set: { if !$0 { shareWarnings = nil } })) {
+                Button("Yine de paylaş") {
+                    if let v = savedVehicle { Task { await share(v, acceptWarnings: true) } }
+                }
+                Button("Paylaşma", role: .cancel) {
+                    if let v = savedVehicle { onSaved(v) }
+                    dismiss()
+                }
+            } message: {
+                Text((shareWarnings ?? []).joined(separator: "\n\n")
+                     + "\n\nÖlçülerinden eminsen yine de paylaşabilirsin; araç \"Doğrulanmadı\" olarak görünür. "
+                     + "Emin değilsen \"Paylaşma\"ya bas, ölçülerini kontrol edip sonra paylaş. Araç telefonunda kayıtlı.")
             }
             .fullScreenCover(isPresented: $showMeasure) {
                 TrunkMeasureView { d in
@@ -316,20 +357,32 @@ struct AddVehicleView: View {
         UserVehicleStore.shared.save(v)          // her durumda önce telefona kaydedilir
         savedVehicle = v
         if shareWithEveryone {
-            guard let svc = PackService(address: serverAddress) else {
-                shareError = "Sunucu adresi girilmemiş (Ayarlar)."
-                return
-            }
-            sharing = true
-            defer { sharing = false }
-            do {
-                let shared = try await svc.shareVehicle(v)
-                UserVehicleStore.shared.markShared(v.id)
-                CommunityVehicleStore.shared.insert(shared)
-            } catch {
-                shareError = error.localizedDescription
-                return
-            }
+            await share(v, acceptWarnings: false)
+            return
+        }
+        onSaved(v)
+        dismiss()
+    }
+
+    /// Herkesle paylaşır. Ret → açıklamalı uyarı; tutarsızlık → kullanıcıya sorulur ("Yine de paylaş").
+    private func share(_ v: Vehicle, acceptWarnings: Bool) async {
+        guard let svc = PackService(address: serverAddress) else {
+            shareError = "Sunucu adresi girilmemiş (Ayarlar)."
+            return
+        }
+        sharing = true
+        defer { sharing = false }
+        do {
+            let dto = try await svc.shareVehicle(v, acceptWarnings: acceptWarnings)
+            UserVehicleStore.shared.markShared(v.id)
+            CommunityVehicleStore.shared.insert(dto.vehicle)
+            CommunityVehicleStore.shared.apply(dto)
+        } catch CommunityShareError.warnings(let w) {
+            shareWarnings = w
+            return
+        } catch {
+            shareError = error.localizedDescription
+            return
         }
         onSaved(v)
         dismiss()

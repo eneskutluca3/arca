@@ -17,6 +17,7 @@ struct VehiclePickerView: View {
     @State private var query = ""
     @State private var showAdd = false
     @State private var editingVehicle: Vehicle?
+    @State private var voteMessage: String?
     private let db = VehicleDatabase.shared
     private var userStore: UserVehicleStore { UserVehicleStore.shared }
     private var community: CommunityVehicleStore { CommunityVehicleStore.shared }
@@ -81,6 +82,28 @@ struct VehiclePickerView: View {
                             row(v)
                         }
                         .foregroundStyle(.primary)
+                        .swipeActions(edge: .trailing) {
+                            if v.kaynakTuru == "topluluk" {
+                                Button { Task { await vote(v, confirm: true) } } label: {
+                                    Label("Doğru", systemImage: "checkmark.seal")
+                                }
+                                .tint(.green)
+                                Button { Task { await vote(v, confirm: false) } } label: {
+                                    Label("Yanlış", systemImage: "exclamationmark.bubble")
+                                }
+                                .tint(.red)
+                            }
+                        }
+                        .contextMenu {
+                            if v.kaynakTuru == "topluluk" {
+                                Button { Task { await vote(v, confirm: true) } } label: {
+                                    Label("Benim aracım da bu, ölçüler doğru", systemImage: "checkmark.seal")
+                                }
+                                Button(role: .destructive) { Task { await vote(v, confirm: false) } } label: {
+                                    Label("Bu ölçüler yanlış", systemImage: "exclamationmark.bubble")
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -109,10 +132,37 @@ struct VehiclePickerView: View {
                 dismiss()
             }
         }
+        .alert("Topluluk aracı", isPresented: Binding(get: { voteMessage != nil }, set: { if !$0 { voteMessage = nil } })) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text(voteMessage ?? "")
+        }
         .sheet(item: $editingVehicle) { v in
             AddVehicleView(editing: v) { saved in
                 if saved.id == selectedId { onSelect(saved) }
             }
+        }
+    }
+
+    /// Topluluk aracına onay ya da "ölçü yanlış" bildirimi
+    private func vote(_ v: Vehicle, confirm: Bool) async {
+        guard let svc = PackService(address: serverAddress) else {
+            voteMessage = "Sunucu adresi girilmemiş (Ayarlar)."
+            return
+        }
+        do {
+            let dto = try await svc.vote(vehicleId: v.id, confirm: confirm)
+            community.apply(dto)
+            if confirm {
+                voteMessage = dto.durum == "dogrulandi"
+                    ? "Teşekkürler! \(v.ad) artık \"Doğrulandı\"."
+                    : "Teşekkürler, onayın kaydedildi."
+            } else {
+                await community.refresh(address: serverAddress)
+                voteMessage = "Teşekkürler, bildirimin kaydedildi. Yeterince kişi bildirirse araç listeden kaldırılır."
+            }
+        } catch {
+            voteMessage = error.localizedDescription
         }
     }
 
@@ -133,7 +183,11 @@ struct VehiclePickerView: View {
                         badge("Benim", .accentColor)
                         if userStore.isShared(v.id) { badge("Paylaşıldı", .green) }
                     } else if v.kaynakTuru == "topluluk" {
-                        badge("Kullanıcı ekledi", .secondary)
+                        if community.isVerified(v.id) {
+                            badge("Doğrulandı", .green)
+                        } else {
+                            badge("Doğrulanmadı", .orange)
+                        }
                     }
                 }
                 Text([v.kasaAdi, v.yillar].filter { !$0.isEmpty }.joined(separator: " · "))

@@ -28,7 +28,29 @@ enum ServiceError: LocalizedError {
     }
 }
 
+/// Topluluk paylaşımının sunucu tarafından reddi ya da uyarıları (3.12 doğrulama)
+enum CommunityShareError: LocalizedError {
+    case rejected(String)          // paylaşılamaz (ör. ölçü kasa tipine göre makul değil, ölçünün dayanağı yok)
+    case warnings([String])        // tutarsızlık var; kullanıcı onaylarsa yine de paylaşılabilir
+
+    var errorDescription: String? {
+        switch self {
+        case .rejected(let m): m
+        case .warnings(let w): w.joined(separator: "\n")
+        }
+    }
+}
+
 struct PackService {
+    /// Bu telefonun kimliği (rastgele, yalnız topluluk onayında "kendi aracını onaylayamaz" için kullanılır)
+    static var deviceId: String {
+        let d = UserDefaults.standard
+        if let s = d.string(forKey: "arcaDeviceId") { return s }
+        let s = UUID().uuidString
+        d.set(s, forKey: "arcaDeviceId")
+        return s
+    }
+
     let baseURL: URL
 
     init?(address: String) {
@@ -78,6 +100,10 @@ struct PackService {
         var hacim: Double?
         var olcum: String?
         var eklenme: String?
+        var durum: String? = nil            // dogrulanmadi | dogrulandi
+        var onay: Int? = nil                // bağımsız onay sayısı
+        var cihaz: String? = nil            // yalnız gönderirken
+        var uyarilari_kabul: Bool? = nil    // yalnız gönderirken
 
         var vehicle: Vehicle {
             Vehicle(id: id ?? "community-?", marka: marka, model: model, kasa: kasa, yillar: yillar,
@@ -94,8 +120,8 @@ struct PackService {
         }
     }
 
-    /// Herkesin paylaştığı araçlar
-    func communityVehicles() async throws -> [Vehicle] {
+    /// Herkesin paylaştığı araçlar (doğrulama durumuyla)
+    func communityVehicles() async throws -> [CommunityVehicleDTO] {
         let data: Data
         let resp: URLResponse
         do {
@@ -107,16 +133,24 @@ struct PackService {
             throw ServiceError.server((resp as? HTTPURLResponse)?.statusCode ?? 0)
         }
         guard let rows = try? JSONDecoder().decode([CommunityVehicleDTO].self, from: data) else { throw ServiceError.decoding }
-        return rows.map(\.vehicle)
+        return rows
     }
 
-    /// Aracı herkesle paylaşır; topluluktaki kaydı döndürür
-    func shareVehicle(_ v: Vehicle) async throws -> Vehicle {
-        struct Reply: Decodable { let vehicle: CommunityVehicleDTO; let new: Bool }
-        var req = request("vehicles/community")
+    /// Sunucunun hata ayrıntısı: {"detail": "…"} ya da {"detail": {"uyarilar": [...]}}
+    private static func detail(_ data: Data) -> (String?, [String]?) {
+        struct S: Decodable { let detail: String }
+        struct W: Decodable { struct D: Decodable { let uyarilar: [String] }; let detail: D }
+        if let s = try? JSONDecoder().decode(S.self, from: data) { return (s.detail, nil) }
+        if let w = try? JSONDecoder().decode(W.self, from: data) { return (nil, w.detail.uyarilar) }
+        return (nil, nil)
+    }
+
+    /// "Benim aracım da bu" (onayla) ya da "Bu ölçüler yanlış" (bildir). Kaydın yeni hâlini döndürür.
+    func vote(vehicleId: String, confirm: Bool) async throws -> CommunityVehicleDTO {
+        var req = request("vehicles/community/\(vehicleId)/\(confirm ? "onayla" : "sikayet")")
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.httpBody = try JSONEncoder().encode(CommunityVehicleDTO(v))
+        req.httpBody = try JSONEncoder().encode(["cihaz": Self.deviceId])
         let data: Data
         let resp: URLResponse
         do {
@@ -125,9 +159,41 @@ struct PackService {
             throw ServiceError.unreachable(baseURL.absoluteString)
         }
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-        guard code == 200 else { throw ServiceError.server(code) }
+        guard code == 200 else {
+            if let m = Self.detail(data).0 { throw CommunityShareError.rejected(m) }
+            throw ServiceError.server(code)
+        }
+        guard let r = try? JSONDecoder().decode(CommunityVehicleDTO.self, from: data) else { throw ServiceError.decoding }
+        return r
+    }
+
+    /// Aracı herkesle paylaşır; topluluktaki kaydı döndürür. Sunucu reddederse CommunityShareError.rejected,
+    /// tutarsızlık görürse CommunityShareError.warnings fırlatır (acceptWarnings ile yeniden gönderilir).
+    func shareVehicle(_ v: Vehicle, acceptWarnings: Bool = false) async throws -> CommunityVehicleDTO {
+        struct Reply: Decodable { let vehicle: CommunityVehicleDTO; let new: Bool }
+        var req = request("vehicles/community")
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        var dto = CommunityVehicleDTO(v)
+        dto.cihaz = Self.deviceId
+        dto.uyarilari_kabul = acceptWarnings
+        req.httpBody = try JSONEncoder().encode(dto)
+        let data: Data
+        let resp: URLResponse
+        do {
+            (data, resp) = try await URLSession.shared.data(for: req)
+        } catch {
+            throw ServiceError.unreachable(baseURL.absoluteString)
+        }
+        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        guard code == 200 else {
+            let (msg, warns) = Self.detail(data)
+            if code == 409, let w = warns { throw CommunityShareError.warnings(w) }
+            if let m = msg { throw CommunityShareError.rejected(m) }
+            throw ServiceError.server(code)
+        }
         guard let r = try? JSONDecoder().decode(Reply.self, from: data) else { throw ServiceError.decoding }
-        return r.vehicle.vehicle
+        return r.vehicle
     }
 
     /// Eşyaları gönderir, planı döndürür.

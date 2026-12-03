@@ -193,20 +193,55 @@ class CommunityVehicleIn(BaseModel):
     yukseklik_tanimi: str = "raf_alti"
     hacim: Optional[float] = None
     olcum: str = "elle"          # elle | kamera
+    cihaz: str = ""              # paylaşan cihazın kimliği (kendi aracını onaylayamasın diye)
+    uyarilari_kabul: bool = False   # tutarsızlık uyarılarını gördü ve yine de paylaşmak istiyor
+
+
+class CommunityVoteIn(BaseModel):
+    cihaz: str
+    uzunluk: Optional[float] = None
+    genislik_dar: Optional[float] = None
+    yukseklik: Optional[float] = None
 
 
 @app.get("/vehicles/community")
 def community_list() -> list[dict]:
-    """Kullanıcıların herkesle paylaştığı araçlar."""
-    return community.load()
+    """Kullanıcıların herkesle paylaştığı araçlar (gizlenenler hariç), doğrulama durumuyla."""
+    return community.load_public()
 
 
 @app.post("/vehicles/community")
 def community_add(v: CommunityVehicleIn) -> dict:
+    """422: paylaşılamaz (açıklamalı). 409: tutarsızlık uyarıları var → kullanıcı onaylarsa uyarilari_kabul ile
+    yeniden gönderilir."""
     from fastapi import HTTPException
     data = v.model_dump()
     err = community.validate(data)
     if err:
         raise HTTPException(status_code=422, detail=err)
-    rec, new = community.add(data)
+    warns = community.warnings(data)
+    if warns and not v.uyarilari_kabul:
+        raise HTTPException(status_code=409, detail={"uyarilar": warns})
+    rec, new = community.add(data, cihaz=v.cihaz, uyarilar=warns)
     return {"vehicle": rec, "new": new}
+
+
+@app.post("/vehicles/community/{vid}/onayla")
+def community_confirm(vid: str, body: CommunityVoteIn) -> dict:
+    """"Benim aracım da bu, ölçüler doğru": bağımsız onay → doğrulandı."""
+    from fastapi import HTTPException
+    try:
+        olc = {k: getattr(body, k) for k in ("uzunluk", "genislik_dar", "yukseklik")}
+        return community.confirm(vid, body.cihaz, olc if any(x is not None for x in olc.values()) else None)
+    except community.CommunityError as e:
+        raise HTTPException(status_code=e.status, detail=e.message)
+
+
+@app.post("/vehicles/community/{vid}/sikayet")
+def community_report(vid: str, body: CommunityVoteIn) -> dict:
+    """"Bu ölçüler yanlış" bildirimi."""
+    from fastapi import HTTPException
+    try:
+        return community.report(vid, body.cihaz)
+    except community.CommunityError as e:
+        raise HTTPException(status_code=e.status, detail=e.message)

@@ -64,3 +64,9 @@ Kullanılan araç: Claude (Anthropic), sohbet ve kod yazma asistanı olarak.
   yan sap (ayrıntılar eşyanın ölçüsü içinde kalır). Yeni kural "Kapağa yakın" (8. kural, Item.access): işaretli
   eşyanın önü ve üstü boş kalır, kapak açılınca hiçbir şey kaldırmadan alınır. Sunucu (packing, CP-SAT, quality
   "erisim") ve uygulama (form, işaret, yükleme modu). Test: tests/test_access.py.
+- Paylaşılan araçlar için doğrulama (Enes'in önerisi): (1) paylaşırken otomatik kontrol — kasa tipine göre makul ölçü
+  aralığı (dışındaysa ret), herkese açık için dayanak şartı (kamerayla ölçüm ya da üretici hacmi), hacim/ölçü ve
+  veritabanıyla tutarlılık (uyarı; kullanıcı "Yine de paylaş" diyebilir); (2) topluluk onayı — kayıt "Doğrulanmadı"
+  başlar, başka bir cihazdan onay (ya da aynı aracı yakın ölçüyle paylaşma) "Doğrulandı" yapar; kendi aracını
+  onaylayamaz; 3 "ölçü yanlış" bildirimi (onaydan fazlaysa) kaydı gizler. Market poşeti denemesi Enes'in isteğiyle
+  geri alındı (ilk hali). Testler: tests/test_community.py.
