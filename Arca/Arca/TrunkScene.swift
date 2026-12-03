@@ -653,49 +653,67 @@ enum TrunkSceneBuilder {
                 }
             }
         case .plasticBag:
-            // market poşeti (3.12): şişkin, yuvarlak gövde; üstte toplanmış ağız ve düğüm; iki ince halka sap;
-            // yüzeyde birkaç kırışık. Hafif parlak naylon. Hepsi eşyanın ölçüsü içinde kalır.
-            let nylon = material(color, roughness: 0.3)
-            let foot = min(w, l)
-            let bodyH: Double = h * 0.78
-            main = box(w, bodyH, l, chamfer: min(foot, bodyH) * 0.46, nylon)
-            main.position = SCNVector3(0, Float(-h / 2 + bodyH / 2), 0)
-            // omuz: gövdeden ağza doğru daralan kısım
-            let shoulderH: Double = h * 0.16
-            let shoulder = box(w * 0.62, shoulderH, l * 0.5, chamfer: min(w * 0.62, shoulderH, l * 0.5) * 0.48, nylon)
-            shoulder.position = SCNVector3(0, Float(-h / 2 + bodyH + shoulderH * 0.25), 0)
-            container.addChildNode(shoulder)
-            // toplanmış ağız ve düğüm
-            let knotR: Double = min(foot * 0.09, h * 0.06)
-            let knot = SCNNode(geometry: SCNSphere(radius: knotR))
-            knot.geometry?.materials = [material(shade(color, 0.12), roughness: 0.35)]
-            knot.position = SCNVector3(0, Float(-h / 2 + bodyH + shoulderH * 0.6), 0)
-            knot.castsShadow = false
-            container.addChildNode(knot)
-            // iki halka sap: ağızdan çıkıp yukarıda kavisle birleşir, biri öne biri arkaya hafif açık
-            let ringR: Double = min(foot * 0.2, h * 0.13)
-            let handleMat = material(shade(color, 0.08), roughness: 0.3)
-            for (k, side) in [-1.0, 1.0].enumerated() {
-                let ring = SCNNode(geometry: SCNTorus(ringRadius: ringR, pipeRadius: max(0.004, ringR * 0.07)))
-                ring.geometry?.materials = [handleMat]
-                ring.eulerAngles = SCNVector3(Float.pi / 2, Float(side * 0.35), 0)
-                ring.position = SCNVector3(Float(side * ringR * 0.25), Float(h / 2 - ringR - 0.003),
-                                           Float(side * l * 0.04))
-                ring.castsShadow = false
-                ring.name = "handle-\(k)"
-                container.addChildNode(ring)
+            // Market poşeti (3.12, ikinci deneme): klasik "atlet" poşet silüeti. Gövde yastık gibi şişkin
+            // (yuvarlatılmış kenarlı yassı prizma), üstte iki yanda ince, yassı, delikli saplar. Ölçüler cm'de
+            // çizilip 0,01 ile ölçeklenir (SCNShape'in eğri inceliği cm'de anlamlı). Hepsi eşyanın ölçüsü içinde.
+            let nylon = material(color, roughness: 0.32)
+            let wide: Bool = w >= l                       // poşetin geniş yüzü en uzun yatay eksene bakar
+            let Wc: Double = (wide ? w : l) * 100
+            let Dc: Double = (wide ? l : w) * 100
+            let Hc: Double = h * 100
+            let handleH: Double = min(Hc * 0.3, 12)
+            let bodyH: Double = Hc - handleH
+            let frame = SCNNode()
+            if !wide { frame.eulerAngles = SCNVector3(0, Float.pi / 2, 0) }
+            container.addChildNode(frame)
+            let puffy = UIBezierPath()
+            puffy.move(to: CGPoint(x: 0, y: 1))
+            puffy.addQuadCurve(to: CGPoint(x: 1, y: 0), controlPoint: CGPoint(x: 1, y: 1))
+            // gövde
+            let bodyPath = UIBezierPath(roundedRect: CGRect(x: -Wc / 2, y: -bodyH / 2, width: Wc, height: bodyH),
+                                        cornerRadius: min(Wc, bodyH) * 0.14)
+            bodyPath.flatness = 0.2
+            let bodyShape = SCNShape(path: bodyPath, extrusionDepth: Dc)
+            bodyShape.chamferMode = .both
+            bodyShape.chamferRadius = min(Dc * 0.45, bodyH * 0.3, Wc * 0.3)
+            bodyShape.chamferProfile = puffy
+            bodyShape.materials = [nylon]
+            main = SCNNode(geometry: bodyShape)
+            main.scale = SCNVector3(0.01, 0.01, 0.01)
+            main.position = SCNVector3(0, Float(-h / 2 + bodyH / 200), 0)
+            if !wide { main.eulerAngles = SCNVector3(0, Float.pi / 2, 0) }
+            // saplar: üstü yarım daire, ortası delik; alt ucu gövdenin içine biraz girer
+            let hw: Double = Wc * 0.26
+            let band: Double = max(1.2, hw * 0.17)
+            let ringH: Double = handleH + 3
+            let handleMat = material(shade(color, 0.06), roughness: 0.32)
+            for side in [-1.0, 1.0] {
+                let outer = UIBezierPath(roundedRect: CGRect(x: -hw / 2, y: -ringH / 2, width: hw, height: ringH),
+                                         byRoundingCorners: [.topLeft, .topRight],
+                                         cornerRadii: CGSize(width: hw / 2, height: hw / 2))
+                let innerW: Double = hw - 2 * band
+                let inner = UIBezierPath(roundedRect: CGRect(x: -innerW / 2, y: -ringH / 2 + 3.5, width: innerW,
+                                                             height: ringH - band - 3.5),
+                                         byRoundingCorners: [.topLeft, .topRight],
+                                         cornerRadii: CGSize(width: innerW / 2, height: innerW / 2))
+                outer.append(inner)
+                outer.usesEvenOddFillRule = true
+                outer.flatness = 0.15
+                let hs = SCNShape(path: outer, extrusionDepth: 0.7)
+                hs.chamferRadius = 0.25
+                hs.materials = [handleMat]
+                let hn = SCNNode(geometry: hs)
+                hn.scale = SCNVector3(0.01, 0.01, 0.01)
+                hn.position = SCNVector3(Float(side * (Wc / 2 - hw / 2 - Wc * 0.07) / 100),
+                                         Float(h / 2 - ringH / 200), 0)
+                hn.castsShadow = false
+                frame.addChildNode(hn)
             }
-            // kırışıklar: ön ve arka yüzde hafif eğik ince çizgiler
-            let crease = material(shade(color, 0.22), roughness: 0.3)
-            for zs in [-1.0, 1.0] {
-                for (i, fx) in [-0.28, 0.05, 0.3].enumerated() {
-                    let c = box(0.003, bodyH * (0.45 + 0.1 * Double(i % 2)), 0.002, crease)
-                    c.position = SCNVector3(Float(w * fx), Float(-h / 2 + bodyH * 0.55), Float(zs * (l / 2 + 0.0008)))
-                    c.eulerAngles = SCNVector3(0, 0, Float((i % 2 == 0 ? 1 : -1) * 0.12))
-                    c.castsShadow = false
-                    container.addChildNode(c)
-                }
-            }
+            // gövdenin üst kenarında hafif büzgü çizgisi (ağız)
+            let lip = box((Wc * 0.9) / 100, 0.006, (Dc * 0.25) / 100, chamfer: 0.003, material(shade(color, 0.1), roughness: 0.32))
+            lip.position = SCNVector3(0, Float(-h / 2 + bodyH / 100 - 0.002), 0)
+            lip.castsShadow = false
+            frame.addChildNode(lip)
         case .bag:
             // yorgan, bez torba vb.: sade yumuşak gövde
             main = box(w, h, l, chamfer: minDim * 0.35, material(color, roughness: 0.95))
