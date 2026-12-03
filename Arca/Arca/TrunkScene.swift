@@ -653,80 +653,11 @@ enum TrunkSceneBuilder {
                 }
             }
         case .plasticBag:
-            // Market poşeti (3.12, Enes'in istediği gibi): altı oval, yanları şişkin, ağzı toplanmış gövde; ağzın iki
-            // ucundan çıkan ince, yassı, delikli saplar ("atlet" poşet). Gövde önden görünüşün eğrilerle çizilip
-            // yuvarlak pahla kalınlaştırılmasıyla oluşur (sandık gibi düz kenar yok). Ölçüler cm'de
-            // çizilip 0,01 ile ölçeklenir (SCNShape'in eğri inceliği cm'de anlamlı). Hepsi eşyanın ölçüsü içinde.
-            let nylon = material(color, roughness: 0.32)
-            let wide: Bool = w >= l                       // poşetin geniş yüzü en uzun yatay eksene bakar
-            let Wc: Double = (wide ? w : l) * 100
-            let Dc: Double = (wide ? l : w) * 100
-            let Hc: Double = h * 100
-            let handleH: Double = min(Hc * 0.3, 12)
-            let bodyH: Double = Hc - handleH
-            let frame = SCNNode()
-            if !wide { frame.eulerAngles = SCNVector3(0, Float.pi / 2, 0) }
-            container.addChildNode(frame)
-            let puffy = UIBezierPath()
-            puffy.move(to: CGPoint(x: 0, y: 1))
-            puffy.addQuadCurve(to: CGPoint(x: 1, y: 0), controlPoint: CGPoint(x: 1, y: 1))
-            // gövde (önden görünüş): altı OVAL, yanları şişkin, yukarı doğru daralıp ağızda toplanır
-            let neck: Double = Wc * 0.30            // ağzın yarı genişliği
-            let bh2: Double = bodyH / 2
-            let bodyPath = UIBezierPath()
-            bodyPath.move(to: CGPoint(x: -neck, y: bh2))
-            bodyPath.addCurve(to: CGPoint(x: -Wc / 2, y: -bodyH * 0.05),               // omuzdan en geniş yere
-                              controlPoint1: CGPoint(x: -Wc * 0.42, y: bh2 * 0.95),
-                              controlPoint2: CGPoint(x: -Wc / 2, y: bh2 * 0.45))
-            bodyPath.addCurve(to: CGPoint(x: 0, y: -bh2),                                // oval alt
-                              controlPoint1: CGPoint(x: -Wc / 2, y: -bh2 * 0.85),
-                              controlPoint2: CGPoint(x: -Wc * 0.30, y: -bh2))
-            bodyPath.addCurve(to: CGPoint(x: Wc / 2, y: -bodyH * 0.05),
-                              controlPoint1: CGPoint(x: Wc * 0.30, y: -bh2),
-                              controlPoint2: CGPoint(x: Wc / 2, y: -bh2 * 0.85))
-            bodyPath.addCurve(to: CGPoint(x: neck, y: bh2),
-                              controlPoint1: CGPoint(x: Wc / 2, y: bh2 * 0.45),
-                              controlPoint2: CGPoint(x: Wc * 0.42, y: bh2 * 0.95))
-            bodyPath.addQuadCurve(to: CGPoint(x: -neck, y: bh2),                         // toplanmış ağız (hafif çukur)
-                                  controlPoint: CGPoint(x: 0, y: bh2 - min(3, bodyH * 0.08)))
-            bodyPath.close()
-            bodyPath.flatness = 0.2
-            let bodyShape = SCNShape(path: bodyPath, extrusionDepth: Dc)
-            bodyShape.chamferMode = .both
-            bodyShape.chamferRadius = min(Dc * 0.45, bodyH * 0.22, Wc * 0.2)
-            bodyShape.chamferProfile = puffy
-            bodyShape.materials = [nylon]
-            main = SCNNode(geometry: bodyShape)
-            main.scale = SCNVector3(0.01, 0.01, 0.01)
-            main.position = SCNVector3(0, Float(-h / 2 + bodyH / 200), 0)
-            if !wide { main.eulerAngles = SCNVector3(0, Float.pi / 2, 0) }
-            // saplar: üstü yarım daire, ortası delik; alt ucu gövdenin içine biraz girer
-            let hw: Double = Wc * 0.24
-            let band: Double = max(1.2, hw * 0.17)
-            let ringH: Double = handleH + 3
-            let handleMat = material(shade(color, 0.06), roughness: 0.32)
-            for side in [-1.0, 1.0] {
-                let outer = UIBezierPath(roundedRect: CGRect(x: -hw / 2, y: -ringH / 2, width: hw, height: ringH),
-                                         byRoundingCorners: [.topLeft, .topRight],
-                                         cornerRadii: CGSize(width: hw / 2, height: hw / 2))
-                let innerW: Double = hw - 2 * band
-                let inner = UIBezierPath(roundedRect: CGRect(x: -innerW / 2, y: -ringH / 2 + 3.5, width: innerW,
-                                                             height: ringH - band - 3.5),
-                                         byRoundingCorners: [.topLeft, .topRight],
-                                         cornerRadii: CGSize(width: innerW / 2, height: innerW / 2))
-                outer.append(inner)
-                outer.usesEvenOddFillRule = true
-                outer.flatness = 0.15
-                let hs = SCNShape(path: outer, extrusionDepth: 0.7)
-                hs.chamferRadius = 0.25
-                hs.materials = [handleMat]
-                let hn = SCNNode(geometry: hs)
-                hn.scale = SCNVector3(0.01, 0.01, 0.01)
-                // saplar ağzın iki ucundan çıkar, hafif dışa açılır
-                hn.position = SCNVector3(Float(side * (neck - hw / 2) / 100), Float(h / 2 - ringH / 200), 0)
-                hn.eulerAngles = SCNVector3(0, 0, Float(-side * 0.12))
-                hn.castsShadow = false
-                frame.addChildNode(hn)
+            // poşet: hafif parlak, üstte iki ince tutamak
+            main = box(w, h, l, chamfer: minDim * 0.3, material(color, roughness: 0.4))
+            for sz in [-1.0, 1.0] {
+                part([w * 0.28, 0.014, 0.006], [0, h / 2 + 0.006, sz * l * 0.15], material(shade(color, 0.25), roughness: 0.4),
+                     chamfer: 0.002)
             }
         case .bag:
             // yorgan, bez torba vb.: sade yumuşak gövde
