@@ -70,3 +70,8 @@ Kullanılan araç: Claude (Anthropic), sohbet ve kod yazma asistanı olarak.
   başlar, başka bir cihazdan onay (ya da aynı aracı yakın ölçüyle paylaşma) "Doğrulandı" yapar; kendi aracını
   onaylayamaz; 3 "ölçü yanlış" bildirimi (onaydan fazlaysa) kaydı gizler. Market poşeti denemesi Enes'in isteğiyle
   geri alındı (ilk hali). Testler: tests/test_community.py.
+- AR ölçüm v4 (3.12 akşam; Enes iPhone 13'te denedi: "nişangah geç yeşil oluyor, ~10 cm hata"): LiDAR'sız telefonda
+  her köşe için yüzey aramak yavaş ve gürültülüydü (özellikle üst köşede ışın arka zemine çarpıyordu). Yeni yöntem:
+  zemin ilk köşede bir kez bulunur; sonraki alt köşeler kamera ışınının zemin düzlemiyle kesişimi; üst köşe 3. köşeden
+  yükselen dikey doğrunun ışına en yakın noktası. Son 6 karenin ortalaması; kılavuz çizgiler ve sonuçta tel çerçeve.
+  Testler: RayGeometryTests.

@@ -7,6 +7,7 @@
 
 import Foundation
 import Testing
+import simd
 @testable import Arca
 
 struct GeometryTests {
@@ -154,3 +155,26 @@ struct DemoItemsTests {
         #expect(s.items.filter(\.yumusakMi).count == 10)      // spor, sırt, laptop, 2 poşet — iki kez
     }
 }
+
+/// Ölçüm v4: zemin düzlemi kesişimi ve dikey doğrunun ışına en yakın noktası (3.12)
+struct RayGeometryTests {
+    @Test("Aşağı bakan ışın zemini doğru noktada keser")
+    func zeminKesisim() throws {
+        // kamera 1 m yükseklikte, 45° aşağı ve ileri bakıyor → zemine 1 m ileride değer
+        let p = try #require(Geometry.rayHitsHorizontal(origin: SIMD3(0, 1, 0),
+                                                        direction: simd_normalize(SIMD3(0, -1, -1)), planeY: 0))
+        #expect(abs(p.x) < 1e-5 && abs(p.y) < 1e-5 && abs(p.z + 1) < 1e-5)
+        // yukarı bakan ışın zemine değmez
+        #expect(Geometry.rayHitsHorizontal(origin: SIMD3(0, 1, 0), direction: SIMD3(0, 1, 0), planeY: 0) == nil)
+    }
+
+    @Test("Dikey doğru üzerinde ışına en yakın nokta = yükseklik")
+    func dikeyEnYakin() throws {
+        // 3. köşe (0,0,0); kamera (0, 0.5, 1)'de, (0, 0.3, 0) noktasına bakıyor → üst köşe 30 cm
+        let o = SIMD3<Float>(0, 0.5, 1)
+        let d = simd_normalize(SIMD3<Float>(0, 0.3, 0) - o)
+        let q = try #require(Geometry.closestOnVertical(through: SIMD3(0, 0, 0), rayOrigin: o, rayDirection: d))
+        #expect(abs(q.y - 0.3) < 1e-4 && abs(q.x) < 1e-6 && abs(q.z) < 1e-6)
+    }
+}
+

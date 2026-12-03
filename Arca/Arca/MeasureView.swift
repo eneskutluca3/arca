@@ -2,7 +2,10 @@
 //  MeasureView.swift
 //  Arca
 //
-//  AR ile kutu ölçümü: 3 alt köşe + 1 üst köşe → en, boy, yükseklik (H1, v3).
+//  AR ile kutu ölçümü: 3 alt köşe + 1 üst köşe → en, boy, yükseklik (H1, v4).
+//  v4 (3.12, Enes: "nişangah geç yeşil oluyor, ~10 cm hata"): zemin ilk köşede bir kez bulunur, sonraki alt köşeler
+//  kamera ışınının zemin düzlemiyle kesişimi; üst köşe 3. köşeden yükselen dikey doğrunun ışına en yakın noktası
+//  (yüzey aranmaz). Son karelerin ortalaması alınır; kılavuz çizgiler ve sonuçta kutunun tel çerçevesi çizilir.
 //
 
 import SwiftUI
@@ -17,8 +20,9 @@ final class MeasureController {
         "1/4 · Kutunun zemine değen bir ALT köşesine nişan alıp + tuşuna basın",
         "2/4 · Aynı kenarın diğer ALT köşesi (EN)",
         "3/4 · Bitişik kenarın ALT köşesi (BOY)",
-        "4/4 · Son köşenin tam ÜSTÜNDEKİ üst köşe (YÜKSEKLİK)"
+        "4/4 · Nişangahı mavi çizgi boyunca yukarı, üst köşeye kaldırın (YÜKSEKLİK)"
     ]
+    static let searching = "Zemin aranıyor: telefonu yavaşça sağa sola gezdirin. Desenli zeminde daha hızlı olur."
 
     var message = MeasureController.prompts[0]
     var live = ""
@@ -30,38 +34,118 @@ final class MeasureController {
     @ObservationIgnored private var anchors: [AnchorEntity] = []
     @ObservationIgnored private var updateSub: Cancellable?
     @ObservationIgnored private var frameCount = 0
+    /// Zeminin yüksekliği (ilk köşede sabitlenir). Sonraki alt köşeler ışının bu düzlemle kesişimidir:
+    /// yüzey aramaya gerek kalmaz, nokta titremez (LiDAR'sız telefonlarda asıl hata kaynağı buydu).
+    @ObservationIgnored private var floorY: Float?
+    /// Son kareler: köşe eklenirken ortalaması alınır (el titremesini yumuşatır)
+    @ObservationIgnored private var recent: [SIMD3<Float>] = []
+    /// Canlı kılavuz çizgiler: son köşeden nişangaha (sarı) ve yükseklik için dikey çizgi (mavi)
+    @ObservationIgnored private var guideAnchor: AnchorEntity?
+    @ObservationIgnored private var liveLine: ModelEntity?
+    @ObservationIgnored private var verticalLine: ModelEntity?
 
-    /// Ekranın ortasındaki noktanın 3B konumu (metre).
-    /// Önce tanınmış gerçek yüzey (daha doğru), olmazsa tahmini yüzey.
-    func centerWorldPoint() -> SIMD3<Float>? {
+    private var screenCenter: CGPoint? {
         guard let arView else { return nil }
-        let center = CGPoint(x: arView.bounds.midX, y: arView.bounds.midY)
-        let targets: [ARRaycastQuery.Target] = [.existingPlaneGeometry, .estimatedPlane]
+        return CGPoint(x: arView.bounds.midX, y: arView.bounds.midY)
+    }
+
+    /// Kameradan ekranın ortasından geçen ışın (dünya koordinatı)
+    private func centerRay() -> (origin: SIMD3<Float>, direction: SIMD3<Float>)? {
+        guard let arView, let c = screenCenter, let r = arView.ray(through: c) else { return nil }
+        return (r.origin, simd_normalize(r.direction))
+    }
+
+    /// Zemin yüksekliğini bul: önce tanınmış yatay düzlem, olmazsa tahmini yatay yüzey
+    private func detectFloorY() -> Float? {
+        guard let arView, let c = screenCenter else { return nil }
+        let targets: [ARRaycastQuery.Target] = [.existingPlaneInfinite, .existingPlaneGeometry, .estimatedPlane]
         for target in targets {
-            if let r = arView.raycast(from: center, allowing: target, alignment: .any).first {
-                let c = r.worldTransform.columns.3
-                return SIMD3<Float>(c.x, c.y, c.z)
+            if let r = arView.raycast(from: c, allowing: target, alignment: .horizontal).first {
+                return r.worldTransform.columns.3.y
             }
         }
         return nil
     }
 
+    /// Nişangahın o anki 3B noktası (metre): alt köşelerde zemin düzlemi, üst köşede 3. köşenin dikey doğrusu
+    func centerWorldPoint() -> SIMD3<Float>? {
+        guard let ray = centerRay() else { return nil }
+        if points.count >= 3 {
+            return Geometry.closestOnVertical(through: points[2], rayOrigin: ray.origin, rayDirection: ray.direction)
+        }
+        guard let y = floorY ?? detectFloorY() else { return nil }
+        return Geometry.rayHitsHorizontal(origin: ray.origin, direction: ray.direction, planeY: y)
+    }
+
     func startUpdates() {
         guard let arView else { return }
+        let guide = AnchorEntity(world: .zero)
+        let yellow = SimpleMaterial(color: .systemYellow, isMetallic: false)
+        let blue = SimpleMaterial(color: .systemBlue, isMetallic: false)
+        let l1 = ModelEntity(mesh: .generateBox(width: 0.003, height: 0.003, depth: 1), materials: [yellow])
+        let l2 = ModelEntity(mesh: .generateBox(width: 0.003, height: 0.003, depth: 1), materials: [blue])
+        l1.isEnabled = false
+        l2.isEnabled = false
+        guide.addChild(l1)
+        guide.addChild(l2)
+        arView.scene.addAnchor(guide)
+        guideAnchor = guide
+        liveLine = l1
+        verticalLine = l2
         updateSub = arView.scene.subscribe(to: SceneEvents.Update.self) { [weak self] _ in
             self?.onFrame()
         }
     }
 
-    /// Saniyede ~10 kez: nişangah rengi ve canlı ölçü önizlemesi
+    /// İki nokta arasına ince çubuk yerleştirir (uzunluk 1 m'lik kutunun z ölçeğiyle)
+    static func place(_ e: ModelEntity, from a: SIMD3<Float>, to b: SIMD3<Float>) {
+        let len = simd_distance(a, b)
+        guard len > 0.002 else { e.isEnabled = false; return }
+        let dir = (b - a) / len
+        let up: SIMD3<Float> = abs(dir.y) > 0.9 ? [1, 0, 0] : [0, 1, 0]
+        e.look(at: b, from: (a + b) / 2, upVector: up, relativeTo: nil)
+        e.scale = [1, 1, len]
+        e.isEnabled = true
+    }
+
+    private func line(_ a: SIMD3<Float>, _ b: SIMD3<Float>, _ color: UIColor) -> ModelEntity {
+        let e = ModelEntity(mesh: .generateBox(width: 0.003, height: 0.003, depth: 1),
+                            materials: [SimpleMaterial(color: color, isMetallic: false)])
+        Self.place(e, from: a, to: b)
+        return e
+    }
+
+    /// Her 2 karede bir: nişangah rengi, kılavuz çizgiler ve canlı ölçü
     private func onFrame() {
         frameCount += 1
-        guard frameCount % 6 == 0 else { return }
+        guard frameCount % 2 == 0 else { return }
+        guard result == nil else {
+            liveLine?.isEnabled = false
+            verticalLine?.isEnabled = false
+            return
+        }
         let p = centerWorldPoint()
         let ready = (p != nil)
-        if ready != surfaceReady { surfaceReady = ready }
-        guard let p, result == nil else { return }
+        if ready != surfaceReady {
+            surfaceReady = ready
+            if points.isEmpty { message = ready ? Self.prompts[0] : Self.searching }
+        }
+        guard let p else {
+            recent.removeAll()
+            liveLine?.isEnabled = false
+            return
+        }
+        recent.append(p)
+        if recent.count > 6 { recent.removeFirst(recent.count - 6) }
 
+        if let last = points.last, let l = liveLine { Self.place(l, from: last, to: p) } else { liveLine?.isEnabled = false }
+        if points.count >= 3, let v = verticalLine {
+            Self.place(v, from: points[2], to: points[2] + SIMD3<Float>(0, 1.2, 0))
+        } else {
+            verticalLine?.isEnabled = false
+        }
+
+        guard frameCount % 6 == 0 else { return }
         switch points.count {
         case 1: live = String(format: "en ≈ %.1f cm", Geometry.horizontalDistanceCM(points[0], p))
         case 2: live = String(format: "boy ≈ %.1f cm", Geometry.horizontalDistanceCM(points[1], p))
@@ -72,36 +156,68 @@ final class MeasureController {
 
     func addPointAtCenter() {
         guard let arView, result == nil else { return }
-        guard let p = centerWorldPoint() else {
-            message = "Yüzey bulunamadı. Telefonu biraz gezdirin, nişangah yeşil olunca basın."
+        guard centerWorldPoint() != nil, !recent.isEmpty else {
+            message = points.isEmpty ? Self.searching
+                : "Nişangah kırmızı: telefonu biraz aşağı eğip köşeye tekrar nişan alın."
             return
         }
+        // son karelerin ortalaması: el titremesi yumuşar
+        var p = recent.reduce(SIMD3<Float>(repeating: 0), +) / Float(recent.count)
+        if points.isEmpty { floorY = p.y }              // zemin sabitlenir
+        if points.count < 3, let y = floorY { p.y = y }
+        if points.count == 3 { p.x = points[2].x; p.z = points[2].z }   // üst köşe tam dikey doğruda
         points.append(p)
+        recent.removeAll()
 
-        // Alt köşeler sarı, üst köşe mavi
+        // Alt köşeler sarı, üst köşe mavi; köşeler arası kalıcı çizgi
         let color: UIColor = points.count <= 3 ? .systemYellow : .systemBlue
-        let marker = ModelEntity(mesh: .generateSphere(radius: 0.005),
+        let marker = ModelEntity(mesh: .generateSphere(radius: 0.006),
                                  materials: [SimpleMaterial(color: color, isMetallic: false)])
-        let anchor = AnchorEntity(world: p)
+        let anchor = AnchorEntity(world: .zero)
+        marker.position = p
         anchor.addChild(marker)
+        if points.count >= 2 { anchor.addChild(line(points[points.count - 2], p, color)) }
         arView.scene.addAnchor(anchor)
         anchors.append(anchor)
 
         if points.count == 4 {
             result = Geometry.boxDimensions(points[0], points[1], points[2], top: points[3])
-            message = "Ölçüm tamamlandı"
+            message = "Ölçüm tamamlandı. Çerçeve eşyanın üstüne oturuyor mu? Oturmuyorsa Sıfırla."
             live = ""
+            addWireframe()
         } else {
             message = Self.prompts[points.count]
         }
     }
 
+    /// Ölçülen kutunun tel çerçevesi: ölçünün eşyaya oturup oturmadığı gözle kontrol edilsin
+    private func addWireframe() {
+        guard let arView, points.count == 4 else { return }
+        let h = points[3].y - points[0].y
+        let b0 = points[0], b1 = points[1], b2 = points[2], b3 = points[0] + (points[2] - points[1])
+        let up = SIMD3<Float>(0, h, 0)
+        let bottom = [b0, b1, b2, b3]
+        let top = bottom.map { $0 + up }
+        let anchor = AnchorEntity(world: .zero)
+        let green = UIColor.systemGreen
+        for i in 0..<4 {
+            anchor.addChild(line(bottom[i], bottom[(i + 1) % 4], green))
+            anchor.addChild(line(top[i], top[(i + 1) % 4], green))
+            anchor.addChild(line(bottom[i], top[i], green))
+        }
+        arView.scene.addAnchor(anchor)
+        anchors.append(anchor)
+    }
+
     /// Son noktayı geri al
     func undo() {
         guard !points.isEmpty else { return }
+        if result != nil, let a = anchors.popLast() { arView?.scene.removeAnchor(a) }   // tel çerçeve
         result = nil
         points.removeLast()
         if let a = anchors.popLast() { arView?.scene.removeAnchor(a) }
+        if points.isEmpty { floorY = nil }
+        recent.removeAll()
         message = Self.prompts[points.count]
         live = ""
     }
@@ -110,6 +226,8 @@ final class MeasureController {
         anchors.forEach { arView?.scene.removeAnchor($0) }
         anchors.removeAll()
         points.removeAll()
+        floorY = nil
+        recent.removeAll()
         result = nil
         live = ""
         message = Self.prompts[0]
@@ -131,6 +249,9 @@ struct ARViewContainer: UIViewRepresentable {
         let arView = ARView(frame: .zero)
         let config = ARWorldTrackingConfiguration()
         config.planeDetection = [.horizontal, .vertical]
+        if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
+            config.sceneReconstruction = .mesh          // LiDAR'lı telefonlarda yüzeyler anında bulunur
+        }
         arView.session.run(config)
 
         // Apple'ın hazır yönlendirme ekranı (yüzey bulunana kadar)

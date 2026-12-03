@@ -46,4 +46,29 @@ enum Geometry {
                       boy: horizontalDistanceCM(p2, p3),
                       yukseklik: heightAboveCM(p4, base: [p1, p2, p3]))
     }
+
+    /// Işının yatay bir düzlemle (y = planeY) kesiştiği nokta. Işın düzleme doğru (aşağı ya da yukarı) gitmiyorsa nil.
+    /// t = (planeY − o.y) / d.y,  P = o + t·d   (t > 0: kameranın önünde)
+    static func rayHitsHorizontal(origin o: SIMD3<Float>, direction d: SIMD3<Float>, planeY: Float,
+                                  maxDistance: Float = 6) -> SIMD3<Float>? {
+        guard abs(d.y) > 0.05 else { return nil }          // düzleme neredeyse paralel
+        let t = (planeY - o.y) / d.y
+        guard t > 0, t < maxDistance else { return nil }
+        return o + t * d
+    }
+
+    /// Dikey doğrunun (a noktasından geçen, yukarı bakan) kamera ışınına EN YAKIN noktası.
+    /// Yükseklik ölçümünde üst köşeyi yüzey aramadan bulmak için (Apple'ın Ölçü uygulamasındaki gibi).
+    /// Doğrular: P(s) = a + s·u (u = yukarı), Q(t) = o + t·d.  w = a − o,
+    /// s = (b·e − c·f) / (c − b²)   (b = u·d, c = d·d, e = d·w, f = u·w)
+    static func closestOnVertical(through a: SIMD3<Float>, rayOrigin o: SIMD3<Float>,
+                                  rayDirection d: SIMD3<Float>) -> SIMD3<Float>? {
+        let u = SIMD3<Float>(0, 1, 0)
+        let w = a - o
+        let b = simd_dot(u, d), c = simd_dot(d, d), e = simd_dot(d, w), f = simd_dot(u, w)
+        let denom = c - b * b
+        guard denom > 1e-4 else { return nil }             // ışın da dikey: belirsiz
+        let s = (b * e - c * f) / denom
+        return a + s * u
+    }
 }
