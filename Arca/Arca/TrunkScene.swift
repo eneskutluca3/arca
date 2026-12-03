@@ -653,11 +653,48 @@ enum TrunkSceneBuilder {
                 }
             }
         case .plasticBag:
-            // poşet: hafif parlak, üstte iki ince tutamak
-            main = box(w, h, l, chamfer: minDim * 0.3, material(color, roughness: 0.4))
-            for sz in [-1.0, 1.0] {
-                part([w * 0.28, 0.014, 0.006], [0, h / 2 + 0.006, sz * l * 0.15], material(shade(color, 0.25), roughness: 0.4),
-                     chamfer: 0.002)
+            // market poşeti (3.12): şişkin, yuvarlak gövde; üstte toplanmış ağız ve düğüm; iki ince halka sap;
+            // yüzeyde birkaç kırışık. Hafif parlak naylon. Hepsi eşyanın ölçüsü içinde kalır.
+            let nylon = material(color, roughness: 0.3)
+            let foot = min(w, l)
+            let bodyH: Double = h * 0.78
+            main = box(w, bodyH, l, chamfer: min(foot, bodyH) * 0.46, nylon)
+            main.position = SCNVector3(0, Float(-h / 2 + bodyH / 2), 0)
+            // omuz: gövdeden ağza doğru daralan kısım
+            let shoulderH: Double = h * 0.16
+            let shoulder = box(w * 0.62, shoulderH, l * 0.5, chamfer: min(w * 0.62, shoulderH, l * 0.5) * 0.48, nylon)
+            shoulder.position = SCNVector3(0, Float(-h / 2 + bodyH + shoulderH * 0.25), 0)
+            container.addChildNode(shoulder)
+            // toplanmış ağız ve düğüm
+            let knotR: Double = min(foot * 0.09, h * 0.06)
+            let knot = SCNNode(geometry: SCNSphere(radius: knotR))
+            knot.geometry?.materials = [material(shade(color, 0.12), roughness: 0.35)]
+            knot.position = SCNVector3(0, Float(-h / 2 + bodyH + shoulderH * 0.6), 0)
+            knot.castsShadow = false
+            container.addChildNode(knot)
+            // iki halka sap: ağızdan çıkıp yukarıda kavisle birleşir, biri öne biri arkaya hafif açık
+            let ringR: Double = min(foot * 0.2, h * 0.13)
+            let handleMat = material(shade(color, 0.08), roughness: 0.3)
+            for (k, side) in [-1.0, 1.0].enumerated() {
+                let ring = SCNNode(geometry: SCNTorus(ringRadius: ringR, pipeRadius: max(0.004, ringR * 0.07)))
+                ring.geometry?.materials = [handleMat]
+                ring.eulerAngles = SCNVector3(Float.pi / 2, Float(side * 0.35), 0)
+                ring.position = SCNVector3(Float(side * ringR * 0.25), Float(h / 2 - ringR - 0.003),
+                                           Float(side * l * 0.04))
+                ring.castsShadow = false
+                ring.name = "handle-\(k)"
+                container.addChildNode(ring)
+            }
+            // kırışıklar: ön ve arka yüzde hafif eğik ince çizgiler
+            let crease = material(shade(color, 0.22), roughness: 0.3)
+            for zs in [-1.0, 1.0] {
+                for (i, fx) in [-0.28, 0.05, 0.3].enumerated() {
+                    let c = box(0.003, bodyH * (0.45 + 0.1 * Double(i % 2)), 0.002, crease)
+                    c.position = SCNVector3(Float(w * fx), Float(-h / 2 + bodyH * 0.55), Float(zs * (l / 2 + 0.0008)))
+                    c.eulerAngles = SCNVector3(0, 0, Float((i % 2 == 0 ? 1 : -1) * 0.12))
+                    c.castsShadow = false
+                    container.addChildNode(c)
+                }
             }
         case .bag:
             // yorgan, bez torba vb.: sade yumuşak gövde
