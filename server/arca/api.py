@@ -20,7 +20,8 @@ from .models import Box, Item, Trunk
 import os
 
 from .portfolio import default_workers, portfolio_pack, warm_up
-from .suggest import suggest
+from .packing import Constraints
+from .suggest import cabin_place, suggest
 from . import community
 
 app = FastAPI(title="Arca yerleştirme servisi", version="0.2.0")
@@ -68,6 +69,10 @@ class ItemIn(BaseModel):
     soft: bool = False       # yumuşak (çanta vb.)
     top_load: str = Field(default="", description="kırılganın üstüne: none | light | any (boş = none)")
     access: bool = False     # kapağa yakın, kolay ulaşılsın
+    # Kullanıcının plandan sonraki yönlendirmesi (9.12):
+    zone: list[tuple[str, float, float]] = Field(default=[], description="(eksen, alt, üst): x/y merkez, z taban, cm")
+    avoid: list[list[float]] = Field(default=[], description="kaçınılacak konumlar [x, y, z, dx, dy, dz]")
+    cabin: bool = False      # kullanıcı "bagaja koyma, kabine alıyorum" dedi
 
 
 class PackRequest(BaseModel):
@@ -76,6 +81,9 @@ class PackRequest(BaseModel):
     time_limit: float = Field(default=2.0, gt=0, le=2.5,
                               description="tavlama süre bütçesi (s); H2 için ≤ 2,5")
     suggestions: bool = Field(default=True, description="sığmayanlar için öneri üret (H6)")
+    alternatives: int = Field(default=0, ge=0, le=3, description="en iyi plana ek kaç farklı plan (9.12)")
+    previous: dict[str, list[float]] = Field(default={}, description="önceki plan: eşya id → [x, y, z, dx, dy, dz]; "
+                                                                      "verilirse en çok benzeyen plan seçilir")
 
 
 class PlacementOut(BaseModel):
@@ -110,6 +118,13 @@ class SuggestionOut(BaseModel):
     removals: list[RemovalOut]
 
 
+class AlternativeOut(BaseModel):
+    label: str
+    placements: list[PlacementOut]
+    unplaced: list[UnplacedOut]
+    volume_utilization: float
+
+
 class PackResponse(BaseModel):
     placements: list[PlacementOut]
     unplaced: list[UnplacedOut]
@@ -119,6 +134,8 @@ class PackResponse(BaseModel):
     iterations: int
     suggestions: list[SuggestionOut] = []
     suggestions_ms: float = 0.0
+    alternatives: list[AlternativeOut] = []
+    cabin: list[SuggestionOut] = []          # kullanıcının kabine aldığı eşyalar (kabindeki yer önerisiyle)
 
 
 # ---------- Uç noktalar ----------
@@ -152,10 +169,27 @@ def _log_last_request(req, result) -> None:
 def pack(req: PackRequest) -> PackResponse:
     trunk = Trunk(req.trunk.name, req.trunk.W, req.trunk.D, req.trunk.H,
                   tuple(Box(o.x, o.y, o.z, o.dx, o.dy, o.dz) for o in req.trunk.obstacles))
-    items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright, i.priority, i.soft, i.top_load, i.access) for i in req.items]
+    all_items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright, i.priority, i.soft, i.top_load,
+                      i.access, tuple((str(a), float(lo), float(hi)) for a, lo, hi in i.zone),
+                      tuple(Box(*b) for b in i.avoid if len(b) == 6)) for i in req.items]
+    cabin_ids = {i.id for i in req.items if i.cabin}
+    items = [it for it in all_items if it.id not in cabin_ids]
     # Zor (çok dolu) bagajda süre sığdırmaya harcanır; her şey sığınca en fazla 0,5 s doğallaştırılır.
+    pool: list = []
     result = portfolio_pack(items, trunk, time_limit=req.time_limit, polish_time=min(0.5, req.time_limit),
-                            workers=_workers())
+                            workers=_workers(), collect=pool)
+    alts: list = []
+    if req.alternatives or req.previous:
+        from . import alternatives as alt
+        cands = alt.candidates(items, trunk, Constraints(), pool, budget=0.2 if result.unplaced else 0.35)   # H2: < 3 s
+        if req.previous:
+            prev = {k: (v[0] + v[3] / 2, v[1] + v[4] / 2, v[2] + v[5] / 2) for k, v in req.previous.items() if len(v) == 6}
+            chosen = alt.closest_to_previous(result, cands, prev)
+            if chosen is not result:
+                chosen.algorithm = f"{chosen.algorithm} (öncekine en yakın)"
+                chosen.elapsed_s = max(chosen.elapsed_s, result.elapsed_s)
+                result = chosen
+        alts = alt.pick(result, cands, items, trunk, k=req.alternatives)
     _log_last_request(req, result)
     sugg, sugg_ms = [], 0.0
     if req.suggestions and result.unplaced:
@@ -177,7 +211,18 @@ def pack(req: PackRequest) -> PackResponse:
         suggestions=[SuggestionOut(item_id=x.item_id, item_name=x.item_name, cabin_place=x.cabin_place,
                                    removals=[RemovalOut(**vars(o)) for o in x.removals]) for x in sugg],
         suggestions_ms=sugg_ms,
+        alternatives=[AlternativeOut(label=label, placements=_placements_out(r),
+                                     unplaced=[UnplacedOut(item_id=u.id, name=u.name) for u in r.unplaced],
+                                     volume_utilization=r.volume_utilization(trunk)) for label, r in alts],
+        cabin=[SuggestionOut(item_id=it.id, item_name=it.name, cabin_place=cabin_place(it), removals=[])
+               for it in all_items if it.id in cabin_ids],
     )
+
+
+def _placements_out(r) -> list[PlacementOut]:
+    return [PlacementOut(step=p.step, item_id=p.item.id, name=p.item.name, x=p.box.x, y=p.box.y, z=p.box.z,
+                         dx=p.box.dx, dy=p.box.dy, dz=p.box.dz,
+                         squeezed=p.item.is_squeezed(p.box.dx, p.box.dy, p.box.dz)) for p in r.placements]
 
 
 # ---------- Topluluk araç listesi (3.12) ----------
@@ -189,6 +234,7 @@ class CommunityVehicleIn(BaseModel):
     yillar: str = ""
     uzunluk: float = Field(description="taban derinliği, cm")
     genislik_dar: float = Field(description="en dar genişlik, cm")
+    genislik_max: Optional[float] = Field(default=None, description="en geniş yer (yan cepler), cm")
     yukseklik: float
     yukseklik_tanimi: str = "raf_alti"
     hacim: Optional[float] = None

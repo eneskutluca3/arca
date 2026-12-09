@@ -127,10 +127,35 @@ def _blocks_loading(p: Box, b: Box) -> bool:
             and _overlap_1d(p.z, p.z2, b.z, b.z2))
 
 
+def overlap_volume(a: Box, b: Box) -> float:
+    ox = min(a.x2, b.x2) - max(a.x, b.x)
+    oy = min(a.y2, b.y2) - max(a.y, b.y)
+    oz = min(a.z2, b.z2) - max(a.z, b.z)
+    return ox * oy * oz if ox > 0 and oy > 0 and oz > 0 else 0.0
+
+
+AVOID_OVERLAP = 0.3     # "bu konuma koyma": eski yeriyle hacminin en fazla %30'u kadar örtüşebilir
+
+
+def user_ok(b: Box, item: Item) -> bool:
+    """Kullanıcının bu eşya için verdiği yönlendirmeye (bölge, kaçınılacak konum) uyuyor mu?"""
+    if item.zone:
+        c = {"x": b.x + b.dx / 2, "y": b.y + b.dy / 2, "z": b.z}
+        for ax, lo, hi in item.zone:
+            if c[ax] < lo - EPS or c[ax] > hi + EPS:
+                return False
+    for a in item.avoid:
+        if overlap_volume(b, a) > AVOID_OVERLAP * b.volume:
+            return False
+    return True
+
+
 def is_valid_position(b: Box, item: Item, trunk: Trunk, placed: Sequence[Placement],
                       c: Constraints) -> bool:
-    """Aday konumun tüm kuralları sağlayıp sağlamadığı (1–7)."""
+    """Aday konumun tüm kuralları sağlayıp sağlamadığı (1–8 + kullanıcı yönlendirmesi)."""
     if not _inside(b, trunk):
+        return False
+    if (item.zone or item.avoid) and not user_ok(b, item):
         return False
     if any(b.overlaps(o) for o in trunk.obstacles) or any(b.overlaps(p.box) for p in placed):
         return False

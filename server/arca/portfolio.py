@@ -86,14 +86,20 @@ def best_of(results: Sequence[PackingResult], items: Sequence[Item], trunk: Trun
 
 def portfolio_pack(items: Sequence[Item], trunk: Trunk, *, constraints: Constraints = Constraints(),
                    time_limit: float = 2.0, polish_time: float | None = None,
-                   workers: int | None = None) -> PackingResult:
+                   workers: int | None = None, collect: list | None = None) -> PackingResult:
+    """collect verilirse her yöntemin sonucu ona eklenir (alternatif planlar için aday havuzu)."""
     w = workers or default_workers()
     names = METHODS[:w]
     if w <= 1:
-        return run_method(names[0], items, trunk, constraints, time_limit, polish_time)
+        r = run_method(names[0], items, trunk, constraints, time_limit, polish_time)
+        if collect is not None:
+            collect.append(r)
+        return r
     pool = _pool_for(w)
     futs = [pool.submit(run_method, n, list(items), trunk, constraints, time_limit, polish_time) for n in names]
     results = [f.result() for f in futs]
+    if collect is not None:
+        collect.extend(results)
     best = best_of(results, items, trunk)
     best.iterations = sum(r.iterations for r in results)
     best.elapsed_s = max(r.elapsed_s for r in results)

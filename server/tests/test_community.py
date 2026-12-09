@@ -84,3 +84,9 @@ def test_yanlis_bildirimi_gizler(c):
         r = c.post(f"/vehicles/community/{vid}/sikayet", json={"cihaz": cihaz}).json()
     assert r["gizli"]
     assert c.get("/vehicles/community").json() == []
+
+
+def test_en_genis_yer(c):
+    r = c.post("/vehicles/community", json={**EGEA, "genislik_max": 118}).json()
+    assert r["vehicle"]["genislik_max"] == 118
+    assert c.post("/vehicles/community", json={**EGEA, "model": "X", "genislik_max": 90}).status_code == 422

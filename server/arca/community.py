@@ -84,6 +84,9 @@ def validate(v: dict) -> str | None:
         if not lo <= v[k] <= hi:
             return (f"{KASA_ADI[v['kasa']]} bagajı için {DIM_ADI[k]} {lo}-{hi} cm arasında olmalı "
                     f"(girilen {v[k]:g} cm). Ölçüyü kontrol edin.")
+    mx = v.get("genislik_max")
+    if mx is not None and not (v["genislik_dar"] <= mx <= v["genislik_dar"] + 60):
+        return "En geniş yer, en dar yerden küçük ya da 60 cm'den fazla büyük olamaz."
     # Herkese açık veri için ölçünün bir dayanağı olmalı: kamerayla ölçüm ya da üreticinin bagaj hacmi
     if v.get("olcum") != "kamera" and not v.get("hacim"):
         return ("Herkesle paylaşmak için bagajı kamerayla ölçün ya da üreticinin verdiği bagaj hacmini (litre) "
@@ -162,6 +165,7 @@ def add(v: dict, cihaz: str = "", uyarilar: list[str] | None = None) -> tuple[di
         "yillar": str(v.get("yillar") or "").strip(),
         "uzunluk": round(float(v["uzunluk"]), 1), "genislik_dar": round(float(v["genislik_dar"]), 1),
         "yukseklik": round(float(v["yukseklik"]), 1),
+        "genislik_max": round(float(v["genislik_max"]), 1) if v.get("genislik_max") else None,
         "yukseklik_tanimi": v.get("yukseklik_tanimi") if v.get("yukseklik_tanimi") in ("raf_alti", "bagaj_agzi") else "raf_alti",
         "hacim": round(float(v["hacim"]), 1) if v.get("hacim") else None,
         "olcum": "kamera" if v.get("olcum") == "kamera" else "elle",

@@ -13,6 +13,7 @@ kendi kurallarını doğru uyguladığı dışarıdan doğrulanır.
   agir_ustte      üstteki eşya alttakinden 5 kg'dan fazla ağır
   yukleme_sirasi  bir eşya, kendisinden ÖNCE yüklenmesi gereken bir eşyanın önünü kapatıyor
   erisim          "kapağa yakın" eşyanın önünde ya da üstünde başka eşya var
+  kullanici       eşya, kullanıcının "şuraya koyma / daha öne koy" yönlendirmesine uymuyor
 Doğallık göstergeleri (büyük olan iyi, 0–1):
   yatiklik        eşyalar en geniş yüzleri altta mı (hacimle ağırlıklı)
   agir_alcak      ağır eşyalar alçakta mı (1 − ağırlıkla ağırlıklı merkez yüksekliği / H)
@@ -101,6 +102,10 @@ def check(result: PackingResult, trunk: Trunk) -> Report:
             if (b.y >= qb.y2 - EPS and b.x < qb.x2 - EPS and qb.x < b.x2 - EPS
                     and b.z < qb.z2 - EPS and qb.z < b.z2 - EPS):
                 rep.violations.append(f"yukleme_sirasi:{it.name} önce konmuş ama {q.item.name} arkasında")
+        if it.zone or it.avoid:
+            from .packing import user_ok
+            if not user_ok(b, it):
+                rep.violations.append(f"kullanici:{it.name}")
         # erişim: "kapağa yakın" eşyanın önü (ağız tarafı) ve üstü boş olmalı
         if it.access:
             for q in pl:

@@ -80,6 +80,9 @@ class Item:
     soft: bool = False      # yumuşak (çanta vb.) → taşıyıcı yüzey olamaz; üstüne yalnızca yumuşak eşya
     top_load: str = ""      # kırılgan eşyanın üstüne konabilecek yük: none | light | any ("" = none)
     access: bool = False    # kapağa yakın, kolay ulaşılsın: önü ve üstü boş kalır (yolda lazım olacak çanta)
+    # Kullanıcının plandan sonra verdiği yönlendirme (9.12, "bunun yeri burası olmasın"):
+    zone: tuple = ()        # ((eksen, alt, üst), ...): eksen "x"/"y" eşyanın MERKEZİ, "z" TABANI için sınır (cm)
+    avoid: tuple = ()       # (Box, ...): "bu konuma koyma" — bu kutularla hacminin %30'undan fazla örtüşemez
 
     @property
     def is_light(self) -> bool:
