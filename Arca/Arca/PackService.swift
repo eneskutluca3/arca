@@ -199,7 +199,7 @@ struct PackService {
 
     /// Eşyaları gönderir, planı döndürür.
     func pack(items: [PackItem], trunk: TrunkShape, timeLimit: Double = 2.0,
-              guidance: [String: ItemGuidance] = [:], alternatives: Int = 2,
+              guidance: [String: ItemGuidance] = [:], alternatives: Int = 0,
               previous: PackPlan? = nil) async throws -> PackPlan {
         var req = request("pack")
         req.httpMethod = "POST"

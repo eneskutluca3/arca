@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 from .models import Box, Item, Trunk
 import os
 
-from .portfolio import default_workers, portfolio_pack, warm_up
+from .portfolio import default_workers, portfolio_pack, seed_runs, warm_up
 from .packing import Constraints
 from .suggest import cabin_place, suggest
 from . import community
@@ -181,7 +181,12 @@ def pack(req: PackRequest) -> PackResponse:
     alts: list = []
     if req.alternatives or req.previous:
         from . import alternatives as alt
-        cands = alt.candidates(items, trunk, Constraints(), pool, budget=0.2 if result.unplaced else 0.35)   # H2: < 3 s
+        if req.alternatives:
+            # Yalnız en iyi plana sığan eşyalarla farklı tohumlardan kısa aramalar: sıkışık bagajda hızlı
+            # kod çözücüler aynı sayıda eşyayı sığdıramıyor, bunlar sığdırıyor (paralel, ~0,4 s)
+            sub = [p.item for p in result.placements]
+            pool += seed_runs(sub, trunk, Constraints(), seeds=(11, 12, 13, 14), time_limit=0.4, workers=_workers())
+        cands = alt.candidates(items, trunk, Constraints(), pool, budget=0.25)
         if req.previous:
             prev = {k: (v[0] + v[3] / 2, v[1] + v[4] / 2, v[2] + v[5] / 2) for k, v in req.previous.items() if len(v) == 6}
             chosen = alt.closest_to_previous(result, cands, prev)
@@ -212,7 +217,9 @@ def pack(req: PackRequest) -> PackResponse:
                                    removals=[RemovalOut(**vars(o)) for o in x.removals]) for x in sugg],
         suggestions_ms=sugg_ms,
         alternatives=[AlternativeOut(label=label, placements=_placements_out(r),
-                                     unplaced=[UnplacedOut(item_id=u.id, name=u.name) for u in r.unplaced],
+                                     # alternatif yalnız sığan eşyalarla aranmış olabilir: sığmayanlar tüm listeden
+                                     unplaced=[UnplacedOut(item_id=u.id, name=u.name) for u in items
+                                               if u.id not in {q.item.id for q in r.placements}],
                                      volume_utilization=r.volume_utilization(trunk)) for label, r in alts],
         cabin=[SuggestionOut(item_id=it.id, item_name=it.name, cabin_place=cabin_place(it), removals=[])
                for it in all_items if it.id in cabin_ids],

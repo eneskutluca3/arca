@@ -22,7 +22,7 @@ from .packing import MERITS, Constraints, default_order, extreme_point_pack
 from .quality import check
 
 MIN_DIFF_CM = 10.0       # iki plan "farklı" sayılsın diye eşyaların ortalama yer değişimi
-VOLUME_TOL = 0.98        # alternatif, en iyi planın yerleştirdiği hacmin en az %98'ini yerleştirmeli
+VOLUME_TOL = 0.95        # alternatif, en iyi planın yerleştirdiği hacmin en az %95'ini yerleştirmeli (bastırılan yumuşak eşya hacmi biraz düşürür)
 
 
 def candidates(items: Sequence[Item], trunk: Trunk, constraints: Constraints, seeds: Sequence[PackingResult],

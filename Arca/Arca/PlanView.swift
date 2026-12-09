@@ -230,6 +230,16 @@ struct PlanView: View {
                 }
                 .pickerStyle(.segmented)
                 .accessibilityLabel("Alternatif yerleşimler")
+            } else if canReplan && total > 0 {
+                Button {
+                    Task { await fetchAlternatives() }
+                } label: {
+                    Label("Bu yerleşimi beğenmedin mi? Başka yerleşim göster", systemImage: "square.stack.3d.up")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .disabled(replanning)
             }
             // Adım bilgisi
             Group {
@@ -424,7 +434,7 @@ struct PlanView: View {
         defer { replanning = false }
         let old = plan
         do {
-            let new = try await svc.pack(items: items, trunk: plan.trunk, guidance: next, alternatives: 2, previous: old)
+            let new = try await svc.pack(items: items, trunk: plan.trunk, guidance: next, previous: old)
             history.append((old, options, guidance))
             guidance = next
             var main = new
@@ -433,6 +443,31 @@ struct PlanView: View {
             selected = 0
             load(main)
             changeNote = Self.describeChange(from: old, to: main, focus: focus)
+        } catch {
+            replanError = error.localizedDescription
+        }
+    }
+
+    /// Aynı derecede iyi ama farklı yerleşimler ister (yalnız kullanıcı isteyince: ~1-1,5 s ek sürer)
+    private func fetchAlternatives() async {
+        guard let svc = PackService(address: serverAddress) else { return }
+        replanning = true
+        defer { replanning = false }
+        do {
+            let new = try await svc.pack(items: items, trunk: plan.trunk, guidance: guidance, alternatives: 2,
+                                         previous: plan)
+            var main = new
+            main.alternatives = []
+            main.label = "Önerilen"
+            if new.alternatives.isEmpty {
+                changeNote = "Bu eşyalarla, aynı sayıda eşyayı sığdıran belirgin farklı bir yerleşim bulunamadı. "
+                    + "Bir eşyaya dokunup \"Yerini değiştir\" ile kendin yönlendirebilirsin."
+                return
+            }
+            options = [main] + new.alternatives
+            selected = 0
+            if main != plan { load(main) }
+            changeNote = "\(new.alternatives.count) farklı yerleşim bulundu. Üstteki seçimden aralarında geçebilirsin."
         } catch {
             replanError = error.localizedDescription
         }

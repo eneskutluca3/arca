@@ -247,6 +247,10 @@ struct ARViewContainer: UIViewRepresentable {
 
     func makeUIView(context: Context) -> ARView {
         let arView = ARView(frame: .zero)
+        // Ölçümde gölge, hareket bulanıklığı vb. gereksiz. Gölge hesabı (meshShadowCalculateMip) Xcode'a bağlı
+        // çalışırken Metal doğrulamasına takılıp uygulamayı durduruyordu (9.12, iPhone 13). Kapatılır.
+        arView.renderOptions.formUnion([.disableGroundingShadows, .disableMotionBlur, .disableDepthOfField,
+                                        .disableCameraGrain])
         let config = ARWorldTrackingConfiguration()
         config.planeDetection = [.horizontal, .vertical]
         if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {

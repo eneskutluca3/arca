@@ -84,6 +84,21 @@ def best_of(results: Sequence[PackingResult], items: Sequence[Item], trunk: Trun
     return max(results, key=lambda r: objective(r, total, prio, trunk.H))
 
 
+def seed_runs(items: Sequence[Item], trunk: Trunk, constraints: Constraints, seeds: Sequence[int],
+              time_limit: float, workers: int | None = None) -> list[PackingResult]:
+    """Aynı eşyalarla farklı tohumlardan kısa tavlama aramaları (alternatif planlar için, 9.12).
+    Çekirdeklere paralel dağıtılır; tek çekirdekte süre tohum sayısına bölünür."""
+    w = workers or default_workers()
+    if w <= 1:
+        per = time_limit / max(1, len(seeds))
+        return [local_search_pack(items, trunk, constraints=constraints, time_limit=per, polish_time=per / 3, seed=s)
+                for s in seeds]
+    pool = _pool_for(w)
+    futs = [pool.submit(local_search_pack, list(items), trunk, constraints=constraints, time_limit=time_limit,
+                        polish_time=time_limit / 3, seed=s) for s in seeds]
+    return [f.result() for f in futs]
+
+
 def portfolio_pack(items: Sequence[Item], trunk: Trunk, *, constraints: Constraints = Constraints(),
                    time_limit: float = 2.0, polish_time: float | None = None,
                    workers: int | None = None, collect: list | None = None) -> PackingResult:
