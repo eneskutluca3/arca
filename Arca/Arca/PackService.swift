@@ -95,6 +95,7 @@ struct PackService {
         var yillar: String
         var uzunluk: Double
         var genislik_dar: Double
+        var genislik_max: Double? = nil
         var yukseklik: Double
         var yukseklik_tanimi: String
         var hacim: Double?
@@ -107,14 +108,14 @@ struct PackService {
 
         var vehicle: Vehicle {
             Vehicle(id: id ?? "community-?", marka: marka, model: model, kasa: kasa, yillar: yillar,
-                    uzunluk: uzunluk, genislikDar: genislik_dar, genislikMax: nil, yukseklik: yukseklik,
+                    uzunluk: uzunluk, genislikDar: genislik_dar, genislikMax: genislik_max, yukseklik: yukseklik,
                     yukseklikTanimi: yukseklik_tanimi, hacim: hacim, kaynakTuru: "topluluk", kaynakURL: "",
                     notlar: olcum == "kamera" ? "Topluluk: kamerayla ölçülmüş" : "Topluluk: elle girilmiş")
         }
 
         init(_ v: Vehicle) {
             marka = v.marka; model = v.model; kasa = v.kasa; yillar = v.yillar
-            uzunluk = v.uzunluk; genislik_dar = v.genislikDar; yukseklik = v.yukseklik
+            uzunluk = v.uzunluk; genislik_dar = v.genislikDar; genislik_max = v.genislikMax; yukseklik = v.yukseklik
             yukseklik_tanimi = v.yukseklikTanimi; hacim = v.hacim
             olcum = v.kaynakTuru == "kendi_olcum" ? "kamera" : "elle"
         }
@@ -197,11 +198,15 @@ struct PackService {
     }
 
     /// Eşyaları gönderir, planı döndürür.
-    func pack(items: [PackItem], trunk: TrunkShape, timeLimit: Double = 2.0) async throws -> PackPlan {
+    func pack(items: [PackItem], trunk: TrunkShape, timeLimit: Double = 2.0,
+              guidance: [String: ItemGuidance] = [:], alternatives: Int = 2,
+              previous: PackPlan? = nil) async throws -> PackPlan {
         var req = request("pack")
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.httpBody = try JSONEncoder().encode(Self.makeRequest(items: items, trunk: trunk, timeLimit: timeLimit))
+        req.httpBody = try JSONEncoder().encode(Self.makeRequest(items: items, trunk: trunk, timeLimit: timeLimit,
+                                                                 guidance: guidance, alternatives: alternatives,
+                                                                 previous: previous))
 
         let t0 = Date()
         let data: Data
@@ -229,11 +234,24 @@ struct PackService {
             let fragile, upright, priority, soft: Bool
             let top_load: String          // kırılganın üstüne: none | light | any ("" = kırılgan değil)
             let access: Bool              // kapağa yakın, kolay ulaşılsın
+            var zone: [Zone] = []         // kullanıcı yönlendirmesi (9.12)
+            var avoid: [[Double]] = []
+            var cabin = false
+        }
+        /// ["y", alt, üst] olarak kodlanır (sunucu: (eksen, alt, üst))
+        struct Zone: Encodable {
+            let axis: String; let lo: Double; let hi: Double
+            func encode(to encoder: Encoder) throws {
+                var c = encoder.unkeyedContainer()
+                try c.encode(axis); try c.encode(lo); try c.encode(hi)
+            }
         }
         let trunk: Trunk
-        let items: [Item]
+        var items: [Item]
         let time_limit: Double
         let suggestions: Bool
+        var alternatives: Int = 0
+        var previous: [String: [Double]] = [:]
     }
 
     /// Adından kırılgan olduğu belli eşyalar (kullanıcı işaretlemeyi unutsa da) kırılgan sayılır;
@@ -247,8 +265,10 @@ struct PackService {
         return fragileWords.contains { n.contains($0) }
     }
 
-    static func makeRequest(items: [PackItem], trunk: TrunkShape, timeLimit: Double) -> RequestDTO {
-        RequestDTO(
+    static func makeRequest(items: [PackItem], trunk: TrunkShape, timeLimit: Double,
+                            guidance: [String: ItemGuidance] = [:], alternatives: Int = 0,
+                            previous: PackPlan? = nil) -> RequestDTO {
+        var r = RequestDTO(
             trunk: .init(name: trunk.name, W: trunk.W, D: trunk.D, H: trunk.H,
                          obstacles: trunk.obstacles.map { .init(x: $0.x, y: $0.y, z: $0.z, dx: $0.dx, dy: $0.dy, dz: $0.dz) }),
             items: items.map {
@@ -261,6 +281,17 @@ struct PackService {
             },
             time_limit: timeLimit,
             suggestions: true)
+        for k in r.items.indices {
+            guard let g = guidance[r.items[k].id] else { continue }
+            r.items[k].zone = g.zone.map { .init(axis: $0.axis, lo: $0.lo, hi: $0.hi) }
+            r.items[k].avoid = g.avoid
+            r.items[k].cabin = g.cabin
+        }
+        r.alternatives = alternatives
+        if let previous {
+            for b in previous.boxes { if let id = b.itemId { r.previous[id] = [b.x, b.y, b.z, b.dx, b.dy, b.dz] } }
+        }
+        return r
     }
 
     private struct ResponseDTO: Decodable {
@@ -276,6 +307,9 @@ struct PackService {
         let volumeUtilization: Double
         let elapsedMs: Double
         let suggestions: [Suggestion]?
+        struct Alt: Decodable { let label: String; let placements: [Placement]; let unplaced: [Unplaced]; let volumeUtilization: Double }
+        let alternatives: [Alt]?
+        let cabin: [Suggestion]?
     }
 
     static func decodePlan(_ data: Data, items: [PackItem], trunk: TrunkShape) throws -> PackPlan {
@@ -285,9 +319,8 @@ struct PackService {
         let fragileIds = Set(items.filter { $0.kirilgan || looksFragile($0.name) }.map { $0.id.uuidString })
         var byId: [String: PackItem] = [:]
         for it in items { byId[it.id.uuidString] = it }
-        return PackPlan(
-            trunk: trunk,
-            boxes: r.placements.map { p in
+        func boxes(_ ps: [ResponseDTO.Placement]) -> [PlannedBox] {
+            ps.map { p in
                 let it = byId[p.itemId]
                 return PlannedBox(step: p.step, name: p.name, x: p.x, y: p.y, z: p.z,
                                   dx: p.dx, dy: p.dy, dz: p.dz, fragile: fragileIds.contains(p.itemId),
@@ -295,8 +328,17 @@ struct PackService {
                                   squeezed: p.squeezed,
                                   upright: it?.dikDurmali, soft: it?.yumusakMi,
                                   heavy: it.map { $0.agirlik >= 15 }, priority: it?.oncelikli,
-                                  access: it?.erisimli)
-            },
+                                  access: it?.erisimli, itemId: p.itemId)
+            }
+        }
+        let cabin = (r.cabin ?? []).map { PlanSuggestion(itemName: $0.itemName, cabinPlace: $0.cabinPlace, removals: []) }
+        let alts = (r.alternatives ?? []).map {
+            PackPlan(trunk: trunk, boxes: boxes($0.placements), unplaced: $0.unplaced.map(\.name),
+                     volumeUtilization: $0.volumeUtilization, computeMs: r.elapsedMs, label: $0.label, cabin: cabin)
+        }
+        return PackPlan(
+            trunk: trunk,
+            boxes: boxes(r.placements),
             unplaced: r.unplaced.map(\.name),
             volumeUtilization: r.volumeUtilization,
             suggestions: (r.suggestions ?? []).map { s in
@@ -305,6 +347,9 @@ struct PackService {
                                                                  removedVolumeL: $0.removedVolumeL,
                                                                  removedCabinPlace: $0.removedCabinPlace) })
             },
-            computeMs: r.elapsedMs)
+            computeMs: r.elapsedMs,
+            label: alts.isEmpty ? nil : "Önerilen",
+            alternatives: alts,
+            cabin: cabin)
     }
 }

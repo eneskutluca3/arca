@@ -20,7 +20,7 @@ struct Vehicle: Identifiable, Hashable, Sendable, Codable {
     let yillar: String
     let uzunluk: Double          // cm, taban (koltuk sırtlığı → bagaj ağzı)
     let genislikDar: Double      // cm, davlumbazlar arası / en dar
-    let genislikMax: Double?     // cm, en geniş yer (yalnızca bilgi)
+    let genislikMax: Double?     // cm, en geniş yer (davlumbazların önü/arkası); varsa yan cepler modellenir
     let yukseklik: Double        // cm
     let yukseklikTanimi: String  // raf_alti | bagaj_agzi | yukleme_yuksekligi | hacimden_tahmin
     let hacim: Double?           // litre (VDA), varsa
@@ -31,7 +31,20 @@ struct Vehicle: Identifiable, Hashable, Sendable, Codable {
     var ad: String { "\(marka) \(model)" }
 
     /// Yerleştirme algoritmasına giden bagaj şekli
-    var shape: TrunkShape { TrunkShape(name: ad, W: genislikDar, D: uzunluk, H: yukseklik, top: topStyle) }
+    /// En geniş yer biliniyorsa bagaj o genişlikte çizilir ve iki yana tekerlek davlumbazı ENGELİ konur (9.12):
+    /// davlumbazların önündeki ve arkasındaki yan cepler de kullanılabilir. Davlumbazın konumu ve boyu kaynaklarda
+    /// yok; TrunkPreset.shape'teki varsayım kullanılır (derinliğin %27'sinden başlar, %47'si kadar, yükseklik
+    /// min(25 cm, H/2)). Bilinmiyorsa bagaj en dar yerden ölçülmüş düz kutudur (güvenli taraf).
+    var shape: TrunkShape {
+        var s: TrunkShape
+        if let mx = genislikMax, mx > genislikDar + 2 {
+            s = TrunkPreset.shape(name: ad, W: mx, D: uzunluk, H: yukseklik, arch: (mx - genislikDar) / 2)
+        } else {
+            s = TrunkShape(name: ad, W: genislikDar, D: uzunluk, H: yukseklik)
+        }
+        s.top = topStyle
+        return s
+    }
 
     /// Bagajın üstü: sedanda kapalı (kapak), station'da sarmal örtü, diğerlerinde bagaj rafı. Açık (raf yok,
     /// koltuk sırtı bagajdan alçak) yalnız MPV'de ve kullanıcının "bagaj rafı yok" dediği araçlarda. Kaynaktan gelen

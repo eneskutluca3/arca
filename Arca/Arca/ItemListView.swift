@@ -107,7 +107,7 @@ struct ItemListView: View {
             }
             .sheet(isPresented: $showSettings) { SettingsView() }
             .navigationDestination(isPresented: $showPlan) {
-                if let p = planResult { PlanView(plan: p) }
+                if let p = planResult { PlanView(plan: p, items: store.items) }
             }
             .alert("Plan oluşturulamadı", isPresented: Binding(get: { errorMessage != nil },
                                                                set: { if !$0 { errorMessage = nil } })) {

@@ -75,3 +75,17 @@ Kullanılan araç: Claude (Anthropic), sohbet ve kod yazma asistanı olarak.
   zemin ilk köşede bir kez bulunur; sonraki alt köşeler kamera ışınının zemin düzlemiyle kesişimi; üst köşe 3. köşeden
   yükselen dikey doğrunun ışına en yakın noktası. Son 6 karenin ortalaması; kılavuz çizgiler ve sonuçta tel çerçeve.
   Testler: RayGeometryTests.
+
+## 9.12 — Enes'in önerileri: yan cepler, alternatif yerleşimler, "bunun yeri burası olmasın"
+- Yan cepli bagaj: en geniş yer biliniyorsa bagaj o genişlikte çizilir, iki yana tekerlek davlumbazı engeli konur
+  (konum varsayımı: derinliğin %27'sinden, %47'si kadar, yükseklik min(25 cm, H/2)); davlumbazın önü/arkası
+  kullanılır. Araç ekleme formunda "En geniş yer", kamerayla bagaj ölçümünde isteğe bağlı 2 nokta, topluluk
+  paylaşımında genislik_max. Test: tests/test_side_pockets.py.
+- Alternatif yerleşimler (alternatives.py): aynı sayıda eşyayı (≥ %98 hacim) sığdıran, kurallara uyan ve en iyi
+  plandan belirgin farklı (ortalama ≥ 10 cm, sağ-sol aynası sayılmaz) 1–2 plan: "Daha dengeli", "Öncelikliler önde"
+  ya da "Daha az üst üste" (o açıdan gerçekten iyi değilse "Farklı yerleşim"). Süreye ~0,4 s ekler.
+- Kullanıcı yönlendirmesi: 3B'de eşyaya dokununca "Yerini değiştir": daha öne/arkaya/sola/sağa/alta/üste, bu konuma
+  koyma, kabine al. Sunucuda Item.zone / Item.avoid (kural denetiminde "kullanici"); eşit iyi adaylar arasında
+  önceki plana en çok benzeyen seçilir (diğer eşyalar yerinde kalır). Uygulama ne değiştiğini söyler, geri alınabilir.
+  Test: tests/test_alternatives.py.
+- Yapılmayanlar (raporda gelecek çalışma): sedanda dar bagaj ağzı, eğik kapak/koltuk, taban altı bölme.

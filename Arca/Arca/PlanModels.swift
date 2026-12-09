@@ -26,6 +26,7 @@ struct PlannedBox: Identifiable, Codable, Equatable {
     var heavy: Bool? = nil        // ağır (≥ 15 kg)
     var priority: Bool? = nil     // öncelikli (yolda ilk lazım olacak)
     var access: Bool? = nil       // kapağa yakın: önü ve üstü boş
+    var itemId: String? = nil     // eşyanın kimliği (kullanıcı yönlendirmesi için)
 }
 
 /// Eşyanın üzerindeki işaretler (3B'de rozet, alt panelde etiket). Kolilerdeki uluslararası işaretlere benzer.
@@ -147,6 +148,19 @@ struct PackPlan: Codable, Equatable {
     var suggestions: [PlanSuggestion] = []
     var computeMs: Double? = nil      // servisin hesaplama süresi (H2)
     var roundTripMs: Double? = nil    // telefondan bakıldığında toplam süre (ağ dahil)
+    var label: String? = nil          // "Önerilen", "Daha dengeli", "Daha az üst üste"… (9.12)
+    var alternatives: [PackPlan] = [] // aynı derecede iyi ama farklı planlar (9.12)
+    var cabin: [PlanSuggestion] = []  // kullanıcının "kabine alacağım" dediği eşyalar
+}
+
+/// Kullanıcının plandan sonra bir eşya için verdiği yönlendirme (9.12, "bunun yeri burası olmasın").
+/// Sunucuda Item.zone / Item.avoid / cabin olarak uygulanır.
+struct ItemGuidance: Equatable {
+    struct Zone: Equatable { var axis: String; var lo: Double; var hi: Double }   // x/y: merkez, z: taban (cm)
+    var zone: [Zone] = []
+    var avoid: [[Double]] = []        // [x, y, z, dx, dy, dz]
+    var cabin = false
+    var notes: [String] = []          // kullanıcıya gösterilen açıklamalar ("daha öne")
 }
 
 extension PackPlan {

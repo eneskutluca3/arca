@@ -162,6 +162,7 @@ struct AddVehicleView: View {
     @State private var kasa = "hatchback"
     @State private var yillar = ""
     @State private var genislik: Double? = nil
+    @State private var genislikMax: Double? = nil
     @State private var derinlik: Double? = nil
     @State private var yukseklik: Double? = nil
     @State private var hacim: Double? = nil
@@ -184,6 +185,7 @@ struct AddVehicleView: View {
             _kasa = State(initialValue: v.kasa)
             _yillar = State(initialValue: v.yillar)
             _genislik = State(initialValue: v.genislikDar)
+            _genislikMax = State(initialValue: v.genislikMax)
             _derinlik = State(initialValue: v.uzunluk)
             _yukseklik = State(initialValue: v.yukseklik)
             _hacim = State(initialValue: v.hacim)
@@ -204,6 +206,10 @@ struct AddVehicleView: View {
         if !(40...200).contains(w) { return "Genişlik 40-200 cm arasında olmalı." }
         if !(30...250).contains(d) { return "Derinlik 30-250 cm arasında olmalı." }
         if !(20...150).contains(h) { return "Yükseklik 20-150 cm arasında olmalı." }
+        if let mx = genislikMax {
+            if mx < w { return "En geniş yer, en dar yerden (genişlik) küçük olamaz." }
+            if mx > w + 60 { return "En geniş yer, en dar yerden 60 cm'den fazla büyük olamaz." }
+        }
         return nil
     }
 
@@ -235,6 +241,7 @@ struct AddVehicleView: View {
                               systemImage: "camera.viewfinder")
                     }
                     numberRow("Genişlik", hint: "en dar yer", value: $genislik)
+                    numberRow("En geniş yer", hint: "isteğe bağlı · davlumbazın önü/arkası", value: $genislikMax)
                     numberRow("Derinlik", hint: "tabanda", value: $derinlik)
                     numberRow("Yükseklik", hint: rafVar ? "rafın altına" : "ağzın üstüne", value: $yukseklik)
                     Toggle("Bagaj rafı (pandizot) var", isOn: $rafVar)
@@ -244,6 +251,7 @@ struct AddVehicleView: View {
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("• Genişlik: iki yandaki tekerlek davlumbazı arası (en dar yer).")
+                        Text("• En geniş yer: davlumbazın önünde ya da arkasındaki yan ceplerle birlikte genişlik. Girersen planda o yan cepler de kullanılır.")
                         Text("• Derinlik: arka koltuk sırtından bagaj ağzına, tabandan.")
                         Text("• Yükseklik: tabandan bagaj rafının altına; raf yoksa bagaj ağzının üst kenarına.")
                         if let l = boxLitre {
@@ -316,6 +324,7 @@ struct AddVehicleView: View {
             .fullScreenCover(isPresented: $showMeasure) {
                 TrunkMeasureView { d in
                     genislik = (Double(d.genislik) * 10).rounded() / 10
+                    if let mx = d.genislikMax { genislikMax = (Double(mx) * 10).rounded() / 10 }
                     derinlik = (Double(d.uzunluk) * 10).rounded() / 10
                     yukseklik = (Double(d.yukseklik) * 10).rounded() / 10
                     measured = true
@@ -350,7 +359,7 @@ struct AddVehicleView: View {
             model: model.trimmingCharacters(in: .whitespaces),
             kasa: kasa,
             yillar: yillar.trimmingCharacters(in: .whitespaces),
-            uzunluk: d, genislikDar: w, genislikMax: nil, yukseklik: h,
+            uzunluk: d, genislikDar: w, genislikMax: genislikMax, yukseklik: h,
             yukseklikTanimi: rafVar ? "raf_alti" : "bagaj_agzi",
             hacim: hacim, kaynakTuru: measured ? "kendi_olcum" : "kullanici", kaynakURL: "",
             notlar: measured ? "Kamerayla ölçüldü" : "Kullanıcı girdi")

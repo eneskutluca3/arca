@@ -116,10 +116,13 @@ struct SettingsView: View {
             }
             .fullScreenCover(isPresented: $showTrunkMeasure) {
                 TrunkMeasureView { d in
-                    customW = Double((d.genislik * 10).rounded() / 10)
+                    // en geniş yer ölçüldüyse bagaj o genişlikte, iki yanda davlumbaz (yan cepler)
+                    let dar = Double((d.genislik * 10).rounded() / 10)
+                    let genis = d.genislikMax.map { Double(($0 * 10).rounded() / 10) }
+                    customW = genis ?? dar
                     customD = Double((d.uzunluk * 10).rounded() / 10)
                     customH = Double((d.yukseklik * 10).rounded() / 10)
-                    customArch = 0
+                    customArch = genis.map { max(0, ($0 - dar) / 2) } ?? 0
                     customName = "Kendi bagajım (ölçüldü)"
                     trunkPresetId = "custom"
                     showTrunkMeasure = false

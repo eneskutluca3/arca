@@ -15,7 +15,16 @@ import SceneKit
 import UIKit
 
 struct PlanView: View {
-    let plan: PackPlan
+    @State private var plan: PackPlan
+    private let items: [PackItem]                                         // yeniden planlama için (9.12)
+    @State private var options: [PackPlan]                                // önerilen + alternatifler
+    @State private var selected: Int = 0
+    @State private var guidance: [String: ItemGuidance] = [:]             // kullanıcının yönlendirmeleri
+    @State private var history: [(PackPlan, [PackPlan], [String: ItemGuidance])] = []   // geri al
+    @State private var replanning = false
+    @State private var changeNote: String?
+    @State private var replanError: String?
+    @AppStorage("serverAddress") private var serverAddress = ""
     @State private var step: Int = 0          // 0 = boş bagaj
     @State private var playing = false
     @State private var speed: Double = 1.0     // 0,5× / 1× / 2×
@@ -26,9 +35,13 @@ struct PlanView: View {
     @State private var picked: Int? = nil                                 // dokunulan eşya (üstünde ad balonu)
     @State private var loading = false                                    // yükleme modu (tam ekran)
 
-    init(plan: PackPlan) {
-        self.plan = plan
-        let (s, cam) = TrunkSceneBuilder.makeScene(plan)
+    init(plan: PackPlan, items: [PackItem] = []) {
+        self.items = items
+        var main = plan
+        main.alternatives = []
+        _plan = State(initialValue: main)
+        _options = State(initialValue: [main] + plan.alternatives)
+        let (s, cam) = TrunkSceneBuilder.makeScene(main)
         _scene = State(initialValue: s)
         _camera = State(initialValue: cam)
         _homeTransform = State(initialValue: cam.transform)
@@ -57,6 +70,21 @@ struct PlanView: View {
 
                 legend
                     .padding(10)
+
+                VStack {
+                    Spacer()
+                    if let note = changeNote { changeBanner(note) }
+                    if let s = picked, let b = plan.boxes.first(where: { $0.step == s }) { pickBar(b) }
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity)
+
+                if replanning {
+                    ProgressView("Yeniden planlanıyor…")
+                        .padding(14)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
             stepPanel
         }
@@ -73,6 +101,14 @@ struct PlanView: View {
             }
         }
         .fullScreenCover(isPresented: $loading) { LoadingModeView(plan: plan) }
+        .onChange(of: selected) { _, i in
+            guard options.indices.contains(i), options[i] != plan else { return }
+            changeNote = nil
+            load(options[i])
+        }
+        .alert("Yeniden planlanamadı", isPresented: Binding(get: { replanError != nil }, set: { if !$0 { replanError = nil } })) {
+            Button("Tamam", role: .cancel) {}
+        } message: { Text(replanError ?? "") }
         .task(id: playing) {
             guard playing else { return }
             if step >= total { step = 0 }
@@ -186,6 +222,15 @@ struct PlanView: View {
 
     private var stepPanel: some View {
         VStack(spacing: 12) {
+            if options.count > 1 {
+                Picker("Plan", selection: $selected) {
+                    ForEach(options.indices, id: \.self) { i in
+                        Text(options[i].label ?? "Plan \(i + 1)").tag(i)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityLabel("Alternatif yerleşimler")
+            }
             // Adım bilgisi
             Group {
                 if step == 0 {
@@ -233,6 +278,16 @@ struct PlanView: View {
                     .foregroundStyle(.secondary)
             }
 
+            if !plan.cabin.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(plan.cabin) { c in
+                        Label("\(c.itemName) kabine alındı" + (c.cabinPlace.map { ": \($0)" } ?? ""), systemImage: "car.side")
+                            .font(.caption)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
             if !plan.unplaced.isEmpty {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
@@ -247,6 +302,172 @@ struct PlanView: View {
         }
         .padding()
         .background(.bar)
+    }
+
+    // MARK: - Plan değiştirme (9.12)
+
+    /// Planı ekrana yükler: 3B sahne baştan kurulur, plan tamamı gösterilir
+    private func load(_ p: PackPlan) {
+        playing = false
+        picked = nil
+        plan = p
+        let (s, cam) = TrunkSceneBuilder.makeScene(p)
+        scene = s
+        camera = cam
+        homeTransform = cam.transform
+        step = p.boxes.count
+        TrunkSceneBuilder.show(scene: s, plan: p, upTo: step, animation: nil)
+        viewID += 1
+    }
+
+    private var canReplan: Bool { !items.isEmpty && PackService(address: serverAddress) != nil }
+
+    /// Dokunulan eşyanın altında: adı + "Yerini değiştir" menüsü
+    private func pickBar(_ b: PlannedBox) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(b.step). \(b.name)").font(.subheadline.bold()).lineLimit(1)
+                if let id = b.itemId, let g = guidance[id], !g.notes.isEmpty {
+                    Text(g.notes.joined(separator: " · ")).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 6)
+            if canReplan, let id = b.itemId {
+                Menu {
+                    Section("Bu eşya nereye gitsin?") {
+                        Button { guide(id, b, .front) } label: { Label("Daha öne (kapağa doğru)", systemImage: "arrow.down") }
+                        Button { guide(id, b, .back) } label: { Label("Daha arkaya (koltuğa doğru)", systemImage: "arrow.up") }
+                        Button { guide(id, b, .left) } label: { Label("Daha sola", systemImage: "arrow.left") }
+                        Button { guide(id, b, .right) } label: { Label("Daha sağa", systemImage: "arrow.right") }
+                        if b.z > 1 {
+                            Button { guide(id, b, .lower) } label: { Label("Daha alta", systemImage: "arrow.down.to.line") }
+                        }
+                        Button { guide(id, b, .higher) } label: { Label("Daha üste", systemImage: "arrow.up.to.line") }
+                    }
+                    Button { guide(id, b, .notHere) } label: { Label("Bu konuma koyma", systemImage: "nosign") }
+                    Button(role: .destructive) { guide(id, b, .cabin) } label: {
+                        Label("Bagaja koyma, kabine alacağım", systemImage: "car.side")
+                    }
+                    if guidance[id] != nil {
+                        Button { clearGuidance(id) } label: { Label("Yönlendirmeyi kaldır", systemImage: "arrow.uturn.backward") }
+                    }
+                } label: {
+                    Label("Yerini değiştir", systemImage: "arrow.up.and.down.and.arrow.left.and.right")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(replanning)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private func changeBanner(_ note: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(.tint)
+            Text(note).font(.caption).frame(maxWidth: .infinity, alignment: .leading)
+            if !history.isEmpty {
+                Button("Geri al") { undoGuidance() }.font(.caption.bold())
+            }
+            Button { changeNote = nil } label: { Image(systemName: "xmark").font(.caption) }
+                .buttonStyle(.plain)
+        }
+        .padding(10)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private enum Move { case front, back, left, right, lower, higher, notHere, cabin }
+
+    /// Yönlendirmeyi kaydeder ve yeniden planlar. Bölge eşyanın merkezine (x, y) ya da tabanına (z) uygulanır;
+    /// "daha öne" = merkezi şimdikinden en az 10 cm ileride (ağız tarafı).
+    private func guide(_ id: String, _ b: PlannedBox, _ m: Move) {
+        var g = guidance[id] ?? ItemGuidance()
+        let cx = b.x + b.dx / 2, cy = b.y + b.dy / 2, big = 1e6, delta = 10.0
+        switch m {
+        case .front: g.zone.append(.init(axis: "y", lo: cy + delta, hi: big)); g.notes.append("daha önde")
+        case .back: g.zone.append(.init(axis: "y", lo: -big, hi: cy - delta)); g.notes.append("daha arkada")
+        case .left: g.zone.append(.init(axis: "x", lo: -big, hi: cx - delta)); g.notes.append("daha solda")
+        case .right: g.zone.append(.init(axis: "x", lo: cx + delta, hi: big)); g.notes.append("daha sağda")
+        case .lower: g.zone.append(.init(axis: "z", lo: -big, hi: b.z - 1)); g.notes.append("daha altta")
+        case .higher: g.zone.append(.init(axis: "z", lo: b.z + 5, hi: big)); g.notes.append("daha üstte")
+        case .notHere: g.avoid.append([b.x, b.y, b.z, b.dx, b.dy, b.dz]); g.notes.append("eski yerinde değil")
+        case .cabin: g.cabin = true; g.notes.append("kabinde")
+        }
+        var next = guidance
+        next[id] = g
+        Task { await replan(with: next, focus: b.name) }
+    }
+
+    private func clearGuidance(_ id: String) {
+        var next = guidance
+        next[id] = nil
+        Task { await replan(with: next, focus: nil) }
+    }
+
+    private func undoGuidance() {
+        guard let last = history.popLast() else { return }
+        let (p, opts, g) = last
+        guidance = g
+        options = opts
+        selected = 0
+        changeNote = nil
+        load(p)
+    }
+
+    /// Yönlendirmelerle yeniden planlar; diğer eşyalar mümkün olduğunca yerinde kalır (sunucu önceki plana en
+    /// benzeyeni seçer). Sonra ne değiştiği kısaca söylenir.
+    private func replan(with next: [String: ItemGuidance], focus: String?) async {
+        guard let svc = PackService(address: serverAddress) else { return }
+        replanning = true
+        defer { replanning = false }
+        let old = plan
+        do {
+            let new = try await svc.pack(items: items, trunk: plan.trunk, guidance: next, alternatives: 2, previous: old)
+            history.append((old, options, guidance))
+            guidance = next
+            var main = new
+            main.alternatives = []
+            options = [main] + new.alternatives
+            selected = 0
+            load(main)
+            changeNote = Self.describeChange(from: old, to: main, focus: focus)
+        } catch {
+            replanError = error.localizedDescription
+        }
+    }
+
+    /// "Market kolisi öne alındı. 2 eşyanın yeri değişti. Ayakkabı kutusu artık sığmıyor."
+    static func describeChange(from old: PackPlan, to new: PackPlan, focus: String?) -> String {
+        func centers(_ p: PackPlan) -> [String: (Double, Double, Double)] {
+            var d: [String: (Double, Double, Double)] = [:]
+            for b in p.boxes { if let id = b.itemId { d[id] = (b.x + b.dx / 2, b.y + b.dy / 2, b.z + b.dz / 2) } }
+            return d
+        }
+        let a = centers(old), b = centers(new)
+        var moved = 0
+        for (id, p) in a {
+            if let q = b[id], ((p.0 - q.0) * (p.0 - q.0) + (p.1 - q.1) * (p.1 - q.1) + (p.2 - q.2) * (p.2 - q.2)).squareRoot() > 5 {
+                moved += 1
+            }
+        }
+        var parts: [String] = []
+        if let f = focus {
+            if new.cabin.contains(where: { $0.itemName == f }) {
+                parts.append("\(f) kabine alındı.")
+            } else if new.unplaced.contains(f) {
+                parts.append("\(f) bu yönlendirmeyle bagaja sığmadı.")
+            } else {
+                parts.append("\(f) yeni yerine kondu.")
+            }
+        }
+        parts.append(moved == 0 ? "Başka eşyanın yeri değişmedi." : "\(moved) eşyanın yeri değişti.")
+        let newly = new.unplaced.filter { !old.unplaced.contains($0) && $0 != focus }
+        if !newly.isEmpty { parts.append(newly.joined(separator: ", ") + " artık sığmıyor.") }
+        let back = old.unplaced.filter { !new.unplaced.contains($0) }
+        if !back.isEmpty { parts.append(back.joined(separator: ", ") + " artık sığıyor.") }
+        return parts.joined(separator: " ")
     }
 
     // MARK: - Öneri kartı (H6)
