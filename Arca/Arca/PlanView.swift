@@ -234,7 +234,7 @@ struct PlanView: View {
                 Button {
                     Task { await fetchAlternatives() }
                 } label: {
-                    Label("Bu yerleşimi beğenmedin mi? Başka yerleşim göster", systemImage: "square.stack.3d.up")
+                    Label("Başka yerleşim göster", systemImage: "square.stack.3d.up")
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
                 }

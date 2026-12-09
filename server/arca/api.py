@@ -188,7 +188,12 @@ def pack(req: PackRequest) -> PackResponse:
             pool += seed_runs(sub, trunk, Constraints(), seeds=(11, 12, 13, 14), time_limit=0.4, workers=_workers())
         cands = alt.candidates(items, trunk, Constraints(), pool, budget=0.25)
         if req.previous:
-            prev = {k: (v[0] + v[3] / 2, v[1] + v[4] / 2, v[2] + v[5] / 2) for k, v in req.previous.items() if len(v) == 6}
+            pv = {k: v for k, v in req.previous.items() if len(v) in (6, 7)}
+            prev = {k: (v[0] + v[3] / 2, v[1] + v[4] / 2, v[2] + v[5] / 2) for k, v in pv.items()}
+            # önceki planı koruyan onarım adayları (yönlendirilen eşyalar yeniden yerleştirilir)
+            moved = {it.id for it in items if it.zone or it.avoid}
+            prev_boxes = {k: (Box(*v[:6]), int(v[6]) if len(v) == 7 else 0) for k, v in pv.items()}
+            cands += alt.repair_from_previous(items, trunk, Constraints(), prev_boxes, moved)
             chosen = alt.closest_to_previous(result, cands, prev)
             if chosen is not result:
                 chosen.algorithm = f"{chosen.algorithm} (öncekine en yakın)"

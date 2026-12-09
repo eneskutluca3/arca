@@ -17,8 +17,8 @@ import time
 from typing import Sequence
 
 from .ems import EMS_MODES, ems_pack
-from .models import Item, PackingResult, Trunk
-from .packing import MERITS, Constraints, default_order, extreme_point_pack
+from .models import Box, Item, PackingResult, Placement, Trunk
+from .packing import MERITS, Constraints, default_order, extreme_point_pack, is_valid_position
 from .quality import check
 
 MIN_DIFF_CM = 10.0       # iki plan "farklı" sayılsın diye eşyaların ortalama yer değişimi
@@ -47,6 +47,29 @@ def candidates(items: Sequence[Item], trunk: Trunk, constraints: Constraints, se
             r = ems_pack(items, trunk, order=order, constraints=constraints, mode=EMS_MODES[k % len(EMS_MODES)])
         out.append(r)
         k += 1
+    return out
+
+
+def repair_from_previous(items: Sequence[Item], trunk: Trunk, constraints: Constraints,
+                         previous: dict[str, tuple[Box, int]], moved_ids: set[str]) -> list[PackingResult]:
+    """Önceki planı mümkün olduğunca koruyan adaylar: yönlendirilen eşyalar dışındaki eşyalar eski yerlerinde
+    (yükleme sırasıyla yeniden denetlenerek; örn. üstünde durduğu eşya taşındıysa desteği kalmayan eşya da yeniden
+    yerleştirilir), kalanlar onların etrafındaki boşluklara EMS ile konur."""
+    by_id = {it.id: it for it in items}
+    kept: list[Placement] = []
+    for iid, (box, _) in sorted(previous.items(), key=lambda kv: kv[1][1]):
+        it = by_id.get(iid)
+        if it is None or iid in moved_ids:
+            continue
+        if is_valid_position(box, it, trunk, kept, constraints):
+            kept.append(Placement(it, box, step=len(kept) + 1))
+    kept_ids = {p.item.id for p in kept}
+    rest = [it for it in default_order(items) if it.id not in kept_ids]
+    rest.sort(key=lambda it: it.id not in moved_ids)            # yönlendirilen eşya önce yerleşsin
+    out = []
+    for mode in EMS_MODES:
+        out.append(ems_pack(items, trunk, order=[p.item for p in kept] + rest, constraints=constraints,
+                            mode=mode, start=kept))
     return out
 
 

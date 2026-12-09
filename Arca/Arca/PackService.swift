@@ -289,7 +289,9 @@ struct PackService {
         }
         r.alternatives = alternatives
         if let previous {
-            for b in previous.boxes { if let id = b.itemId { r.previous[id] = [b.x, b.y, b.z, b.dx, b.dy, b.dz] } }
+            for b in previous.boxes {
+                if let id = b.itemId { r.previous[id] = [b.x, b.y, b.z, b.dx, b.dy, b.dz, Double(b.step)] }
+            }
         }
         return r
     }
@@ -332,9 +334,19 @@ struct PackService {
             }
         }
         let cabin = (r.cabin ?? []).map { PlanSuggestion(itemName: $0.itemName, cabinPlace: $0.cabinPlace, removals: []) }
-        let alts = (r.alternatives ?? []).map {
-            PackPlan(trunk: trunk, boxes: boxes($0.placements), unplaced: $0.unplaced.map(\.name),
-                     volumeUtilization: $0.volumeUtilization, computeMs: r.elapsedMs, label: $0.label, cabin: cabin)
+        let mainSuggestions = (r.suggestions ?? []).map { s in
+            PlanSuggestion(itemName: s.itemName, cabinPlace: s.cabinPlace,
+                           removals: s.removals.map { .init(removeNames: $0.removeNames,
+                                                             removedVolumeL: $0.removedVolumeL,
+                                                             removedCabinPlace: $0.removedCabinPlace) })
+        }
+        let alts = (r.alternatives ?? []).map { a in
+            let un = a.unplaced.map(\.name)
+            // sığmayanlar için öneri ana plandan (kabindeki yer eşyaya bağlı, plana değil)
+            return PackPlan(trunk: trunk, boxes: boxes(a.placements), unplaced: un, volumeUtilization: a.volumeUtilization,
+                            suggestions: mainSuggestions.filter { un.contains($0.itemName) }
+                                .map { PlanSuggestion(itemName: $0.itemName, cabinPlace: $0.cabinPlace, removals: []) },
+                            computeMs: r.elapsedMs, label: a.label, cabin: cabin)
         }
         return PackPlan(
             trunk: trunk,

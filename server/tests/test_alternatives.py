@@ -71,3 +71,21 @@ def test_api_alternatif_ve_kabin(monkeypatch):
     assert isinstance(r["alternatives"], list)
     for a in r["alternatives"]:
         assert a["label"] and len(a["placements"]) >= len(r["placements"])
+
+
+def test_onarim_diger_esyalari_yerinde_tutar():
+    items = _items()[1:]                                   # hepsi sığar
+    best = portfolio_pack(items, T, time_limit=0.6, polish_time=0.2, workers=1)
+    prev = {p.item.id: (p.box, p.step) for p in best.placements}
+    # Ayakkabı kutusu "bu konuma koyma"
+    target = next(p for p in best.placements if p.item.name == "Ayakkabı kutusu")
+    guided = [Item(it.id, it.name, it.w, it.d, it.h, it.weight, avoid=(target.box,)) if it.id == target.item.id else it
+              for it in items]
+    reps = alt.repair_from_previous(guided, T, Constraints(), prev, {target.item.id})
+    ok = [r for r in reps if len(r.placements) == len(items) and not check(r, T).violations]
+    assert ok, "onarım tüm eşyaları kurallara uyarak yerleştirmeli"
+    r = ok[0]
+    old = alt._centers(best)
+    new = alt._centers(r)
+    moved = [i for i in old if i != target.item.id and sum((a - b) ** 2 for a, b in zip(old[i], new[i])) ** 0.5 > 1]
+    assert len(moved) <= 1                                 # en fazla üstündeki eşya da yer değiştirir
