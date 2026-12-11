@@ -411,7 +411,7 @@ struct PlanView: View {
         }
         var next = guidance
         next[id] = g
-        Task { await replan(with: next, focus: b.name) }
+        Task { await replan(with: next, focusId: id, focusName: b.name, cabin: m == .cabin) }
     }
 
     /// Sığmayan eşya "bu bagajda olmalı": öncelikli yapılıp yeniden planlanır; gerekirse başka eşya dışarıda kalır
@@ -422,13 +422,13 @@ struct PlanView: View {
         var next = guidance
         next[id] = g
         onMustFit?(id)
-        Task { await replan(with: next, focus: name, mustFit: true) }
+        Task { await replan(with: next, focusId: id, focusName: name, mustFit: true) }
     }
 
     private func clearGuidance(_ id: String) {
         var next = guidance
         next[id] = nil
-        Task { await replan(with: next, focus: nil) }
+        Task { await replan(with: next, focusId: nil, focusName: nil) }
     }
 
     private func undoGuidance() {
@@ -443,7 +443,8 @@ struct PlanView: View {
 
     /// Yönlendirmelerle yeniden planlar; diğer eşyalar mümkün olduğunca yerinde kalır (sunucu önceki plana en
     /// benzeyeni seçer). Sonra ne değiştiği kısaca söylenir.
-    private func replan(with next: [String: ItemGuidance], focus: String?, mustFit: Bool = false) async {
+    private func replan(with next: [String: ItemGuidance], focusId: String?, focusName: String?,
+                        cabin: Bool = false, mustFit: Bool = false) async {
         guard let svc = PackService(address: serverAddress) else { return }
         replanning = true
         defer { replanning = false }
@@ -457,7 +458,8 @@ struct PlanView: View {
             options = [main] + new.alternatives
             selected = 0
             load(main)
-            changeNote = Self.describeChange(from: old, to: main, focus: focus, mustFit: mustFit)
+            changeNote = Self.describeChange(from: old, to: main, focusId: focusId, focusName: focusName,
+                                             cabin: cabin, mustFit: mustFit)
         } catch {
             replanError = error.localizedDescription
         }
@@ -489,40 +491,48 @@ struct PlanView: View {
     }
 
     /// "Market kolisi öne alındı. 2 eşyanın yeri değişti. Ayakkabı kutusu artık sığmıyor."
-    static func describeChange(from old: PackPlan, to new: PackPlan, focus: String?, mustFit: Bool = false) -> String {
+    /// "Market kolisi yeni yerine kondu. 2 eşyanın yeri değişti. Ayakkabı kutusu artık sığmıyor."
+    /// Eşyalar KİMLİKLE karşılaştırılır (listede aynı adlı iki eşya olabilir: iki "Market kolisi").
+    static func describeChange(from old: PackPlan, to new: PackPlan, focusId: String?, focusName: String?,
+                               cabin: Bool = false, mustFit: Bool = false) -> String {
         func centers(_ p: PackPlan) -> [String: (Double, Double, Double)] {
             var d: [String: (Double, Double, Double)] = [:]
             for b in p.boxes { if let id = b.itemId { d[id] = (b.x + b.dx / 2, b.y + b.dy / 2, b.z + b.dz / 2) } }
             return d
         }
+        var names: [String: String] = [:]
+        for p in [old, new] {
+            for b in p.boxes { if let id = b.itemId { names[id] = b.name } }
+            for (i, id) in p.unplacedIds.enumerated() where p.unplaced.indices.contains(i) { names[id] = p.unplaced[i] }
+        }
         let a = centers(old), b = centers(new)
         var moved = 0
-        for (id, p) in a {
+        for (id, p) in a where id != focusId {
             if let q = b[id], ((p.0 - q.0) * (p.0 - q.0) + (p.1 - q.1) * (p.1 - q.1) + (p.2 - q.2) * (p.2 - q.2)).squareRoot() > 5 {
                 moved += 1
             }
         }
+        let oldOut = Set(old.unplacedIds), newOut = Set(new.unplacedIds)
         var parts: [String] = []
-        if let f = focus, mustFit {
-            parts.append(new.unplaced.contains(f)
-                         ? "\(f) öncelikli yapıldı ama yine sığmadı: bu bagaja göre çok büyük olabilir."
-                         : "\(f) artık bagajda.")
-        } else if let f = focus {
-            if new.cabin.contains(where: { $0.itemName == f }) {
+        if let id = focusId, let f = focusName {
+            if mustFit {
+                parts.append(newOut.contains(id) ? "\(f) öncelikli yapıldı ama yine sığmadı: bu bagaja göre çok büyük olabilir."
+                                                 : "\(f) artık bagajda.")
+            } else if cabin {
                 parts.append("\(f) kabine alındı.")
-            } else if new.unplaced.contains(f) {
-                parts.append("\(f) bu yönlendirmeyle bagaja sığmadı.")
+            } else if newOut.contains(id) {
+                parts.append("\(f) için istenen yerde boşluk bulunamadı; bagaja sığmadı.")
             } else {
                 parts.append("\(f) yeni yerine kondu.")
             }
         }
-        parts.append(moved == 0 ? "Başka eşyanın yeri değişmedi." : "\(moved) eşyanın yeri değişti.")
-        let newly = new.unplaced.filter { !old.unplaced.contains($0) && $0 != focus }
+        parts.append(moved == 0 ? "Başka eşyanın yeri değişmedi." : "\(moved) eşyanın daha yeri değişti.")
+        let newly = new.unplacedIds.filter { !oldOut.contains($0) && $0 != focusId }.compactMap { names[$0] }
         if !newly.isEmpty {
             parts.append(mustFit ? "Yerine dışarıda kalan: " + newly.joined(separator: ", ") + "."
                                  : newly.joined(separator: ", ") + " artık sığmıyor.")
         }
-        let back = old.unplaced.filter { !new.unplaced.contains($0) && $0 != focus }
+        let back = old.unplacedIds.filter { !newOut.contains($0) && $0 != focusId }.compactMap { names[$0] }
         if !back.isEmpty { parts.append(back.joined(separator: ", ") + " artık sığıyor.") }
         return parts.joined(separator: " ")
     }
