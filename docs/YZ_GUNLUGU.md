@@ -89,3 +89,6 @@ Kullanılan araç: Claude (Anthropic), sohbet ve kod yazma asistanı olarak.
   önceki plana en çok benzeyen seçilir (diğer eşyalar yerinde kalır). Uygulama ne değiştiğini söyler, geri alınabilir.
   Test: tests/test_alternatives.py.
 - Yapılmayanlar (raporda gelecek çalışma): sedanda dar bagaj ağzı, eğik kapak/koltuk, taban altı bölme.
+- 11.12: "Bu bagajda olmalı" (Enes'in önerisi): plandan sonra sığmayan eşyanın kartındaki düğmeyle eşya öncelikli
+  yapılıp yeniden planlanır; listede de "Mutlaka bagaja" işaretlenir. Uygulama sonucu söyler ("artık bagajda; yerine
+  dışarıda kalan: …" ya da "öncelikli yapıldı ama yine sığmadı").

@@ -17,6 +17,7 @@ import UIKit
 struct PlanView: View {
     @State private var plan: PackPlan
     private let items: [PackItem]                                         // yeniden planlama için (9.12)
+    private let onMustFit: ((String) -> Void)?                            // "bu bagajda olmalı" listeye de yazılsın
     @State private var options: [PackPlan]                                // önerilen + alternatifler
     @State private var selected: Int = 0
     @State private var guidance: [String: ItemGuidance] = [:]             // kullanıcının yönlendirmeleri
@@ -35,8 +36,9 @@ struct PlanView: View {
     @State private var picked: Int? = nil                                 // dokunulan eşya (üstünde ad balonu)
     @State private var loading = false                                    // yükleme modu (tam ekran)
 
-    init(plan: PackPlan, items: [PackItem] = []) {
+    init(plan: PackPlan, items: [PackItem] = [], onMustFit: ((String) -> Void)? = nil) {
         self.items = items
+        self.onMustFit = onMustFit
         var main = plan
         main.alternatives = []
         _plan = State(initialValue: main)
@@ -301,13 +303,15 @@ struct PlanView: View {
             if !plan.unplaced.isEmpty {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
-                        ForEach(plan.unplaced, id: \.self) { name in
+                        ForEach(plan.unplaced.indices, id: \.self) { i in
+                            let name = plan.unplaced[i]
                             suggestionCard(name: name,
-                                           suggestion: plan.suggestions.first { $0.itemName == name })
+                                           suggestion: plan.suggestions.first { $0.itemName == name },
+                                           itemId: plan.unplacedIds.indices.contains(i) ? plan.unplacedIds[i] : nil)
                         }
                     }
                 }
-                .frame(maxHeight: 170)
+                .frame(maxHeight: 200)
             }
         }
         .padding()
@@ -410,6 +414,17 @@ struct PlanView: View {
         Task { await replan(with: next, focus: b.name) }
     }
 
+    /// Sığmayan eşya "bu bagajda olmalı": öncelikli yapılıp yeniden planlanır; gerekirse başka eşya dışarıda kalır
+    private func mustFit(_ id: String, _ name: String) {
+        var g = guidance[id] ?? ItemGuidance()
+        g.mustFit = true
+        g.notes.append("mutlaka bagajda")
+        var next = guidance
+        next[id] = g
+        onMustFit?(id)
+        Task { await replan(with: next, focus: name, mustFit: true) }
+    }
+
     private func clearGuidance(_ id: String) {
         var next = guidance
         next[id] = nil
@@ -428,7 +443,7 @@ struct PlanView: View {
 
     /// Yönlendirmelerle yeniden planlar; diğer eşyalar mümkün olduğunca yerinde kalır (sunucu önceki plana en
     /// benzeyeni seçer). Sonra ne değiştiği kısaca söylenir.
-    private func replan(with next: [String: ItemGuidance], focus: String?) async {
+    private func replan(with next: [String: ItemGuidance], focus: String?, mustFit: Bool = false) async {
         guard let svc = PackService(address: serverAddress) else { return }
         replanning = true
         defer { replanning = false }
@@ -442,7 +457,7 @@ struct PlanView: View {
             options = [main] + new.alternatives
             selected = 0
             load(main)
-            changeNote = Self.describeChange(from: old, to: main, focus: focus)
+            changeNote = Self.describeChange(from: old, to: main, focus: focus, mustFit: mustFit)
         } catch {
             replanError = error.localizedDescription
         }
@@ -474,7 +489,7 @@ struct PlanView: View {
     }
 
     /// "Market kolisi öne alındı. 2 eşyanın yeri değişti. Ayakkabı kutusu artık sığmıyor."
-    static func describeChange(from old: PackPlan, to new: PackPlan, focus: String?) -> String {
+    static func describeChange(from old: PackPlan, to new: PackPlan, focus: String?, mustFit: Bool = false) -> String {
         func centers(_ p: PackPlan) -> [String: (Double, Double, Double)] {
             var d: [String: (Double, Double, Double)] = [:]
             for b in p.boxes { if let id = b.itemId { d[id] = (b.x + b.dx / 2, b.y + b.dy / 2, b.z + b.dz / 2) } }
@@ -488,7 +503,11 @@ struct PlanView: View {
             }
         }
         var parts: [String] = []
-        if let f = focus {
+        if let f = focus, mustFit {
+            parts.append(new.unplaced.contains(f)
+                         ? "\(f) öncelikli yapıldı ama yine sığmadı: bu bagaja göre çok büyük olabilir."
+                         : "\(f) artık bagajda.")
+        } else if let f = focus {
             if new.cabin.contains(where: { $0.itemName == f }) {
                 parts.append("\(f) kabine alındı.")
             } else if new.unplaced.contains(f) {
@@ -499,19 +518,37 @@ struct PlanView: View {
         }
         parts.append(moved == 0 ? "Başka eşyanın yeri değişmedi." : "\(moved) eşyanın yeri değişti.")
         let newly = new.unplaced.filter { !old.unplaced.contains($0) && $0 != focus }
-        if !newly.isEmpty { parts.append(newly.joined(separator: ", ") + " artık sığmıyor.") }
-        let back = old.unplaced.filter { !new.unplaced.contains($0) }
+        if !newly.isEmpty {
+            parts.append(mustFit ? "Yerine dışarıda kalan: " + newly.joined(separator: ", ") + "."
+                                 : newly.joined(separator: ", ") + " artık sığmıyor.")
+        }
+        let back = old.unplaced.filter { !new.unplaced.contains($0) && $0 != focus }
         if !back.isEmpty { parts.append(back.joined(separator: ", ") + " artık sığıyor.") }
         return parts.joined(separator: " ")
     }
 
     // MARK: - Öneri kartı (H6)
 
-    private func suggestionCard(name: String, suggestion: PlanSuggestion?) -> some View {
+    private func suggestionCard(name: String, suggestion: PlanSuggestion?, itemId: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("\(name) bagaja sığmadı", systemImage: "exclamationmark.triangle.fill")
-                .font(.subheadline.bold())
-                .foregroundStyle(.orange)
+            HStack(alignment: .firstTextBaseline) {
+                Label("\(name) bagaja sığmadı", systemImage: "exclamationmark.triangle.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.orange)
+                Spacer(minLength: 6)
+                if canReplan, let id = itemId, guidance[id]?.mustFit != true {
+                    Button {
+                        mustFit(id, name)
+                    } label: {
+                        Label("Bu bagajda olmalı", systemImage: "pin.fill")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                    .tint(.orange)
+                    .disabled(replanning)
+                }
+            }
             if let place = suggestion?.cabinPlace {
                 Label("Kabinde: \(place)", systemImage: "car.side")
                     .font(.caption)

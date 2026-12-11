@@ -145,6 +145,7 @@ struct PackPlan: Codable, Equatable {
     var boxes: [PlannedBox]
     var unplaced: [String]
     var volumeUtilization: Double
+    var unplacedIds: [String] = []    // sığmayanların kimlikleri (unplaced ile aynı sırada)
     var suggestions: [PlanSuggestion] = []
     var computeMs: Double? = nil      // servisin hesaplama süresi (H2)
     var roundTripMs: Double? = nil    // telefondan bakıldığında toplam süre (ağ dahil)
@@ -160,6 +161,7 @@ struct ItemGuidance: Equatable {
     var zone: [Zone] = []
     var avoid: [[Double]] = []        // [x, y, z, dx, dy, dz]
     var cabin = false
+    var mustFit = false               // "bu bagajda olmalı": öncelikli yapılır (11.12)
     var notes: [String] = []          // kullanıcıya gösterilen açıklamalar ("daha öne")
 }
 

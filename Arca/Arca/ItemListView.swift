@@ -107,7 +107,15 @@ struct ItemListView: View {
             }
             .sheet(isPresented: $showSettings) { SettingsView() }
             .navigationDestination(isPresented: $showPlan) {
-                if let p = planResult { PlanView(plan: p, items: store.items) }
+                if let p = planResult {
+                    PlanView(plan: p, items: store.items) { id in
+                        // "bu bagajda olmalı" → listede de "Mutlaka bagaja" işaretlensin (sonraki planlarda da geçerli)
+                        if var it = store.items.first(where: { $0.id.uuidString == id }), !it.oncelikli {
+                            it.oncelikli = true
+                            store.update(it)
+                        }
+                    }
+                }
             }
             .alert("Plan oluşturulamadı", isPresented: Binding(get: { errorMessage != nil },
                                                                set: { if !$0 { errorMessage = nil } })) {

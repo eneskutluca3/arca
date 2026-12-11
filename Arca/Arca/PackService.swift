@@ -231,7 +231,8 @@ struct PackService {
         struct Item: Encodable {
             let id, name: String
             let w, d, h, weight: Double
-            let fragile, upright, priority, soft: Bool
+            let fragile, upright, soft: Bool
+            var priority: Bool
             let top_load: String          // kırılganın üstüne: none | light | any ("" = kırılgan değil)
             let access: Bool              // kapağa yakın, kolay ulaşılsın
             var zone: [Zone] = []         // kullanıcı yönlendirmesi (9.12)
@@ -286,6 +287,7 @@ struct PackService {
             r.items[k].zone = g.zone.map { .init(axis: $0.axis, lo: $0.lo, hi: $0.hi) }
             r.items[k].avoid = g.avoid
             r.items[k].cabin = g.cabin
+            if g.mustFit { r.items[k].priority = true }   // "bu bagajda olmalı"
         }
         r.alternatives = alternatives
         if let previous {
@@ -344,6 +346,7 @@ struct PackService {
             let un = a.unplaced.map(\.name)
             // sığmayanlar için öneri ana plandan (kabindeki yer eşyaya bağlı, plana değil)
             return PackPlan(trunk: trunk, boxes: boxes(a.placements), unplaced: un, volumeUtilization: a.volumeUtilization,
+                            unplacedIds: a.unplaced.map(\.itemId),
                             suggestions: mainSuggestions.filter { un.contains($0.itemName) }
                                 .map { PlanSuggestion(itemName: $0.itemName, cabinPlace: $0.cabinPlace, removals: []) },
                             computeMs: r.elapsedMs, label: a.label, cabin: cabin)
@@ -353,6 +356,7 @@ struct PackService {
             boxes: boxes(r.placements),
             unplaced: r.unplaced.map(\.name),
             volumeUtilization: r.volumeUtilization,
+            unplacedIds: r.unplaced.map(\.itemId),
             suggestions: (r.suggestions ?? []).map { s in
                 PlanSuggestion(itemName: s.itemName, cabinPlace: s.cabinPlace,
                                removals: s.removals.map { .init(removeNames: $0.removeNames,
