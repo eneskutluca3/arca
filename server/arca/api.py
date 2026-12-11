@@ -169,7 +169,9 @@ def _log_last_request(req, result) -> None:
 def pack(req: PackRequest) -> PackResponse:
     trunk = Trunk(req.trunk.name, req.trunk.W, req.trunk.D, req.trunk.H,
                   tuple(Box(o.x, o.y, o.z, o.dx, o.dy, o.dz) for o in req.trunk.obstacles))
-    all_items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright, i.priority, i.soft, i.top_load,
+    # Kullanıcının yönlendirdiği eşya (zone/avoid) öncelikli sayılır: amaç onu TAŞIMAK, yerine başka eşya sığdırmak değil
+    all_items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright,
+                      i.priority or bool(i.zone) or bool(i.avoid), i.soft, i.top_load,
                       i.access, tuple((str(a), float(lo), float(hi)) for a, lo, hi in i.zone),
                       tuple(Box(*b) for b in i.avoid if len(b) == 6)) for i in req.items]
     cabin_ids = {i.id for i in req.items if i.cabin}

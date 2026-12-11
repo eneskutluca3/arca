@@ -89,3 +89,20 @@ def test_onarim_diger_esyalari_yerinde_tutar():
     new = alt._centers(r)
     moved = [i for i in old if i != target.item.id and sum((a - b) ** 2 for a, b in zip(old[i], new[i])) ** 0.5 > 1]
     assert len(moved) <= 1                                 # en fazla üstündeki eşya da yer değiştirir
+
+
+def test_yonlendirilen_esya_disari_atilmaz(monkeypatch):
+    # sıkışık bagaj: yönlendirilen eşya yerine daha büyük bir eşya sığdırılmamalı
+    monkeypatch.setenv("ARCA_NO_LOG", "1")
+    c = TestClient(app)
+    items = [{"id": str(i), "name": n, "w": w, "d": d, "h": h, "weight": kg} for i, (n, w, d, h, kg) in enumerate(SPEC)]
+    items.append({"id": "x", "name": "Ek koli", "w": 40, "d": 30, "h": 30, "weight": 6})
+    body = {"trunk": {"name": "Duster", "W": 100, "D": 66.5, "H": 70.6, "obstacles": []}, "items": items, "time_limit": 0.6}
+    r = c.post("/pack", json=body).json()
+    placed = {p["item_id"]: p for p in r["placements"]}
+    p = placed.get("3")                                         # Market kolisi
+    if p is None:
+        return
+    items[3]["avoid"] = [[p["x"], p["y"], p["z"], p["dx"], p["dy"], p["dz"]]]
+    r2 = c.post("/pack", json=body).json()
+    assert "3" in {q["item_id"] for q in r2["placements"]} or len(r2["placements"]) < len(r["placements"])
