@@ -85,19 +85,23 @@ def naturalness(r: PackingResult, trunk_height: float | None = None) -> float:
 
 def objective(r: PackingResult, total_volume: float | None = None,
               priority_volume: float | None = None,
-              trunk_height: float | None = None) -> tuple[float, float, float]:
+              trunk_height: float | None = None) -> tuple[float, float, float, float]:
+    """(öncelikli hacim, SERT eşya hacmi, şekil alabilen eşya hacmi, doğallık) — sözlük sırasıyla karşılaştırılır:
+    şekil alabilen eşya (poşet, yorgan…) hiçbir zaman sert bir eşyanın yerini almaz (11.12)."""
     pv = sum(p.box.volume for p in r.placements if p.item.priority)
-    v = r.placed_volume
+    dv = sum(p.box.volume for p in r.placements if p.item.deformable)
+    v = r.placed_volume - dv
     if total_volume:
         v /= total_volume
+        dv /= total_volume
     if priority_volume:
         pv /= priority_volume
-    return (round(pv, 9), round(v, 9), round(naturalness(r, trunk_height), 9))
+    return (round(pv, 9), round(v, 9), round(dv, 9), round(naturalness(r, trunk_height), 9))
 
 
-def _scalar(val: tuple[float, float, float], has_priority: bool) -> float:
-    # hacmin her %1'i, doğallığın tamamından (0–1 → en fazla 0,005) daha değerli
-    return (2 * val[0] if has_priority else 0.0) + val[1] + 0.005 * val[2]
+def _scalar(val: tuple[float, ...], has_priority: bool) -> float:
+    # hacmin her %1'i, doğallığın tamamından (0–1 → en fazla 0,005) daha değerli; şekil alabilen eşya yarı değerde
+    return (2 * val[0] if has_priority else 0.0) + val[1] + 0.5 * val[2] + 0.005 * val[3]
 
 
 def _flattest(it: Item) -> int:

@@ -65,6 +65,7 @@ struct PackItem: Identifiable, Codable, Equatable {
     var oncelik: Bool?          // "mutlaka bagaja" (eski kayıtlarda yok → nil = hayır)
     var yumusak: Bool?          // çanta vb.: üstüne kutu/bavul konmaz (eski kayıtlarda yok → nil = hayır)
     var erisim: Bool?           // kapağa yakın, kolay ulaşılsın: önü ve üstü boş kalır (nil = hayır)
+    var sekilAlir: Bool?        // şekil alabilir (poşet, yorgan…); nil → adına göre (11.12)
     var source: MeasureSource = .manual
     var createdAt = Date()
 
@@ -82,6 +83,20 @@ struct PackItem: Identifiable, Codable, Equatable {
     var ustYukEtkin: TopLoad {
         get { ustYuk ?? TopLoad.defaultFor(name: name) }
         set { ustYuk = newValue }
+    }
+
+    /// Şekil alabilir mi? Kullanıcı seçmediyse adına göre: poşet, torba, yorgan, mont, battaniye, kıyafet…
+    var sekilAlirEtkin: Bool {
+        get { sekilAlir ?? PackItem.looksDeformable(name) }
+        set { sekilAlir = newValue }
+    }
+
+    static let deformableWords = ["poşet", "torba", "yorgan", "mont", "battaniye", "uyku tulumu", "kıyafet",
+                                  "çamaşır", "yastık", "havlu", "nevresim", "kaban", "file"]
+
+    static func looksDeformable(_ name: String) -> Bool {
+        let n = " " + name.lowercased(with: Locale(identifier: "tr_TR")) + " "
+        return deformableWords.contains { n.contains($0) }
     }
 
     var erisimli: Bool {

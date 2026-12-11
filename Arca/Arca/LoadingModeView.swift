@@ -289,7 +289,9 @@ extension PackPlan {
         let cx = b.x + b.dx / 2
         let side: String = cx < t.W * 0.35 ? "sol tarafa" : (cx > t.W * 0.65 ? "sağ tarafa" : "ortaya")
         let level: String = b.z < 1 ? "tabana" : String(format: "%.0f cm yükseğe, alttakinin üstüne", b.z)
-        let squeeze: String = (b.squeezed == true) ? " · biraz bastırarak (sıkıştırarak) yerleştirin" : ""
+        let squeeze: String = (b.reshaped == true)
+            ? String(format: " · şekil vererek %.0f × %.0f × %.0f cm'lik boşluğa yerleştirin", b.dx, b.dy, b.dz)
+            : ((b.squeezed == true) ? " · biraz bastırarak (sıkıştırarak) yerleştirin" : "")
         let s = "\(depth), \(side), \(level)" + squeeze
         return s.prefix(1).uppercased() + s.dropFirst()
     }

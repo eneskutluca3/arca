@@ -73,6 +73,7 @@ class ItemIn(BaseModel):
     zone: list[tuple[str, float, float]] = Field(default=[], description="(eksen, alt, üst): x/y merkez, z taban, cm")
     avoid: list[list[float]] = Field(default=[], description="kaçınılacak konumlar [x, y, z, dx, dy, dz]")
     cabin: bool = False      # kullanıcı "bagaja koyma, kabine alıyorum" dedi
+    deformable: bool = False # şekil alabilir (poşet, yorgan…) — 11.12
 
 
 class PackRequest(BaseModel):
@@ -97,6 +98,7 @@ class PlacementOut(BaseModel):
     dy: float
     dz: float
     squeezed: bool = False   # yumuşak eşya sıkıştırılarak konuldu (yükseklik en fazla %20 az)
+    reshaped: bool = False   # şekil alabilen eşya başka bir biçimde (hacim aynı) konuldu
 
 
 class UnplacedOut(BaseModel):
@@ -173,7 +175,7 @@ def pack(req: PackRequest) -> PackResponse:
     all_items = [Item(i.id, i.name, i.w, i.d, i.h, i.weight, i.fragile, i.upright,
                       i.priority or bool(i.zone) or bool(i.avoid), i.soft, i.top_load,
                       i.access, tuple((str(a), float(lo), float(hi)) for a, lo, hi in i.zone),
-                      tuple(Box(*b) for b in i.avoid if len(b) == 6)) for i in req.items]
+                      tuple(Box(*b) for b in i.avoid if len(b) == 6), i.deformable) for i in req.items]
     cabin_ids = {i.id for i in req.items if i.cabin}
     items = [it for it in all_items if it.id not in cabin_ids]
     # Zor (çok dolu) bagajda süre sığdırmaya harcanır; her şey sığınca en fazla 0,5 s doğallaştırılır.
@@ -213,7 +215,8 @@ def pack(req: PackRequest) -> PackResponse:
         placements=[PlacementOut(step=p.step, item_id=p.item.id, name=p.item.name,
                                  x=p.box.x, y=p.box.y, z=p.box.z,
                                  dx=p.box.dx, dy=p.box.dy, dz=p.box.dz,
-                                 squeezed=p.item.is_squeezed(p.box.dx, p.box.dy, p.box.dz))
+                                 squeezed=p.item.is_squeezed(p.box.dx, p.box.dy, p.box.dz),
+                                 reshaped=p.item.is_reshaped(p.box.dx, p.box.dy, p.box.dz))
                     for p in result.placements],
         unplaced=[UnplacedOut(item_id=u.id, name=u.name) for u in result.unplaced],
         volume_utilization=result.volume_utilization(trunk),
@@ -236,7 +239,8 @@ def pack(req: PackRequest) -> PackResponse:
 def _placements_out(r) -> list[PlacementOut]:
     return [PlacementOut(step=p.step, item_id=p.item.id, name=p.item.name, x=p.box.x, y=p.box.y, z=p.box.z,
                          dx=p.box.dx, dy=p.box.dy, dz=p.box.dz,
-                         squeezed=p.item.is_squeezed(p.box.dx, p.box.dy, p.box.dz)) for p in r.placements]
+                         squeezed=p.item.is_squeezed(p.box.dx, p.box.dy, p.box.dz),
+                         reshaped=p.item.is_reshaped(p.box.dx, p.box.dy, p.box.dz)) for p in r.placements]
 
 
 # ---------- Topluluk araç listesi (3.12) ----------

@@ -92,3 +92,9 @@ Kullanılan araç: Claude (Anthropic), sohbet ve kod yazma asistanı olarak.
 - 11.12: "Bu bagajda olmalı" (Enes'in önerisi): plandan sonra sığmayan eşyanın kartındaki düğmeyle eşya öncelikli
   yapılıp yeniden planlanır; listede de "Mutlaka bagaja" işaretlenir. Uygulama sonucu söyler ("artık bagajda; yerine
   dışarıda kalan: …" ya da "öncelikli yapıldı ama yine sığmadı").
+- 11.12: Şekil alabilen eşya (Enes'in önerisi: "poşetin şekli kolayca değişir, büyük etkisi olmamalı"): poşet, torba,
+  yorgan, mont… adından otomatik (formdan değiştirilebilir). Amaç fonksiyonu sözlük sırası: (öncelikli hacim, SERT
+  eşya hacmi, şekil alabilen hacim, doğallık) → poşet hiçbir zaman bir bavulun yerini almaz. Şekil alabilen eşya
+  hacmi korunarak 11 biçimde (taban a·b katı, yükseklik 1/(a·b); kenar 0,55–1,7 katı) son boşluklara girer; sırada
+  sona konur. Planda "Şekil vererek koyun" işareti, yükleme modunda boşluğun ölçüsü söylenir. Test:
+  tests/test_deformable.py (60×50×18'lik boşluğa 40×25×30'luk poşet yassılaşarak girer).

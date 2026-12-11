@@ -53,6 +53,13 @@ class Box:
 # yön, normal yönlerin ARDINDAN aday olur; amaç fonksiyonu yerleşen kutu hacmini saydığı için arama
 # sıkıştırmayı ancak gerektiğinde (aksi hâlde bir eşya dışarıda kalacaksa) seçer.
 SQUEEZE = 0.8
+
+# Şekil alabilen eşya (11.12, Enes'in önerisi): market poşeti, torba, yorgan, mont… Şekli kolayca değişir; bu yüzden
+#  (1) önce sert eşyalar sığdırılır — şekil alabilen eşya hiçbir zaman bir bavulun yerini almaz (amaç fonksiyonu),
+#  (2) en sona kalan boşluklara, HACMİ KORUNARAK başka biçimlerde girebilir: yassılaşır, uzar, kısalır.
+# Biçimler: taban kenarları a, b katına çıkar, yükseklik 1/(a·b) katına iner (hacim aynı). Kenar 0,55–1,7 katı arası.
+SHAPES = ((1.3, 1.3), (1.6, 1.0), (1.0, 1.6), (1.4, 0.7), (0.7, 1.4), (1.2, 1.2), (0.8, 0.8), (1.25, 0.8),
+          (0.8, 1.25), (1.5, 1.2), (1.2, 1.5))
 FLAT_RATIO = 0.6     # kırılgan eşya bu orandan inceyse yalnız düz yatar (laptop 8/30 = 0,27)
 
 # Kırılgan eşyanın üstüne ne konabilir (3.12, Enes'in önerisi)? Kırılganlık tek tip değil:
@@ -83,6 +90,7 @@ class Item:
     # Kullanıcının plandan sonra verdiği yönlendirme (9.12, "bunun yeri burası olmasın"):
     zone: tuple = ()        # ((eksen, alt, üst), ...): eksen "x"/"y" eşyanın MERKEZİ, "z" TABANI için sınır (cm)
     avoid: tuple = ()       # (Box, ...): "bu konuma koyma" — bu kutularla hacminin %30'undan fazla örtüşemez
+    deformable: bool = False  # şekil alabilir (poşet, yorgan…): son boşluklara biçim değiştirerek girer (11.12)
 
     @property
     def is_light(self) -> bool:
@@ -138,8 +146,29 @@ class Item:
         return out
 
     def is_squeezed(self, dx: float, dy: float, dz: float) -> bool:
-        """Bu kutu boyutları eşyanın sıkıştırılmış hâli mi? (Yalnız sıkıştırma hacmi değiştirir.)"""
-        return abs(dx * dy * dz - self.volume) > 1e-6 * max(1.0, self.volume)
+        """Bu kutu boyutları eşyanın sıkıştırılmış hâli mi? (Yalnız sıkıştırma hacmi belirgin azaltır;
+        şekil değiştirmede hacim aynı kalır, yuvarlama farkı sayılmaz.)"""
+        return dx * dy * dz < 0.97 * self.volume
+
+    def is_reshaped(self, dx: float, dy: float, dz: float) -> bool:
+        """Şekil alabilen eşya kendi ölçülerinden farklı bir biçimde mi konuldu?"""
+        if not self.deformable:
+            return False
+        a, b = sorted((dx, dy, dz)), sorted((self.w, self.d, self.h))
+        return any(abs(x - y) > 0.03 * y for x, y in zip(a, b))
+
+    def shape_variants(self) -> list[tuple[float, float, float]]:
+        """Şekil alabilen eşyanın hacmi korunarak alabileceği biçimler (yükseklik dikey; taban iki yönde)."""
+        out = []
+        for a, b in SHAPES:
+            c = 1 / (a * b)
+            if not 0.55 <= c <= 1.7:
+                continue
+            for w, d in ((self.w, self.d), (self.d, self.w)):
+                v = (round(w * a, 1), round(d * b, 1), round(self.h * c, 1))
+                if min(v) >= 5:
+                    out.append(v)
+        return out
 
     def orientations(self) -> list[tuple[float, float, float]]:
         """İzin verilen yönler (dx, dy, dz).
@@ -147,7 +176,10 @@ class Item:
         diğerleri 6 farklı yönde konabilir. Sıkıştırılabilir (yumuşak) eşyada her yönün
         yüksekliği %20 ezilmiş bir kopyası da eklenir (önce normal yönler gelir)."""
         out = self.base_orientations()
-        if self.squeezable:
+        if self.deformable and not self.fragile and not self.upright:
+            seen = set(out)
+            out = out + [v for v in self.shape_variants() if not (v in seen or seen.add(v))]
+        elif self.squeezable:
             out = out + [(a, b, round(c * SQUEEZE, 3)) for (a, b, c) in out]
         return out
 

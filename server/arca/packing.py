@@ -230,7 +230,8 @@ def _new_extreme_points(b: Box, solids: Sequence[Box]) -> list[tuple[float, floa
 
 def default_order(items: Sequence[Item]) -> list[Item]:
     """Başlangıç sırası: öncelikliler önce; kırılganlar ve yumuşaklar (çanta) sona; ağırdan hafife; büyükten küçüğe."""
-    return sorted(items, key=lambda it: (not it.priority, it.access, it.fragile, it.soft, -it.weight, -it.volume, it.id))
+    return sorted(items, key=lambda it: (not it.priority, it.deformable, it.access, it.fragile, it.soft, -it.weight,
+                                         -it.volume, it.id))
 
 
 MERITS = ("zyx", "yzx", "top")

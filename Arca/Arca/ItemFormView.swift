@@ -61,6 +61,12 @@ struct ItemFormView: View {
                     }
                     Toggle("Dik durmalı (yatırılamaz)", isOn: $item.dikDurmali)
                     Toggle("Yumuşak (çanta vb. - üstüne kutu konmaz)", isOn: $item.yumusakMi)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Toggle("Şekil alabilir (poşet, yorgan, mont…)", isOn: $item.sekilAlirEtkin)
+                        Text("Önce sert eşyalar sığdırılır; bu eşya kalan boşluğa yassılaşarak ya da uzayarak girer, hiçbir zaman bir bavulun yerini almaz.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     Toggle("Mutlaka bagaja (öncelikli)", isOn: $item.oncelikli)
                     VStack(alignment: .leading, spacing: 2) {
                         Toggle("Kapağa yakın (kolay ulaşılsın)", isOn: $item.erisimli)

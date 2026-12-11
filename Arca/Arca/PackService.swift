@@ -239,6 +239,7 @@ struct PackService {
             var zone: [Zone] = []         // kullanıcı yönlendirmesi (9.12)
             var avoid: [[Double]] = []
             var cabin = false
+            var deformable = false        // şekil alabilir (11.12)
         }
         /// ["y", alt, üst] olarak kodlanır (sunucu: (eksen, alt, üst))
         struct Zone: Encodable {
@@ -283,6 +284,9 @@ struct PackService {
             },
             time_limit: timeLimit,
             suggestions: true)
+        for (k, it) in items.enumerated() where it.sekilAlirEtkin && !(it.kirilgan || looksFragile(it.name)) {
+            r.items[k].deformable = true
+        }
         for k in r.items.indices {
             guard let g = guidance[r.items[k].id] else { continue }
             r.items[k].zone = g.zone.map { .init(axis: $0.axis, lo: $0.lo, hi: $0.hi) }
@@ -303,6 +307,7 @@ struct PackService {
         struct Placement: Decodable {
             let step: Int; let itemId: String; let name: String; let x, y, z, dx, dy, dz: Double
             let squeezed: Bool?           // yumuşak eşya sıkıştırılarak konuldu
+            let reshaped: Bool?           // şekil alabilen eşya başka biçimde konuldu (11.12)
         }
         struct Unplaced: Decodable { let itemId: String; let name: String }
         struct Removal: Decodable { let removeNames: [String]; let removedVolumeL: Double; let removedCabinPlace: [String?] }
@@ -331,6 +336,7 @@ struct PackService {
                                   dx: p.dx, dy: p.dy, dz: p.dz, fragile: fragileIds.contains(p.itemId),
                                   topLoad: fragileIds.contains(p.itemId) ? it?.ustYukEtkin.rawValue : nil,
                                   squeezed: p.squeezed,
+                                  reshaped: p.reshaped,
                                   upright: it?.dikDurmali, soft: it?.yumusakMi,
                                   heavy: it.map { $0.agirlik >= 15 }, priority: it?.oncelikli,
                                   access: it?.erisimli, itemId: p.itemId)
