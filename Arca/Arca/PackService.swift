@@ -231,8 +231,9 @@ struct PackService {
         struct Item: Encodable {
             let id, name: String
             let w, d, h, weight: Double
-            let fragile, upright, soft: Bool
-            var priority: Bool
+            let fragile, upright: Bool
+            var priority: Bool            // "bu bagajda olmalı" ile sonradan true yapılabilir
+            let soft: Bool
             let top_load: String          // kırılganın üstüne: none | light | any ("" = kırılgan değil)
             let access: Bool              // kapağa yakın, kolay ulaşılsın
             var zone: [Zone] = []         // kullanıcı yönlendirmesi (9.12)
