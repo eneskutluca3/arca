@@ -94,8 +94,8 @@ struct PackService {
 
     /// Hata mesajına eklenen kısa teknik ayrıntı (ekran görüntüsünden sorunu anlamak için)
     static func detail(_ error: Error) -> String {
-        if let u = error as? URLError { return " — hata \(u.errorCode): \(u.localizedDescription)" }
-        return " — \(error.localizedDescription)"
+        if let u = error as? URLError { return " - hata \(u.errorCode): \(u.localizedDescription)" }
+        return " - \(error.localizedDescription)"
     }
 
     private func request(_ path: String) -> URLRequest {

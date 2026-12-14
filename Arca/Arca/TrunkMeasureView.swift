@@ -44,9 +44,9 @@ extension Geometry {
     /// Makul değilse kullanıcı uyarılır (yine de kaydedebilir).
     static func trunkWarnings(_ d: TrunkDimensions) -> [String] {
         var w: [String] = []
-        if !(80...140).contains(d.genislik) { w.append("Genişlik beklenen aralığın (80–140 cm) dışında.") }
-        if !(40...160).contains(d.uzunluk) { w.append("Uzunluk beklenen aralığın (40–160 cm) dışında.") }
-        if !(30...100).contains(d.yukseklik) { w.append("Yükseklik beklenen aralığın (30–100 cm) dışında.") }
+        if !(80...140).contains(d.genislik) { w.append("Genişlik beklenen aralığın (80-140 cm) dışında.") }
+        if !(40...160).contains(d.uzunluk) { w.append("Uzunluk beklenen aralığın (40-160 cm) dışında.") }
+        if !(30...100).contains(d.yukseklik) { w.append("Yükseklik beklenen aralığın (30-100 cm) dışında.") }
         return w
     }
 }

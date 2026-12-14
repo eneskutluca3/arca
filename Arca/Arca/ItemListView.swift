@@ -274,7 +274,7 @@ struct ItemListView: View {
             if !store.items.isEmpty {
                 VStack(spacing: 6) {
                     HStack {
-                        Text(fillRatio > 1.0 ? "Eşyalar bagajdan büyük – bazıları sığmayabilir"
+                        Text(fillRatio > 1.0 ? "Eşyalar bagajdan büyük - bazıları sığmayabilir"
                                              : "Eşyalar bagajın %\(Int((fillRatio * 100).rounded())) kadarı")
                             .font(.caption.weight(.medium))
                             .foregroundStyle(fillRatio > 1.0 ? .red : .secondary)

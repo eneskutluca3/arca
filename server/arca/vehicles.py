@@ -125,7 +125,7 @@ def validate(vehicles: list[Vehicle]) -> list[str]:
         for alan, (lo, hi) in ARALIK.items():
             val = getattr(v, alan)
             if not lo <= val <= hi:
-                errors.append(f"{p} {alan}={val} makul aralığın ({lo}–{hi}) dışında")
+                errors.append(f"{p} {alan}={val} makul aralığın ({lo}-{hi}) dışında")
         if v.yukseklik_tanimi == "hacimden_tahmin":
             if v.hacim_l is None:
                 errors.append(f"{p} hacimden tahmin için hacim gerekli")
