@@ -9,7 +9,7 @@
 //    2,0–2,8 s  bagaj kapağı menteşesi etrafında yukarı döner; içerideki eşyalar (yerinde, hareketsiz) görünür
 //    2,8–3,6 s  açık bagaj oturur, arkada hafif ışık halesi, üstünden bir kez yumuşak yansıma geçer
 //    3,6–5,0 s  altta açık mavi–beyaz dönen yükleme halkası
-//  Görseller aynı 1800 px çerçevede hizalı: SplashAcik (açık), KapaliAraba, KapaliKapak (yalnız kapak).
+//  Görseller aynı 1800 px çerçevede hizalı: KapaliAraba, KapaliKapak, AcikGovde (kapaksız), AcikKapak.
 //  "Hareketi azalt" açıksa yalnızca kısa bir solma yapılır.
 //
 
@@ -69,9 +69,9 @@ struct SplashView: View {
     @State private var logoSolid = false
     @State private var carIn = false
     @State private var lightsOn = false
-    @State private var hatchAngle: Double = 0     // kapalı kapağın dönüşü (derece)
-    @State private var hatchGone = false          // dönen kapak katmanı kayboldu
-    @State private var closedGone = false         // kapalı araba yerini açık arabaya bıraktı
+    @State private var hatchAngle: Double = 0     // kapalı kapağın dönüşü (derece): 0 → 90 (bize doğru, yukarı)
+    @State private var openAngle: Double = -90    // açık kapağın dönüşü: -90 (yatay) → 0 (tavanın üstünde)
+    @State private var closedGone = false         // kapalı araba yerini açık gövdeye bıraktı
     @State private var shine: CGFloat = -1      // yansıma bandının konumu (-1 → 1)
     @State private var halo = false
     @State private var loaderIn = false
@@ -187,17 +187,22 @@ struct SplashView: View {
                 .offset(y: w * 0.08)
 
             ZStack {
-                // açık bagaj (eşyalar içeride, hareketsiz)
-                Image("SplashAcik").resizable().scaledToFit()
+                // açık gövde (kapaksız; eşyalar içeride, hareketsiz)
+                Image("AcikGovde").resizable().scaledToFit()
                     .opacity(closedGone ? 1 : 0)
                 // kapalı araba
                 Image("KapaliAraba").resizable().scaledToFit()
                     .opacity(closedGone ? 0 : 1)
-                // menteşesi (tavan) etrafında yukarı dönen kapak
+                // kapalı kapak: tavandaki menteşe etrafında bize doğru döner, 90°'de görünmez olur
                 Image("KapaliKapak").resizable().scaledToFit()
                     .rotation3DEffect(.degrees(hatchAngle), axis: (x: 1, y: 0, z: 0),
                                       anchor: UnitPoint(x: 0.5, y: Self.p(0.3263)), perspective: 0.45)
-                    .opacity(hatchGone ? 0 : 1)
+                    .opacity(hatchAngle < 89 ? 1 : 0)
+                // açık kapak: aynı menteşeden dönmeye devam edip tavanın üstüne kalkar ve hafifçe yaylanarak oturur
+                Image("AcikKapak").resizable().scaledToFit()
+                    .rotation3DEffect(.degrees(openAngle), axis: (x: 1, y: 0, z: 0),
+                                      anchor: UnitPoint(x: 0.5, y: Self.p(0.328)), perspective: 0.45)
+                    .opacity(openAngle > -89 ? 1 : 0)
                 // stop lambalarının ışıması
                 ForEach([CGPoint(x: Self.p(0.198), y: Self.p(0.562)), CGPoint(x: Self.p(0.797), y: Self.p(0.562))],
                         id: \.x) { pt in
@@ -247,7 +252,7 @@ struct SplashView: View {
     private func run() async {
         if reduceMotion {
             bgIn = true; cornersIn = true; draw = 1; logoSolid = true; carIn = true; lightsOn = true
-            hatchGone = true; closedGone = true; halo = true
+            hatchAngle = 90; openAngle = 0; closedGone = true; halo = true
             await wait(1.0); finish(); return
         }
         withAnimation(.easeOut(duration: 0.6)) { bgIn = true }
@@ -260,13 +265,18 @@ struct SplashView: View {
         withAnimation(.spring(response: 0.8, dampingFraction: 0.9)) { carIn = true }
         withAnimation(.easeInOut(duration: 0.6).delay(0.3)) { lightsOn = true }
         await wait(0.8)                                                    // 2,0 s
-        // kapak: önce hafif bir "kilit açıldı" kıpırtısı, sonra yavaş yavaş yukarı
-        withAnimation(.easeOut(duration: 0.12)) { hatchAngle = 4 }
-        await wait(0.12)
-        withAnimation(.timingCurve(0.45, 0, 0.2, 1, duration: 0.7)) { hatchAngle = 84 }
-        withAnimation(.easeInOut(duration: 0.35).delay(0.15)) { closedGone = true }
-        withAnimation(.easeIn(duration: 0.25).delay(0.45)) { hatchGone = true }
-        await wait(0.68)                                                   // 2,8 s
+        // kilit açılır: kapak bir an hafifçe aralanır
+        withAnimation(.easeOut(duration: 0.14)) { hatchAngle = 6 }
+        await wait(0.18)
+        withAnimation(.easeInOut(duration: 0.1)) { hatchAngle = 4 }
+        await wait(0.1)
+        // kapak menteşe etrafında hızlanarak yükselir; arkasında bagajın içi görünür
+        withAnimation(.easeIn(duration: 0.12)) { closedGone = true }
+        withAnimation(.timingCurve(0.55, 0, 0.9, 0.6, duration: 0.36)) { hatchAngle = 90 }
+        await wait(0.36)
+        // aynı hareketle tavanın üstüne kalkar, amortisörlerle yumuşakça oturur
+        withAnimation(.spring(response: 0.55, dampingFraction: 0.72)) { openAngle = 0 }
+        await wait(0.6)                                                    // ~3,2 s
         withAnimation(.easeOut(duration: 0.8)) { halo = true }
         withAnimation(.easeInOut(duration: 1.0)) { shine = 1 }
         await wait(0.8)                                                    // 3,6 s
