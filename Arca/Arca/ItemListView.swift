@@ -311,6 +311,18 @@ struct ItemListView: View {
                 Image(systemName: "ellipsis.circle")
             }
         }
+        // Üst çubuğun ortasında ARCA yazısı (14.12, Enes'in tasarımı)
+        ToolbarItem(placement: .principal) {
+            Image("ArcaYazi")
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(height: 18)
+                .foregroundStyle(Color(UIColor { $0.userInterfaceStyle == .dark
+                    ? UIColor(red: 0.85, green: 0.90, blue: 0.98, alpha: 1)
+                    : UIColor(red: 0.0, green: 0.12, blue: 0.31, alpha: 1) }))
+                .accessibilityLabel("Arca")
+        }
         ToolbarItem(placement: .topBarTrailing) {
             Button { showSettings = true } label: { Image(systemName: "gearshape") }
         }
