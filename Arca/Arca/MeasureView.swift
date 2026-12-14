@@ -22,6 +22,7 @@ final class MeasureController {
         "3/4 · Bitişik kenarın ALT köşesi (BOY)",
         "4/4 · Nişangahı mavi çizgi boyunca yukarı, üst köşeye kaldırın (YÜKSEKLİK)"
     ]
+    static let plainFloor = "Zemin çok düz/desensiz, telefon tanıyamıyor. Kutunun yanına gazete, dergi ya da desenli bir örtü koyun."
     static let searching = "Zemin aranıyor: telefonu yavaşça sağa sola gezdirin. Desenli zeminde daha hızlı olur."
 
     var message = MeasureController.prompts[0]
@@ -62,18 +63,31 @@ final class MeasureController {
     ///   2) yoksa ışının çarptığı tüm yatay düzlemlerin ve tanınmış tüm yatay düzlemlerin EN ALÇAĞI
     ///      (zemin, sahnedeki en alçak yatay yüzeydir).
     private func detectFloorY() -> Float? {
-        guard let arView, let c = screenCenter else { return nil }
-        let planes = (arView.session.currentFrame?.anchors ?? []).compactMap { $0 as? ARPlaneAnchor }
-            .filter { $0.alignment == .horizontal }
-        let floors = planes.filter { $0.classification == .floor }.map { $0.transform.columns.3.y }
-        if let y = floors.min() { return y }
-        var ys: [Float] = planes.map { $0.transform.columns.3.y }
-        for target in [ARRaycastQuery.Target.existingPlaneGeometry, .estimatedPlane] {
-            ys += arView.raycast(from: c, allowing: target, alignment: .horizontal).map { $0.worldTransform.columns.3.y }
+        guard let arView, let c = screenCenter, let frame = arView.session.currentFrame else { return nil }
+        let camY = frame.camera.transform.columns.3.y
+        // Kameranın 0,3–2 m altındaki, en az ~0,1 m² büyüklüğündeki yatay düzlemler (küçük, yanlış düzlemler elenir)
+        let planes = frame.anchors.compactMap { $0 as? ARPlaneAnchor }.filter {
+            let y = $0.transform.columns.3.y
+            return $0.alignment == .horizontal && y < camY - 0.3 && y > camY - 2.0
+                && $0.planeExtent.width * $0.planeExtent.height > 0.1
         }
-        // Kamera yüksekliğinin üstündeki düzlemler (tavan, raf altı) zemin olamaz
-        if let camY = arView.session.currentFrame?.camera.transform.columns.3.y { ys = ys.filter { $0 < camY - 0.3 } }
+        if let y = planes.filter({ $0.classification == .floor }).map({ $0.transform.columns.3.y }).min() { return y }
+        var ys = planes.map { $0.transform.columns.3.y }
+        ys += arView.raycast(from: c, allowing: .existingPlaneGeometry, alignment: .horizontal)
+            .map { $0.worldTransform.columns.3.y }
+        if ys.isEmpty {    // hiç düzlem yoksa tahmini yüzey (desenli zeminde ilk saniyeler)
+            ys = arView.raycast(from: c, allowing: .estimatedPlane, alignment: .horizontal)
+                .map { $0.worldTransform.columns.3.y }
+        }
+        ys = ys.filter { $0 < camY - 0.3 && $0 > camY - 2.0 }
         return ys.min()
+    }
+
+    /// Zemin desensiz mi (beyaz fayans, düz halı)? LiDAR'sız telefon zemini desenden tanır; kamerada çok az
+    /// özellik noktası varsa kullanıcı uyarılır (14.12).
+    var floorTooPlain: Bool {
+        guard let frame = arView?.session.currentFrame else { return false }
+        return (frame.rawFeaturePoints?.points.count ?? 0) < 40
     }
 
     /// Nişangahın o anki 3B noktası (metre): alt köşelerde zemin düzlemi, üst köşede 3. köşenin dikey doğrusu
@@ -138,6 +152,13 @@ final class MeasureController {
         if ready != surfaceReady {
             surfaceReady = ready
             if points.isEmpty { message = ready ? Self.prompts[0] : Self.searching }
+        }
+        if points.isEmpty, frameCount % 30 == 0 {
+            if floorTooPlain {
+                message = Self.plainFloor
+            } else if message == Self.plainFloor {
+                message = surfaceReady ? Self.prompts[0] : Self.searching
+            }
         }
         guard let p else {
             recent.removeAll()
