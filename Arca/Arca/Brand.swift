@@ -34,31 +34,22 @@ enum Brand {
     }
 
     /// Ekran zemini (düz renk gereken yerler): açıkta açık mavi, koyuda açılış ekranındaki gibi lacivert-siyah
-    static let background = dyn(0xDAE7FA, 0x030B26)
+    static let background = dyn(0xDCE7F8, 0x030B26)
     /// Kartlar / liste satırları: açıkta buz mavisi (zeminden açık, yazı net okunur), koyuda lacivert
-    static let card = dyn(0xF0F6FF, 0x0C1A45)
+    static let card = dyn(0xF3F8FF, 0x0C1A45)
     /// Alttaki sabit çubuklar (plan düğmesi vb.) için buzlu camın üstüne hafif marka tonu
-    static let barTint = dyn(0xD3E3FA, 0x0A1638, alpha: 0.55)
+    static let barTint = dyn(0xDCE7F8, 0x0A1638, alpha: 0.6)
 
     static let skyUI = UIColor(red: 98 / 255, green: 155 / 255, blue: 240 / 255, alpha: 1)
     static let greenUI = UIColor(red: 95 / 255, green: 197 / 255, blue: 159 / 255, alpha: 1)
     static let accentUI = UIColor(red: 43 / 255, green: 103 / 255, blue: 219 / 255, alpha: 1)
 }
 
-/// Ekran zemini: açık modda yukarıda açık mavi, aşağıda açık su yeşili yumuşak geçiş (bembeyaz değil);
-/// koyu modda düz lacivert-siyah (15.12)
+/// Ekran zemini — düz renk, koyu moddaki gibi 3 renkli düzen (15.12):
+///   açık:  zemin açık mavi #DCE7F8 · kart buz mavisi #F3F8FF · düğme su yeşili #36A27E
+///   koyu:  zemin lacivert-siyah #030B26 · kart lacivert #0C1A45 · düğme su yeşili #36A27E
 struct BrandBackground: View {
-    @Environment(\.colorScheme) private var scheme
-    var body: some View {
-        if scheme == .dark {
-            Color(red: 3 / 255, green: 11 / 255, blue: 38 / 255)
-        } else {
-            LinearGradient(colors: [Color(red: 208 / 255, green: 225 / 255, blue: 251 / 255),   // açık mavi
-                                    Color(red: 218 / 255, green: 233 / 255, blue: 250 / 255),
-                                    Color(red: 207 / 255, green: 238 / 255, blue: 226 / 255)],  // açık su yeşili
-                           startPoint: .top, endPoint: .bottom)
-        }
-    }
+    var body: some View { Brand.background }
 }
 
 extension View {
