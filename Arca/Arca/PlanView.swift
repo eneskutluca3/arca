@@ -278,7 +278,7 @@ struct PlanView: View {
                     .foregroundStyle(.green)
                 if !plan.unplaced.isEmpty {
                     Label("\(plan.unplaced.count) sığmadı", systemImage: "xmark.circle.fill")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.red)
                 }
             }
             .font(.subheadline)
@@ -544,7 +544,7 @@ struct PlanView: View {
             HStack(alignment: .firstTextBaseline) {
                 Label("\(name) bagaja sığmadı", systemImage: "exclamationmark.triangle.fill")
                     .font(.subheadline.bold())
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.red)
                 Spacer(minLength: 6)
                 if canReplan, let id = itemId, guidance[id]?.mustFit != true {
                     Button {
@@ -555,7 +555,7 @@ struct PlanView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
-                    .tint(.orange)
+                    .tint(Brand.orangeDeep)
                     .disabled(replanning)
                 }
             }
@@ -580,7 +580,7 @@ struct PlanView: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+        .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
     }
 }
 

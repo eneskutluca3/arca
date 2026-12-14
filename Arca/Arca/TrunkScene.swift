@@ -35,8 +35,8 @@ enum TrunkSceneBuilder {
 
     /// Uyumlu, yumuşak tonlar (açık arka planda net görünür)
     static let palette: [UIColor] = [
-        UIColor(red: 0.36, green: 0.55, blue: 0.94, alpha: 1),   // mavi
-        UIColor(red: 0.95, green: 0.62, blue: 0.33, alpha: 1),   // turuncu
+        Brand.skyUI,                                              // mavi (logodaki kutular)
+        Brand.orangeUI,                                           // turuncu (logodaki bavul)
         UIColor(red: 0.38, green: 0.76, blue: 0.62, alpha: 1),   // nane
         UIColor(red: 0.66, green: 0.50, blue: 0.90, alpha: 1),   // mor
         UIColor(red: 0.94, green: 0.47, blue: 0.54, alpha: 1),   // pembe
@@ -105,7 +105,7 @@ enum TrunkSceneBuilder {
 
         // MARK: Bagaj "vitrini" (2.12): koyu kumaş dokulu tepsi, alçak kenarlar, metal eşik, çok hafif cam hacim,
         // ince vurgu çizgileri ve ölçü etiketleri. Sahne bir ürün fotoğrafı gibi: açık arka plan, yumuşak gölge.
-        let accent = UIColor(red: 0.22, green: 0.50, blue: 0.96, alpha: 1)
+        let accent = Brand.accentUI
 
         // Halı taban: üst yüzü y = 0
         let floorT: Double = 0.04

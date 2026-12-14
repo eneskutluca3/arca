@@ -164,8 +164,7 @@ struct ItemListView: View {
                     .font(.title2)
                     .foregroundStyle(.white)
                     .frame(width: 48, height: 48)
-                    .background(LinearGradient(colors: [Color(red: 0.25, green: 0.52, blue: 0.98),
-                                                        Color(red: 0.16, green: 0.38, blue: 0.85)],
+                    .background(LinearGradient(colors: [Brand.navyLight, Brand.navy],
                                                startPoint: .topLeading, endPoint: .bottomTrailing),
                                 in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
@@ -251,7 +250,7 @@ struct ItemListView: View {
 
     private var fillColor: Color {
         if fillRatio > 1.0 { return .red }
-        if fillRatio > 0.85 { return .orange }
+        if fillRatio > 0.85 { return .yellow }      // turuncu marka rengi; uyarı sarı/kırmızı
         return .green
     }
 
@@ -304,6 +303,7 @@ struct ItemListView: View {
                 .animation(.easeInOut(duration: 0.22), value: planning)
             }
             .buttonStyle(.borderedProminent)
+            .tint(Brand.orangeDeep)                      // ana eylem: logodaki bavulun turuncusu
             .controlSize(.large)
             .buttonBorderShape(.roundedRectangle(radius: 14))
             .disabled(store.items.isEmpty)
@@ -436,8 +436,8 @@ struct ItemListView: View {
 
     private static func iconColor(for kind: ItemKind) -> Color {
         switch kind {
-        case .suitcase: Color(red: 0.36, green: 0.55, blue: 0.94)
-        case .box: Color(red: 0.80, green: 0.60, blue: 0.38)
+        case .suitcase: Brand.orange                 // logodaki gibi: bavul turuncu, koli açık mavi
+        case .box: Brand.sky
         case .backpack, .duffel: Color(red: 0.38, green: 0.70, blue: 0.58)
         case .laptopBag: Color(red: 0.55, green: 0.45, blue: 0.85)
         case .plasticBag, .bag: Color(red: 0.92, green: 0.62, blue: 0.33)
