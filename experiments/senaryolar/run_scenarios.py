@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "server"))
 
 from arca.exact import exact_pack            # noqa: E402
-from arca.local_search import local_search_pack  # noqa: E402
+from arca.portfolio import portfolio_pack     # noqa: E402
 from arca.quality import check                # noqa: E402
 from arca.scenarios import SCENARIOS, trunk_of  # noqa: E402
 from arca.suggest import suggest              # noqa: E402
@@ -29,7 +29,7 @@ def main() -> None:
         items = list(s.items)
         doluluk = sum(i.volume for i in items) / t.usable_volume
         t0 = time.perf_counter()
-        r = local_search_pack(items, t, time_limit=TIME_LIMIT, seed=0)
+        r = portfolio_pack(items, t, time_limit=TIME_LIMIT, polish_time=0.5)
         ms = (time.perf_counter() - t0) * 1000
         q = check(r, t)
         ex = exact_pack(items, t, time_limit=30)
@@ -51,7 +51,7 @@ def main() -> None:
         w.writeheader()
         w.writerows(rows)
     lines = ["# Gerçekçi senaryolar — algoritma vs. kesin çözücü", "",
-             f"Algoritma: uç nokta + benzetimli tavlama, {TIME_LIMIT:g} s, tüm kurallar açık (1–7).",
+             f"Algoritma: uygulamanın paralel portföyü (EMS/uç nokta + tavlama, kurallı CP-SAT, dalışlar), {TIME_LIMIT:g} s, tüm kurallar açık.",
              "CP-SAT: yalnızca geometri (kurallar yok) → sığabilecek eşya sayısı için üst sınır.", "",
              "| Senaryo | Araç (bagaj, cm) | Doluluk | Yerleşen | CP-SAT üst sınır | Kural ihlali | Yatıklık | Ağır alçakta | Süre |",
              "|---|---|---|---|---|---|---|---|---|"]
