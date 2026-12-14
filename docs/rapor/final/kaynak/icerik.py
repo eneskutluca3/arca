@@ -31,8 +31,9 @@ OZET = (
     "(hedef < 3 s), 60 küçük örnekte kesin çözüme göre hacim kullanımı farkı yalnızca geometri kurallarıyla 0,00 "
     "yüzde puan, tüm kurallarla üst sınıra göre ortalama 4,18 yüzde puan bulunmuştur (hedef < 10). Gerçek araç "
     "bagajlarıyla kurulan 10 senaryonun hepsinde kesin çözücünün üst sınırı kadar eşya kural ihlali olmadan "
-    "yerleşmiştir. [[AR ölçüm hatası (H1) ve elle yüklemeyle karşılaştırma (H4) sonuçları deneylerden sonra "
-    "eklenecektir.]]")
+    "yerleşmiştir. Telefonla ölçümde 11 gerçek eşyanın 90 kenar ölçümünde ortalama mutlak hata 0,64 cm "
+    "(hedef < 3 cm), A4 kâğıtlı fotoğraf ölçümünde 0,89 cm bulunmuştur. [[Elle yüklemeyle karşılaştırma (H4) "
+    "sonucu deneyden sonra eklenecektir.]]")
 ANAHTAR = "3B kutu yerleştirme, artırılmış gerçeklik, benzetimli tavlama, kısıt programlama, mobil uygulama"
 
 ABSTRACT = (
@@ -52,8 +53,9 @@ ABSTRACT = (
     "in volume utilisation to the exact solution was 0.00 percentage points with geometric rules only and 4.18 "
     "points on average with all rules, measured against an upper bound (target < 10). In all 10 scenarios built "
     "with real car trunks, as many items as the exact solver's upper bound were placed without any rule "
-    "violation. [[The AR measurement error (H1) and the comparison with manual loading (H4) will be added after "
-    "the experiments.]]")
+    "violation. For 90 edge measurements of 11 real items, the mean absolute error of phone measurement was "
+    "0.64 cm (target < 3 cm), and 0.89 cm for A4-referenced photo measurement. [[The comparison with manual "
+    "loading (H4) will be added after the experiment.]]")
 KEYWORDS = "3D bin packing, augmented reality, simulated annealing, constraint programming, mobile application"
 
 ONSOZ = [
@@ -392,7 +394,7 @@ GOVDE = [
       ["23–30 Kasım", "EMS kod çözücüsü, dalışlar, paralel portföy, kurallı CP-SAT; sıkıştırılabilir yumuşak eşya; çok dolu bagaj deneyleri"],
       ["1–8 Aralık", "Yükleme modu; kırılgan eşyada üstüne yük seçeneği; kasa tipine göre bagaj üstü; topluluk araçları ve doğrulama; AR ölçüm v4; deney kılavuzu"],
       ["9–14 Aralık", "Alternatif yerleşimler ve yönlendirme; yan cepler; \"bu bagajda olmalı\"; şekil alabilen eşyalar; H2 ve H3'ün son sürümle yeniden ölçülmesi"],
-      ["14–17 Aralık", "[[H1, A4, H4 ve H5 deneyleri]]"]],
+      ["14–17 Aralık", "H1 ve A4 deneyleri (14 Aralık); kayıtlı eşyalar, seçerek ekleme, açılış ekranı ve marka renkleri; [[H4 deneyi]]"]],
      [3.0, 13.0], None),
     ("p", "**Yapay zekâ kullanım beyanı (Kurallar 2.5 ve 9.3).** Projede üretken yapay zekâ aracı olarak Claude "
           "(Anthropic) kod yazımında, birim testlerinde, hata ayıklamada, deney betiklerinde ve rapor taslağında "
@@ -560,8 +562,9 @@ GOVDE = [
         "**Deneyler:** H2 ve H3 rastgele örneklerle; gerçekçi senaryolar ve çok dolu bagaj deneyleri gerçek araç "
         "ölçüleriyle; A4 ölçümü Monte Carlo benzetimiyle. Tüm deneyler sabit tohumla tekrarlanabilir ve betikleri "
         "depodaki experiments klasöründedir.",
-        "**Cihaz ve kullanıcı testleri:** Uygulama iOS simülatöründe ve iPhone 13'te denenmiş; H1, A4, H4 ve H5 "
-        "fiziksel ölçümlerle yapılmıştır.",
+        "**Cihaz ve kullanıcı testleri:** Uygulama iOS simülatöründe ve iPhone 13'te denenmiş; 36 otomatik iOS "
+        "testinin (34 birim, 2 arayüz) hepsi telefonda geçmiştir. H1 ve A4 gerçek eşyalarla ölçülmüştür; "
+        "[[H4 düzenekte yapılacaktır]].",
     ]),
     ("p", "Algoritma deneyleri 4 çekirdekli bir Linux bilgisayarda, servisin uygulamadaki ayarıyla (3 işçi süreç, "
           "süre sınırı 2 s) çalıştırılmıştır. Servisin kullanıldığı MacBook Air'de 8 çekirdek vardır; bu nedenle "
@@ -569,27 +572,56 @@ GOVDE = [
     ("h2", "6.2 Test Senaryoları ve Sonuçları"),
     ("tablo", 12, "Hedeflere Göre Test Senaryoları ve Sonuçları",
      ["Kod", "Senaryo", "Beklenen", "Sonuç"],
-     [["T-H1", "10 eşya × 3 kamera ölçümü, şerit metreyle karşılaştırma", "Ortalama mutlak hata < 3 cm", "[[Deney sonrası]]"],
+     [["T-H1", "11 eşya × 3 kamera ölçümü, şerit metreyle karşılaştırma", "Ortalama mutlak hata < 3 cm", "0,64 cm (90 ölçüm) — sağlandı"],
       ["T-H2", "60 rastgele örnek, 5/10/15 eşya, iki bagaj, uçtan uca servis işlevi", "En kötü süre < 3 s", "En kötü 2,62 s — sağlandı"],
       ["T-H3", "60 küçük örnek (4–8 eşya), CP-SAT kesin çözümüyle", "Ortalama fark < 10 puan", "Geometri 0,00; kurallı 4,18 puan — sağlandı"],
       ["T-H4", "5 senaryo, Duster düzeneği, elle ve planla", "En az 4 senaryoda plan ≥ elle, ihlal yok", "[[Deney sonrası]]"],
       ["T-H5", "Veritabanı ve kendi bagajını ölçme", "≥ 20 model; ölçüm akışı", "29 model — sağlandı; [[araç ölçümü]]"],
       ["T-H6", "Sığmayan eşyalı planlar", "Her sığmayana öneri", "Sağlandı (öneri testleri, senaryolar)"],
       ["T-SEN", "10 gerçekçi senaryo, gerçek bagajlar", "Üst sınır kadar eşya, ihlal yok", "10/10, 0 ihlal"],
-      ["T-A4", "Monte Carlo, 0–70°, σ = 2–10 piksel", "Hata < 3 cm", "σ = 5 px'te en kötü 0,69 cm"]],
+      ["T-A4", "Monte Carlo, 0–70°, σ = 2–10 piksel; 4 gerçek eşya", "Hata < 3 cm", "Benzetim ≤ 0,69 cm; gerçek 0,89 cm — sağlandı"]],
      [1.5, 5.8, 3.8, 4.9], None),
     ("h3", "6.2.1 H1: Artırılmış gerçeklikle ölçüm doğruluğu"),
-    ("p", "Deneyde en uzun kenarı 20–80 cm olan 10 eşya (3 küçük, 4 orta, 3 büyük) önce şerit metreyle ölçülmüş, "
-          "sonra her biri telefonla 3 kez ölçülmüştür. Ölçümlerde ışık (iyi, orta, zayıf) ve zemin (düz, desenli) "
-          "kaydedilmiştir. Hata, her boyut için |ölçülen − gerçek| olarak hesaplanır. Öncü ölçümde bir MacBook Air'in "
-          "genişliği 30,41 cm iken 30,5 cm ölçülmüştür."),
-    ("p", "[[Tablo: yönteme ve eşya büyüklüğüne göre ortalama mutlak hata, standart sapma ve en büyük hata; "
-          "H1 sonucu ve yorumu deneyden sonra eklenecek.]]"),
+    ("p", "Deneyde en uzun kenarı 20–80 cm aralığında olan 10 eşya ile aralığın dışında kalan bir büyük koli "
+          "(84 cm) kullanılmıştır: kutular, koliler, üç bavul ve bir sırt çantası. Her eşya önce şerit metreyle "
+          "ölçülmüş, sonra telefonla (iPhone 13, LiDAR'sız) 3 kez ölçülmüştür; her ölçüm en, boy ve yükseklik verir. "
+          "Hata, her kenar için |ölçülen − gerçek| olarak hesaplanır. Ölçümler iyi ışıkta; desenli zeminde (63), az "
+          "desenli parkede (18) ve düz zeminde (9) yapılmıştır. Öncü ölçümde bir MacBook Air'in genişliği 30,41 cm "
+          "iken 30,5 cm ölçülmüştür."),
+    ("tablo", 13, "H1: Eşyalara Göre Telefonla Ölçüm Hatası",
+     ["Eşya", "Gerçek ölçü (cm)", "Ölçüm", "Ort. mutlak hata (cm)", "En büyük (cm)"],
+     [["Ayakkabı kutusu", "32,6 × 22,3 × 12,3", "9", "0,54", "0,9"],
+      ["Kargo kutusu", "28,6 × 21,1 × 10,8", "9", "0,58", "1,3"],
+      ["Koli", "41,9 × 41,2 × 18,0", "9", "0,62", "1,5"],
+      ["Kabin bavulu", "54,0 × 35,0 × 23,5", "9", "1,03", "2,2"],
+      ["Orta bavul", "65,0 × 45,0 × 27,0", "9", "0,91", "2,2"],
+      ["Büyük bavul", "75,0 × 50,0 × 30,0", "9", "0,56", "2,1"],
+      ["Yassı kutu", "53,1 × 22,4 × 6,2", "9", "0,58", "1,2"],
+      ["Yassı kutu 2", "50,0 × 31,3 × 6,6", "9", "0,52", "1,8"],
+      ["Sırt çantası", "40,0 × 30,0 × 10,0", "9", "0,54", "1,4"],
+      ["Küçük kutu", "35,0 × 19,7 × 12,4", "9", "0,52", "0,9"],
+      ["**Toplam (20–80 cm)**", "", "**90**", "**0,64**", "**2,2**"],
+      ["Büyük koli (aralık dışı)", "84,0 × 70,5 × 38,0", "9", "0,93", "3,3"]],
+     [4.2, 4.4, 1.8, 3.2, 2.4],
+     "Ham veri: experiments/H1/h1_olcumler.csv. Standart sapma 0,51 cm; ölçümlerin %81'inde hata ≤ 1 cm."),
+    ("p", "Aralık içindeki 90 kenar ölçümünde ortalama mutlak hata 0,64 cm, en büyük hata 2,2 cm'dir; H1 hedefi "
+          "(< 3 cm) sağlanmıştır (Tablo 13, Şekil 2). Kenarlara göre ortalama hata en 0,57, boy 0,63 ve yükseklik "
+          "0,72 cm'dir: yükseklik, zeminden yükselen dikey doğru üzerinde işaretlendiği için biraz daha belirsizdir. "
+          "Bavullarda hata görece yüksektir (kabin 1,03, orta 0,91 cm), çünkü kubbeli gövde, tekerlek ve saplar "
+          "nedeniyle köşenin yeri kesin değildir. Aralık dışındaki büyük kolide ortalama 0,93 cm, en büyük 3,3 cm "
+          "bulunmuştur. Zemin desenine göre fark küçüktür (desenli 0,62, parke 0,73, düz 0,62 cm)."),
+    ("sekil", 2, "H1: Eşyalara Göre Ortalama ve En Büyük Ölçüm Hatası", "fig/h1_hata.png", 14.5,
+     "* Büyük koli en uzun kenarı 80 cm'yi aştığı için H1 aralığının dışındadır."),
+    ("p", "Deney sırasında iki sorun bulunup düzeltilmiştir. Büyük kutularda telefon bazen kutunun üst yüzünü zemin "
+          "sanıyor ve yüksekliği yarı değerinde ölçüyordu; zemin artık ARKit'in zemin sınıfından ya da kameranın "
+          "altındaki en alçak yatay düzlemden seçilmektedir. Düz beyaz zeminde ise LiDAR'sız telefon yüzeyi "
+          "izleyemediği için ölçüm anlamsızdır; uygulama bu durumu yakalayıp altına gazete ya da desenli bir örtü "
+          "konmasını önerir. Bu bir donanım sınırlılığıdır (Bölüm 7.2)."),
     ("h3", "6.2.2 A4 kâğıdıyla fotoğraftan ölçüm"),
     ("p", "Yöntemin hata davranışı önce Monte Carlo benzetimiyle incelenmiştir: 4032 × 3024 piksellik ve 69° yatay "
           "görüş açılı bir kamera, yüzün görüntünün yaklaşık %70'ini kapladığı çekimler ve köşe işaretleme hatası "
-          "N(0, σ) piksel. Her hücrede 400 deneme yapılmıştır (Tablo 13)."),
-    ("tablo", 13, "A4 Ölçümü Benzetimi: Ortalama Mutlak Hata (cm)",
+          "N(0, σ) piksel. Her hücrede 400 deneme yapılmıştır (Tablo 14)."),
+    ("tablo", 14, "A4 Ölçümü Benzetimi: Ortalama Mutlak Hata (cm)",
      ["Yüz (cm)", "Bakış açısı", "σ = 2 px", "σ = 5 px", "σ = 10 px"],
      [["30 × 20", "0°", "0,03", "0,06", "0,13"], ["30 × 20", "60°", "0,04", "0,11", "0,23"],
       ["50 × 40", "0°", "0,06", "0,14", "0,31"], ["50 × 40", "60°", "0,10", "0,25", "0,52"],
@@ -598,14 +630,17 @@ GOVDE = [
      [3.0, 3.0, 3.3, 3.3, 3.4],
      "Tüm açılar (0°, 20°, 40°, 60°, 70°) depodaki experiments/A4 klasöründedir. Hata, yüz büyüdükçe ve bakış "
      "açısı arttıkça büyür; σ = 5 piksellik işaretleme hatasında en kötü durum 0,69 cm'dir."),
-    ("p", "[[Gerçek fotoğraflarla 3–5 kutuda ölçülen hata deneyden sonra eklenecek.]]"),
+    ("p", "Gerçek fotoğraflarla, telefonla ölçülmesi en zor olan dört büyük eşya (üç bavul ve büyük koli) A4 kâğıdı "
+          "yanlarına konarak ölçülmüştür. 12 kenar ölçümünde ortalama mutlak hata 0,89 cm (standart sapma 0,46), en "
+          "büyük hata 1,5 cm'dir: kabin bavulu 1,30, orta bavul 0,97, büyük bavul 0,63 ve büyük koli 0,67 cm. Telefonla "
+          "ölçümün aralığı dışındaki büyük koli de A4 yöntemiyle 3 cm sınırının rahatça altında ölçülmüştür."),
     ("h3", "6.2.3 H3: Kesin çözüme uzaklık"),
     ("p", "Küçük örneklerde (4–8 eşya) uygulamanın algoritması, CP-SAT'ın 60 saniyede bulduğu kesin çözümle "
           "karşılaştırılmıştır. Kesin model yalnız geometriyi içerir (sınır ve çakışma); bu nedenle kurallı plan "
           "için değeri bir üst sınırdır. İki örnek seti kullanılmıştır: herkesin sığdığı geniş bagaj (100 × 90 × 50 "
           "cm) ve eşya hacminin bagaj hacmine oranının ortalama 0,98 olduğu küçük bagaj (80 × 60 × 45 cm). Kesin "
-          "çözücü 60 örneğin hepsinde en iyiliği kanıtlamıştır (Tablo 14)."),
-    ("tablo", 14, "H3: Kesin Çözüme Göre Hacim Kullanımı (%)",
+          "çözücü 60 örneğin hepsinde en iyiliği kanıtlamıştır (Tablo 15)."),
+    ("tablo", 15, "H3: Kesin Çözüme Göre Hacim Kullanımı (%)",
      ["Bagaj", "n", "Doluluk", "Kesin (geometri)", "Arca (geometri)", "Arca (tüm kurallar)", "Fark, kurallı (puan)"],
      [["Geniş", "4", "0,36", "36,4", "36,4", "36,4", "0,00"], ["Geniş", "6", "0,48", "47,0", "47,0", "44,8", "2,12"],
       ["Geniş", "8", "0,54", "53,6", "53,6", "53,0", "0,59"], ["Küçük", "4", "0,76", "55,5", "55,5", "47,7", "7,78"],
@@ -620,9 +655,9 @@ GOVDE = [
           "üstüne konmasını gerektiren yerleşimler kesin modelde serbesttir. Ara raporda tek yöntemle (uç nokta + "
           "tavlama, 1 s) bu fark geometride 1,33 puandı; paralel portföyle sıfıra inmiştir."),
     ("h3", "6.2.4 Gerçekçi senaryolar"),
-    ("p", "Gerçek eşya boyutları ve veritabanındaki gerçek bagajlarla 10 senaryo kurulmuştur (Tablo 15). Kesin "
+    ("p", "Gerçek eşya boyutları ve veritabanındaki gerçek bagajlarla 10 senaryo kurulmuştur (Tablo 16). Kesin "
           "çözücü yalnız geometriyle sığabilecek eşya sayısının üst sınırını verir."),
-    ("tablo", 15, "Gerçekçi Senaryolarda Sonuçlar",
+    ("tablo", 16, "Gerçekçi Senaryolarda Sonuçlar",
      ["Senaryo", "Araç (bagaj, cm)", "Doluluk", "Yerleşen", "Üst sınır", "İhlal", "Süre (s)"],
      [["Hafta sonu kaçamağı", "Renault Clio IV (101×65×56)", "0,34", "4/4", "4/4", "0", "0,51"],
       ["Haftalık market", "Renault Clio IV (101×65×56)", "0,46", "7/7", "7/7", "0", "0,50"],
@@ -640,8 +675,8 @@ GOVDE = [
     ("h3", "6.2.5 Çok dolu bagajlar"),
     ("p", "Gerçek kullanımda asıl zor durum bagajın neredeyse dolu olduğu durumdur. Hepsinin kurallara uyarak "
           "sığdığı bilinen örnekler üretilmiş (4 bagaj × 5 örnek, eşya hacmi bagajın %80, %90 ve %100'ü, 8–16 "
-          "eşya) ve yöntemler 2 saniyelik süreyle karşılaştırılmıştır (Tablo 16)."),
-    ("tablo", 16, "Çok Dolu Örneklerde Tüm Eşyaların Yerleştiği Örneklerin Oranı",
+          "eşya) ve yöntemler 2 saniyelik süreyle karşılaştırılmıştır (Tablo 17)."),
+    ("tablo", 17, "Çok Dolu Örneklerde Tüm Eşyaların Yerleştiği Örneklerin Oranı",
      ["Yöntem", "Tüm eşyaların yerleştiği örnekler", "Yerleşen hacim oranı"],
      [["Uç nokta + tavlama (ara rapordaki yöntem)", "%47", "%92,5"],
       ["EMS + tavlama", "%49", "%93,8"],
@@ -673,10 +708,10 @@ GOVDE = [
     ("h2", "6.3 Performans Değerlendirmesi"),
     ("p", "H2'de servisin plan işlevi uçtan uca ölçülmüştür: paralel portföy (2 s) ve sığmayan eşyalar varsa öneri "
           "üretimi; ağ gecikmesi hariçtir. Örnekler rastgele üretilmiştir (en 15–60, boy 15–50, yükseklik 10–40 "
-          "cm; ağırlık 1–25 kg; %15 kırılgan, %20 dik durmalı). Sonuçlar Şekil 2 ve Tablo 17'dedir."),
-    ("sekil", 2, "H2: Eşya Sayısına Göre Plan Üretme Süresi", "fig/h2_sure.png", 14.5,
+          "cm; ağırlık 1–25 kg; %15 kırılgan, %20 dik durmalı). Sonuçlar Şekil 3 ve Tablo 18'dedir."),
+    ("sekil", 3, "H2: Eşya Sayısına Göre Plan Üretme Süresi", "fig/h2_sure.png", 14.5,
      "Noktalar 10 örneğin ortalaması, çizgiler en küçük ve en büyük süredir. Kesik çizgi H2 sınırıdır (3 s)."),
-    ("tablo", 17, "H2: Plan Üretme Süresi ve Hacim Kullanımı",
+    ("tablo", 18, "H2: Plan Üretme Süresi ve Hacim Kullanımı",
      ["Bagaj", "Eşya", "Ortalama süre (s)", "En kötü süre (s)", "Ort. yerleşen", "Hacim kullanımı (%)"],
      [["Geniş (100×90×50)", "5", "0,51", "0,55", "5,0 / 5", "40,0"], ["Geniş (100×90×50)", "10", "1,97", "2,62", "9,5 / 10", "63,9"],
       ["Geniş (100×90×50)", "15", "2,61", "2,62", "11,1 / 15", "75,7"], ["Küçük (80×60×45)", "5", "1,91", "2,15", "3,2 / 5", "53,5"],
@@ -687,22 +722,25 @@ GOVDE = [
           "bagajda en kötü süre 3,06 s çıkmış, öneri üretimi bütçesini aşıyordu. Öneri süresi planın bıraktığı "
           "süreyle sınırlanınca en kötü süre 2,62 s'ye inmiştir. Uçtan uca denemede simülatör–servis arasındaki "
           "ağ ve kodlama süresi yaklaşık 1,4 s ölçülmüştü; telefonda kullanıcıya planın gelmesi bu nedenle 3–4 "
-          "saniyeyi bulabilir. [[iPhone'da Wi-Fi üzerinden ölçülen uçtan uca süre eklenecek.]]"),
+          "saniyeyi bulabilir. iPhone 13'te ev Wi-Fi'ı üzerinden 11 eşyalık (bagajdan büyük) bir planda hesaplama "
+          "2,0 s, kullanıcıya ulaşma toplam 3,1 s gözlenmiştir; aradaki fark ağ ve veri dönüşümüdür. Uygulama "
+          "kullanıcıya yalnız hesaplama süresini gösterir. Ağ süresi, servis telefona taşınırsa ortadan kalkar "
+          "(Bölüm 7.3)."),
 
     # ------------------------------------------------------------------ 7
     ("h1", "7. SONUÇ VE ÖNERİLER"),
     ("h2", "7.1 Sonuçlar"),
     ("p", "Proje kapsamında, eşyaları telefonla ölçüp araç bagajı için kurallı ve adım adım bir yükleme planı "
-          "üreten çalışan bir sistem geliştirilmiştir. Hedeflerin durumu Tablo 18'de özetlenmiştir."),
-    ("tablo", 18, "Hedeflerin Durumu",
+          "üreten çalışan bir sistem geliştirilmiştir. Hedeflerin durumu Tablo 19'de özetlenmiştir."),
+    ("tablo", 19, "Hedeflerin Durumu",
      ["Hedef", "Ölçüt", "Sonuç", "Durum"],
-     [["H1", "Ortalama mutlak hata < 3 cm", "[[...]]", "[[...]]"],
+     [["H1", "Ortalama mutlak hata < 3 cm", "0,64 cm (11 eşya, 90 ölçüm)", "Sağlandı"],
       ["H2", "15 eşyaya kadar plan < 3 s", "En kötü 2,62 s", "Sağlandı"],
       ["H3", "Kesin çözüme fark < 10 puan", "Geometri 0,00; kurallı 4,18 puan", "Sağlandı"],
       ["H4", "≥ 5 senaryoda elle karşılaştırma", "[[...]]", "[[...]]"],
       ["H5", "≥ 20 araç; kendi bagajını ölçme", "29 araç; ölçüm akışı uygulamada", "Sağlandı [[araç denemesi]]"],
       ["H6", "3B adım adım plan; öneriler", "Animasyonlu plan, kabin/takas/çıkarma önerileri, alternatifler", "Sağlandı"],
-      ["Ek", "A4 referanslı ölçüm", "Uygulamada; benzetimde σ = 5 px'te ≤ 0,69 cm", "Sağlandı [[gerçek fotoğraflar]]"]],
+      ["Ek", "A4 referanslı ölçüm", "Benzetimde ≤ 0,69 cm; gerçek 4 eşyada 0,89 cm", "Sağlandı"]],
      [1.4, 4.6, 6.4, 3.6], None),
     ("p", "Algoritma tarafındaki temel bulgu, tek bir yöntemin her örnekte en iyi olmadığıdır: uç nokta, EMS, kurallı "
           "CP-SAT ve dalışlar farklı örneklerde başarılıdır. Bunları ayrı çekirdeklerde aynı anda çalıştırmak, süreyi "
@@ -724,6 +762,10 @@ GOVDE = [
         "**Bagaj verisi:** Üreticiler çoğunlukla yalnız litre verir; iç ölçüler kılavuzlardan toplanmış, eksik "
         "yükseklikler tahmin edilip işaretlenmiştir.",
         "**Araç erişimi:** H4 gerçek araç yerine gerçek boyutlu düzenekte yapılmıştır.",
+        "**Düz zeminde ölçüm:** LiDAR'sız telefon desensiz beyaz zeminde yüzeyi izleyemez; ölçüm anlamsızlaşır. "
+        "Uygulama bunu fark edip eşyanın altına gazete ya da desenli örtü konmasını önerir.",
+        "**Ağırlıklar:** Deney eşyaları tartılmamıştır; uygulamadaki ağırlıklar tahminidir (bavullar dolu, "
+        "koliler hafif varsayılmıştır) ve raporda ölçüm olarak sunulmamıştır.",
     ]),
     ("h2", "7.3 Gelecek Çalışmalar için Öneriler"),
     ("ul", [
@@ -792,6 +834,7 @@ EKLER = [
     ("h2", "Ek C. Ek Test Çıktıları ve Ekran Görüntüleri"),
     ("p", "Tüm deneylerin ham sonuçları depodaki experiments klasöründe CSV ve Markdown olarak bulunmaktadır: "
           "H2 (h2_final_sonuclar.csv, 60 örnek), H3 (h3_final_sonuclar.csv, 60 örnek), A4 benzetimi "
-          "(a4_sonuclar.csv), gerçekçi senaryolar ve çok dolu örnekler. [[H1, H4 ham verileri ve fotoğrafları; "
-          "uygulama ekran görüntüleri eklenecek.]]"),
+          "(a4_sonuclar.csv), H1 ve A4 gerçek ölçümleri (h1_olcumler.csv; şerit metre, kamera ve A4 değerleri), "
+          "gerçekçi senaryolar ve çok dolu örnekler. [[H4 verileri, fotoğrafları ve uygulama ekran görüntüleri "
+          "eklenecek.]]"),
 ]
