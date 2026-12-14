@@ -68,12 +68,13 @@ def cabin_place(item: Item) -> str | None:
     return None
 
 
-def _fits_all(items: Sequence[Item], trunk: Trunk, c: Constraints, sa_iters: int) -> bool:
+def _fits_all(items: Sequence[Item], trunk: Trunk, c: Constraints, sa_iters: int,
+              time_limit: float = 10.0) -> bool:
     for merit in MERITS:                            # hızlı deneme (milisaniyeler)
         if not extreme_point_pack(items, trunk, order=default_order(items),
                                   constraints=c, merit=merit).unplaced:
             return True
-    return not local_search_pack(items, trunk, constraints=c, time_limit=10.0, max_iters=sa_iters,
+    return not local_search_pack(items, trunk, constraints=c, time_limit=time_limit, max_iters=sa_iters,
                                  stop_when_all_fit=True).unplaced
 
 
@@ -89,7 +90,9 @@ def suggest(items: Sequence[Item], trunk: Trunk, result: PackingResult, *,
         def try_option(rem: tuple[Item, ...]) -> None:
             rem_ids = {x.id for x in rem}
             rest = [x for x in placed if x.id not in rem_ids] + [u]      # u ve geri kalan her şey sığmalı
-            if _fits_all(rest, trunk, constraints, sa_iters):
+            # süre bütçesini aşmasın (H2: plan + öneri < 3 s; 14.12'de 15 eşyada 3,06 s ölçüldü)
+            left = max(0.02, time_budget - (time.perf_counter() - start))
+            if _fits_all(rest, trunk, constraints, sa_iters, time_limit=left):
                 s.removals.append(RemovalOption(
                     [x.id for x in rem], [x.name for x in rem],
                     round(sum(x.volume for x in rem) / 1000, 1),

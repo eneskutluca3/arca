@@ -169,6 +169,8 @@ def _log_last_request(req, result) -> None:
 
 @app.post("/pack", response_model=PackResponse)
 def pack(req: PackRequest) -> PackResponse:
+    import time
+    t_req = time.perf_counter()
     trunk = Trunk(req.trunk.name, req.trunk.W, req.trunk.D, req.trunk.H,
                   tuple(Box(o.x, o.y, o.z, o.dx, o.dy, o.dz) for o in req.trunk.obstacles))
     # Kullanıcının yönlendirdiği eşya (zone/avoid) öncelikli sayılır: amaç onu TAŞIMAK, yerine başka eşya sığdırmak değil
@@ -207,9 +209,10 @@ def pack(req: PackRequest) -> PackResponse:
     _log_last_request(req, result)
     sugg, sugg_ms = [], 0.0
     if req.suggestions and result.unplaced:
-        import time
         t0 = time.perf_counter()
-        sugg = suggest(items, trunk, result, time_budget=0.8)   # plan + öneri toplamı < 3 s (H2)
+        # plan + öneri toplamı < 3 s (H2): öneriye planın bıraktığı süre kadar (en çok 0,8 s) verilir
+        budget = max(0.15, min(0.8, 2.6 - (t0 - t_req)))
+        sugg = suggest(items, trunk, result, time_budget=budget)
         sugg_ms = (time.perf_counter() - t0) * 1000
     return PackResponse(
         placements=[PlacementOut(step=p.step, item_id=p.item.id, name=p.item.name,
