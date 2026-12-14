@@ -26,6 +26,13 @@ struct ItemListView: View {
     @State private var planResult: PackPlan?
     @State private var showPlan = false
     @State private var errorMessage: String?
+    @State private var picker: ReadyList?          // hazır listeden seçerek ekleme
+
+    /// Seçerek eklenebilen hazır eşya listeleri
+    enum ReadyList: String, Identifiable {
+        case demo, deney
+        var id: String { rawValue }
+    }
 
     struct EditTarget: Identifiable {
         let id = UUID()
@@ -106,6 +113,16 @@ struct ItemListView: View {
                 }
             }
             .sheet(isPresented: $showSettings) { SettingsView() }
+            .sheet(item: $picker) { list in
+                switch list {
+                case .demo:
+                    ItemPickerSheet(title: "Örnek eşyalar", note: nil, items: ItemStore.demoItems) { store.addCopies($0) }
+                case .deney:
+                    ItemPickerSheet(title: "Ölçtüğüm eşyalar",
+                                    note: "Kamerayla ölçülen eşyalar; ağırlıklar tahminidir.",
+                                    items: ItemStore.deneyItems) { store.addCopies($0) }
+                }
+            }
             .navigationDestination(isPresented: $showPlan) {
                 if let p = planResult {
                     PlanView(plan: p, items: store.items) { id in
@@ -199,7 +216,7 @@ struct ItemListView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 Button {
-                    store.addDemoItems()
+                    picker = .demo
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "suitcase.rolling")
@@ -345,14 +362,14 @@ struct ItemListView: View {
                 }
                 Divider()
                 Button {
-                    store.addDemoItems()
+                    picker = .demo
                 } label: {
-                    Label("Örnek eşyaları ekle", systemImage: "suitcase.rolling")
+                    Label("Örnek eşyalardan seç", systemImage: "suitcase.rolling")
                 }
                 Button {
-                    store.addDeneyItems()
+                    picker = .deney
                 } label: {
-                    Label("Ölçtüğüm eşyaları ekle (deney)", systemImage: "ruler")
+                    Label("Ölçtüğüm eşyalardan seç", systemImage: "ruler")
                 }
             } label: {
                 Image(systemName: "plus")

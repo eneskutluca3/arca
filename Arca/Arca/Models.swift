@@ -159,14 +159,17 @@ final class ItemStore {
         PackItem(name: "Market poşeti", en: 40, boy: 25, yukseklik: 30, agirlik: 3, yumusak: true),
     ]
 
-    func addDemoItems() {
-        for var it in Self.demoItems {
+    /// Seçilen hazır eşyaları (örnek / ölçtüğüm) yeni kimlikle listeye ekler; aynı eşya birden çok kez eklenebilir.
+    func addCopies(_ list: [PackItem]) {
+        for var it in list {
             it.id = UUID()
             it.createdAt = Date()
             items.append(it)
         }
         save()
     }
+
+    func addDemoItems() { addCopies(Self.demoItems) }
 
     /// Enes'in H1'de kamerayla ölçtüğü 11 eşya (14.12; experiments/H1). Ölçüler 3 kamera ölçümünün ortalaması
     /// (kenarlar büyükten küçüğe), ağırlıklar TAHMİNİ (tartılmadı; bavullar dolu varsayıldı). H4 deneyinde kullanılır.
@@ -184,14 +187,7 @@ final class ItemStore {
         PackItem(name: "Kargo kutusu", en: 28.3, boy: 20.7, yukseklik: 10.9, agirlik: 1, source: .ar),
     ]
 
-    func addDeneyItems() {
-        for var it in Self.deneyItems {
-            it.id = UUID()
-            it.createdAt = Date()
-            items.append(it)
-        }
-        save()
-    }
+    func addDeneyItems() { addCopies(Self.deneyItems) }
 
     private func save() {
         if let data = try? JSONEncoder().encode(items) {
