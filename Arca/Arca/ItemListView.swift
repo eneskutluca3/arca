@@ -186,16 +186,31 @@ struct ItemListView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+            // İkon her zaman görünür, yazı düğmenin ortasında; iki düğme eşit genişlikte (14.12, Enes'in geri bildirimi)
             HStack(spacing: 10) {
                 Button {
                     showMeasure = true
                 } label: {
-                    Label("Kamerayla ölç", systemImage: "camera.viewfinder")
+                    HStack(spacing: 6) {
+                        Image(systemName: "camera.viewfinder")
+                        Text("Kamerayla ölç").lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                Button("Örnek eşyalar") { store.addDemoItems() }
-                    .buttonStyle(.bordered)
+                Button {
+                    store.addDemoItems()
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "suitcase.rolling")
+                        Text("Örnek eşyalar").lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
             }
+            .controlSize(.large)
+            .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 18)
