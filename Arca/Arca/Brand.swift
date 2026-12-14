@@ -19,6 +19,8 @@ enum Brand {
     /// okunduğu tonu (#36A27E; kalın yazıda kontrast 3,2:1) — ana eylem düğmesi
     static let green = Color(red: 95 / 255, green: 197 / 255, blue: 159 / 255)
     static let greenDeep = Color(red: 54 / 255, green: 162 / 255, blue: 126 / 255)
+    /// "Tamam / sığdı / hazır" anlamındaki yazı ve işaretler: açıkta koyu (okunur), koyuda logodaki yeşil
+    static let success = dyn(0x1F8A66, 0x5FC59F)
     /// Sırt/spor çantası: yeşil bavullarla karışmasın diye lila
     static let lilac = Color(red: 156 / 255, green: 123 / 255, blue: 247 / 255)
 

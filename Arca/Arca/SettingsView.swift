@@ -44,7 +44,7 @@ struct SettingsView: View {
                             switch testState {
                             case .idle: EmptyView()
                             case .testing: ProgressView()
-                            case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                            case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(Brand.success)
                             case .failed: Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
                             }
                         }

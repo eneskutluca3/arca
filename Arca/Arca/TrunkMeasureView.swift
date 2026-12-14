@@ -198,7 +198,7 @@ struct TrunkMeasureView: View {
             if controller.picking {
                 Image(systemName: "plus")
                     .font(.system(size: 34, weight: .light))
-                    .foregroundStyle(controller.surfaceReady ? .green : .red)
+                    .foregroundStyle(controller.surfaceReady ? Brand.success : .red)
                     .shadow(radius: 2)
             }
 

@@ -268,7 +268,7 @@ struct AddVehicleView: View {
                 Section {
                     if let v = editing, UserVehicleStore.shared.isShared(v.id) {
                         Label("Herkesle paylaşıldı", systemImage: "checkmark.seal.fill")
-                            .foregroundStyle(.green)
+                            .foregroundStyle(Brand.success)
                     } else {
                         Toggle(isOn: $shareWithEveryone) {
                             Label("Herkesle paylaş", systemImage: "person.2.fill")

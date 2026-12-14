@@ -88,7 +88,7 @@ struct VehiclePickerView: View {
                                 Button { Task { await vote(v, confirm: true) } } label: {
                                     Label("Doğru", systemImage: "checkmark.seal")
                                 }
-                                .tint(.green)
+                                .tint(Brand.success)
                                 Button { Task { await vote(v, confirm: false) } } label: {
                                     Label("Yanlış", systemImage: "exclamationmark.bubble")
                                 }
@@ -185,10 +185,10 @@ struct VehiclePickerView: View {
                     Text(v.isUserAdded ? v.ad : v.model).font(.body.weight(.medium))
                     if v.isUserAdded {
                         badge("Benim", .accentColor)
-                        if userStore.isShared(v.id) { badge("Paylaşıldı", .green) }
+                        if userStore.isShared(v.id) { badge("Paylaşıldı", Brand.success) }
                     } else if v.kaynakTuru == "topluluk" {
                         if community.isVerified(v.id) {
-                            badge("Doğrulandı", .green)
+                            badge("Doğrulandı", Brand.success)
                         } else {
                             badge("Doğrulanmadı", .orange)
                         }

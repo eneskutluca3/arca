@@ -275,7 +275,7 @@ struct PlanView: View {
                 Label(String(format: "%%%.0f dolu", plan.volumeUtilization * 100), systemImage: "cube.fill")
                 Spacer()
                 Label("\(total) yerleşti", systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Brand.success)
                 if !plan.unplaced.isEmpty {
                     Label("\(plan.unplaced.count) sığmadı", systemImage: "xmark.circle.fill")
                         .foregroundStyle(.red)

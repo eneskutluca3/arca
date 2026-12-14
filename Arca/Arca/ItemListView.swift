@@ -255,7 +255,7 @@ struct ItemListView: View {
     private var fillColor: Color {
         if fillRatio > 1.0 { return .red }
         if fillRatio > 0.85 { return .yellow }      // turuncu marka rengi; uyarı sarı/kırmızı
-        return .green
+        return Brand.green
     }
 
     private var planBar: some View {

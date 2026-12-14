@@ -97,7 +97,7 @@ struct LoadingModeView: View {
             }
             .foregroundStyle(.primary)
             ProgressView(value: Double(min(current - 1, total)), total: Double(max(total, 1)))
-                .tint(done ? .green : .accentColor)
+                .tint(done ? Brand.success : .accentColor)
                 .animation(.easeInOut(duration: 0.3), value: current)
         }
         .padding(.top, 8)
@@ -139,7 +139,7 @@ struct LoadingModeView: View {
         VStack(spacing: 10) {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: 48))
-                .foregroundStyle(.green)
+                .foregroundStyle(Brand.success)
             Text("Yükleme tamamlandı")
                 .font(.system(size: 28, weight: .bold, design: .rounded))
             Text(String(format: "%d eşya yerleşti · bagaj %%%.0f dolu", total, plan.volumeUtilization * 100))

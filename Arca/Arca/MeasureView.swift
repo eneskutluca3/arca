@@ -229,7 +229,7 @@ final class MeasureController {
         let bottom = [b0, b1, b2, b3]
         let top = bottom.map { $0 + up }
         let anchor = AnchorEntity(world: .zero)
-        let green = UIColor.systemGreen
+        let green = Brand.greenUI
         for i in 0..<4 {
             anchor.addChild(line(bottom[i], bottom[(i + 1) % 4], green))
             anchor.addChild(line(top[i], top[(i + 1) % 4], green))
@@ -337,7 +337,7 @@ struct MeasureView: View {
             if controller.result == nil {
                 Image(systemName: "plus")
                     .font(.system(size: 34, weight: .light))
-                    .foregroundStyle(controller.surfaceReady ? .green : .red)
+                    .foregroundStyle(controller.surfaceReady ? Brand.success : .red)
                     .shadow(radius: 2)
             }
 
