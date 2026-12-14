@@ -255,12 +255,12 @@ set_text(kids[7], C.BASLIK_TR)
 set_text(kids[8], C.BASLIK_EN)
 cov = kids[9]
 trs = cov.findall('w:tr', ns)
-set_text(trs[0].findall('w:tc', ns)[1].find('w:p', ns), 'Muhammed Enes KUTLUCA – 0414230029')
+set_text(trs[0].findall('w:tc', ns)[1].find('w:p', ns), 'Muhammed Enes KUTLUCA - 0414230029')
 cov.remove(trs[1])
 set_text(trs[2].findall('w:tc', ns)[1].find('w:p', ns), 'Prof. Dr. Sevinç GÜLSEÇEN')
 set_text(trs[3].findall('w:tc', ns)[1].find('w:p', ns), '..12.2026')
-set_text(trs[4].findall('w:tc', ns)[1].find('w:p', ns), '2026–2027 Güz Dönemi')
-set_text(kids[15], 'İSTANBUL – 2026')
+set_text(trs[4].findall('w:tc', ns)[1].find('w:p', ns), '2026-2027 Güz Dönemi')
+set_text(kids[15], 'İSTANBUL - 2026')
 for el in kids[11:14]:
     body.remove(el)
 

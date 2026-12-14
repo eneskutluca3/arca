@@ -21,7 +21,7 @@ ax.text(2.97, len(g) - 0.4, "H1 sınırı: 3 cm", ha="right", va="center", fonts
 for yi, (o, e) in zip(y, zip(g.ort, g.esya_id)):
     ax.text(o + 0.05, yi, f"{o:.2f}".replace(".", ","), va="center", fontsize=7.5, color="#1b2a4a")
 ax.set_yticks(list(y)); ax.set_yticklabels([a + (" *" if e == "E07" else "") for a, e in zip(g.ad, g.esya_id)], fontsize=8.5)
-ax.set_xlabel("Mutlak hata (cm) — çubuk: ortalama, çizgi: en büyük", fontsize=8.5)
+ax.set_xlabel("Mutlak hata (cm) - çubuk: ortalama, çizgi: en büyük", fontsize=8.5)
 ax.set_xlim(0, 3.5); ax.tick_params(labelsize=8.5, length=0)
 from matplotlib.ticker import FuncFormatter
 ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.1f}".replace(".", ",")))

@@ -66,7 +66,7 @@ ONSOZ = [
 KISALTMALAR = [
     ("API", "Application Programming Interface (Uygulama Programlama Arayüzü)"),
     ("AR", "Augmented Reality (Artırılmış Gerçeklik)"),
-    ("CP-SAT", "Constraint Programming – Satisfiability (Google OR-Tools kısıt programlama çözücüsü)"),
+    ("CP-SAT", "Constraint Programming - Satisfiability (Google OR-Tools kısıt programlama çözücüsü)"),
     ("CSV", "Comma-Separated Values (Virgülle Ayrılmış Değerler)"),
     ("DLT", "Direct Linear Transformation (Doğrudan Doğrusal Dönüşüm)"),
     ("EMS", "Empty Maximal Space (Maksimal Boş Alan)"),
@@ -110,7 +110,7 @@ GOVDE = [
           "ölçülebilir hedefler Tablo 1'de verilmiştir."),
     ("tablo", 1, "Projenin Ölçülebilir Hedefleri",
      ["Kod", "Hedef", "Başarı ölçütü"],
-     [["H1", "Eşyaların artırılmış gerçeklikle ölçülmesi", "En uzun kenarı 20–80 cm olan eşyalarda ortalama mutlak hata < 3 cm"],
+     [["H1", "Eşyaların artırılmış gerçeklikle ölçülmesi", "En uzun kenarı 20-80 cm olan eşyalarda ortalama mutlak hata < 3 cm"],
       ["H2", "Planın hızlı üretilmesi", "En fazla 15 eşya için plan < 3 s"],
       ["H3", "Planın kalitesi", "Küçük örneklerde kesin çözüme göre hacim kullanımı farkı < 10 yüzde puan"],
       ["H4", "Planın gerçekte işe yaraması", "En az 5 senaryoda planla yükleme ile elle yüklemenin karşılaştırılması"],
@@ -132,7 +132,7 @@ GOVDE = [
         "bir düzeneğinde yapılmıştır.",
         "**Bagaj modeli:** Bagaj, dikdörtgen bir ana hacim ve engel kutularıyla (tekerlek davlumbazları) "
         "modellenir. Eğik arka koltuk sırtlığı, sedan bagaj ağzının darlığı ve taban altı bölmesi modelde yoktur.",
-        "**Süre:** Proje tek kişilik ve tek dönemliktir (Kasım–Aralık 2026).",
+        "**Süre:** Proje tek kişilik ve tek dönemliktir (Kasım-Aralık 2026).",
     ]),
     ("h2", "1.4 Raporun Organizasyonu"),
     ("p", "Bölüm 2'de ilgili çalışmalar incelenmektedir. Bölüm 3'te gereksinimler, Bölüm 4'te sistemin mimarisi, "
@@ -267,13 +267,13 @@ GOVDE = [
       ["Bagaj iç ölçülerinin bulunamaması", "Yüksek / orta",
        "Üretici belgeleri; her kayıtta kaynak türü; kullanıcının kendi bagajını ölçmesi"],
       ["Araç erişiminin olmaması", "Yüksek / orta", "H4 gerçek boyutlu test düzeneğinde"],
-      ["Telefon–Mac bağlantısı (yerel ağ izni)", "Orta / yüksek", "Ayarlar ekranında sunucu adresi ve bağlantı testi"],
+      ["Telefon-Mac bağlantısı (yerel ağ izni)", "Orta / yüksek", "Ayarlar ekranında sunucu adresi ve bağlantı testi"],
       ["Takvim baskısı", "Orta / orta", "Haftalık sprint, karar kaydı, deney betiklerinin önceden hazırlanması"]],
      [5.2, 2.6, 8.2], None),
 
     # ------------------------------------------------------------------ 4
     ("h1", "4. SİSTEM TASARIMI"),
-    ("p", "Arca, istemci–sunucu yapısında iki ana bileşenden oluşur (Şekil 1). Ağır hesaplama (yerleştirme) "
+    ("p", "Arca, istemci-sunucu yapısında iki ana bileşenden oluşur (Şekil 1). Ağır hesaplama (yerleştirme) "
           "çok çekirdekli bir bilgisayarda çalışan servise, ölçüm ve gösterim ise telefona verilmiştir. Bu ayrım, "
           "algoritmanın Python'un bilimsel kütüphaneleriyle (OR-Tools) geliştirilmesini ve deneylerin uygulamadan "
           "bağımsız, tekrarlanabilir biçimde çalıştırılmasını sağlamıştır."),
@@ -288,10 +288,10 @@ GOVDE = [
           "aynı zamanda yükleme sırasıdır."),
     ("tablo", 6, "Yerleştirme Servisinin Uç Noktaları",
      ["Uç nokta", "Girdi", "Çıktı"],
-     [["GET /health", "—", "Servisin durumu"],
+     [["GET /health", "-", "Servisin durumu"],
       ["POST /pack", "Bagaj (W, D, H, engeller), eşyalar (boyut, ağırlık, kurallar, yönlendirme), süre sınırı, istenen alternatif sayısı, önceki plan",
        "Adım sıralı yerleşimler, sığmayanlar, öneriler, alternatifler, kabine alınanlar, hacim kullanımı, süre"],
-      ["GET /vehicles/community", "—", "Topluluk araçları (doğrulama durumu ve onay sayısıyla)"],
+      ["GET /vehicles/community", "-", "Topluluk araçları (doğrulama durumu ve onay sayısıyla)"],
       ["POST /vehicles/community", "Araç ölçüleri, kasa tipi, ölçü dayanağı, cihaz kimliği", "Kayıt ya da gerekçeli ret / uyarı (409)"],
       ["POST /vehicles/community/{id}/onayla, /sikayet", "Cihaz kimliği", "Güncel onay ve şikâyet sayısı"]],
      [4.4, 6.0, 5.6], None),
@@ -328,7 +328,7 @@ GOVDE = [
     ("tablo", 8, "Yerleştirme Servisinin Modülleri",
      ["Modül", "Sorumluluk"],
      [["models.py", "Box, Item, Trunk, Placement, PackingResult; eşyanın izinli yönleri, sıkıştırılabilir ve şekil alabilen varyantları"],
-      ["packing.py", "Uç nokta kod çözücüsü, kurallar (1–8) ve kullanıcı yönlendirmesi denetimi, başlangıç sırası"],
+      ["packing.py", "Uç nokta kod çözücüsü, kurallar (1-8) ve kullanıcı yönlendirmesi denetimi, başlangıç sırası"],
       ["ems.py", "Maksimal boş alan kod çözücüsü (fark işlemi)"],
       ["local_search.py", "Benzetimli tavlama; amaç fonksiyonu ve doğallık ölçütü"],
       ["dive.py", "Rastgeleleştirilmiş açgözlü dalışlar (konum öncelikli, temas puanı)"],
@@ -345,7 +345,7 @@ GOVDE = [
           "doğrulanmıştır."),
     ("tablo", 9, "iOS Uygulamasının Ana Bileşenleri",
      ["Dosya", "Sorumluluk"],
-     [["MeasureView, Geometry", "AR ölçüm ekranı; ışın–düzlem kesişimi, dikey doğruya en yakın nokta, boyut hesabı"],
+     [["MeasureView, Geometry", "AR ölçüm ekranı; ışın-düzlem kesişimi, dikey doğruya en yakın nokta, boyut hesabı"],
       ["PhotoMeasureView, Homography", "A4 referanslı fotoğrafla ölçüm; normalleştirilmiş DLT"],
       ["Models, ItemListView, ItemFormView", "Eşya modeli ve kalıcılığı, liste, doluluk çubuğu, özellik formu, H1 CSV dışa aktarımı"],
       ["VehicleDatabase, VehiclePickerView, UserVehicles, TrunkMeasureView", "Araç veritabanı, araç seçimi, kendi bagajını ölçme, topluluk paylaşımı ve oylama"],
@@ -382,19 +382,19 @@ GOVDE = [
       ["Geliştirme", "Xcode, Git, GitHub, Claude (Anthropic)", "Derleme, sürüm kontrolü, YZ destekli kodlama"]],
      [3.4, 5.4, 7.2], None),
     ("h2", "5.2 Geliştirme Süreci"),
-    ("p", "Proje, bir haftalık sprintlerle çevik biçimde yürütülmüştür. En riskli işler (AR ölçüm, telefon–servis "
+    ("p", "Proje, bir haftalık sprintlerle çevik biçimde yürütülmüştür. En riskli işler (AR ölçüm, telefon-servis "
           "bağlantısı) ilk sprintlere konmuş; her sprint sonunda çalışan bir çıktı hedeflenmiştir. Kararlar "
           "gerekçeleriyle depodaki karar kaydına (docs/PLAN.md) yazılmıştır. Kod Git ile sürümlenmiş ve GitHub'daki "
           "özel depoya gönderilmiştir (yaklaşık 100 kayıt). Python tarafında yaklaşık 2.800, Swift tarafında "
           "yaklaşık 5.600 satır kod yazılmıştır."),
     ("tablo", 11, "Sprintler ve Çıktıları",
      ["Dönem", "Çıktı"],
-     [["6–15 Kasım", "Kurulum; AR ölçüm ekranı; uç nokta sezgiseli; kurallar; benzetimli tavlama; CP-SAT modeli; H2 ve H3 ilk sonuçları"],
-      ["16–22 Kasım", "3B plan ve animasyon; telefon–servis bağlantısı; öncelik ve öneri motoru; 22 araçlık veritabanı; kendi bagajını ölçme; A4 homografi ölçümü; ara rapor (19 Kasım)"],
-      ["23–30 Kasım", "EMS kod çözücüsü, dalışlar, paralel portföy, kurallı CP-SAT; sıkıştırılabilir yumuşak eşya; çok dolu bagaj deneyleri"],
-      ["1–8 Aralık", "Yükleme modu; kırılgan eşyada üstüne yük seçeneği; kasa tipine göre bagaj üstü; topluluk araçları ve doğrulama; AR ölçüm v4; deney kılavuzu"],
-      ["9–14 Aralık", "Alternatif yerleşimler ve yönlendirme; yan cepler; \"bu bagajda olmalı\"; şekil alabilen eşyalar; H2 ve H3'ün son sürümle yeniden ölçülmesi"],
-      ["14–17 Aralık", "H1 ve A4 deneyleri (14 Aralık); kayıtlı eşyalar, seçerek ekleme, açılış ekranı ve marka renkleri; [[H4 deneyi]]"]],
+     [["6-15 Kasım", "Kurulum; AR ölçüm ekranı; uç nokta sezgiseli; kurallar; benzetimli tavlama; CP-SAT modeli; H2 ve H3 ilk sonuçları"],
+      ["16-22 Kasım", "3B plan ve animasyon; telefon-servis bağlantısı; öncelik ve öneri motoru; 22 araçlık veritabanı; kendi bagajını ölçme; A4 homografi ölçümü; ara rapor (19 Kasım)"],
+      ["23-30 Kasım", "EMS kod çözücüsü, dalışlar, paralel portföy, kurallı CP-SAT; sıkıştırılabilir yumuşak eşya; çok dolu bagaj deneyleri"],
+      ["1-8 Aralık", "Yükleme modu; kırılgan eşyada üstüne yük seçeneği; kasa tipine göre bagaj üstü; topluluk araçları ve doğrulama; AR ölçüm v4; deney kılavuzu"],
+      ["9-14 Aralık", "Alternatif yerleşimler ve yönlendirme; yan cepler; \"bu bagajda olmalı\"; şekil alabilen eşyalar; H2 ve H3'ün son sürümle yeniden ölçülmesi"],
+      ["14-17 Aralık", "H1 ve A4 deneyleri (14 Aralık); kayıtlı eşyalar, seçerek ekleme, açılış ekranı ve marka renkleri; [[H4 deneyi]]"]],
      [3.0, 13.0], None),
     ("p", "**Yapay zekâ kullanım beyanı (Kurallar 2.5 ve 9.3).** Projede üretken yapay zekâ aracı olarak Claude "
           "(Anthropic) kod yazımında, birim testlerinde, hata ayıklamada, deney betiklerinde ve rapor taslağında "
@@ -429,7 +429,7 @@ GOVDE = [
     ("formul", "[u  v  w]ᵀ = H · [x  y  1]ᵀ ,    (u/w, v/w) = görüntüdeki nokta"),
     ("p", "h₃₃ = 1 alınınca sekiz bilinmeyen kalır; A4 kâğıdının (210 × 297 mm) dört köşesi sekiz denklem verir. "
           "Doğrusal sistem, noktalar Hartley yöntemiyle normalleştirildikten sonra (ağırlık merkezi sıfıra, "
-          "ortalama uzaklık √2'ye) kısmi pivotlu Gauss–Jordan yöntemiyle çözülür (Hartley ve Zisserman, 2004). "
+          "ortalama uzaklık √2'ye) kısmi pivotlu Gauss-Jordan yöntemiyle çözülür (Hartley ve Zisserman, 2004). "
           "Kâğıtla aynı düzlemdeki kutu yüzünün köşeleri H⁻¹ ile milimetreye çevrilir. Üst yüz en ve boyu, ön yüz "
           "yüksekliği verir. Benzetimde, kâğıdın hangi kenarının uzun kenar olduğunun yalnız görüntüdeki "
           "uzunluklardan çıkarılmasının 60°'lik bakış açılarında yanlış sonuç verdiği görülmüş; kâğıdın yönü, "
@@ -461,7 +461,7 @@ GOVDE = [
     ("p", "Önce kullanıcının \"mutlaka bagaja\" dediği eşyaların hacmi, sonra sert eşyaların, sonra şekil "
           "alabilen eşyaların (poşet, yorgan) hacmi en büyüklenir; böylece şekil alabilen bir eşya hiçbir zaman "
           "sert bir eşyanın yerini almaz. Aynı hacmi sığdıran planlar arasından en doğal olanı seçilir. Doğallık "
-          "(0–1), üç oranın ortalamasıdır:"),
+          "(0-1), üç oranın ortalamasıdır:"),
     ("formul", "yatıklık = Σ vᵢ·(taban alanıᵢ / en büyük yüzᵢ) / Σ vᵢ ,   alçaklık = 1 − z̄_ağırlıklı / H ,   sağlamlık = Σ vᵢ·desteklenen oranᵢ / Σ vᵢ"),
     ("p", "Tavlamadaki fark hesabı için vektör tek sayıya indirgenir: g = 2·V_öncelikli + V_sert + 0,5·V_şekil "
           "alabilen + 0,005·doğallık (hacimler toplam eşya hacmine bölünmüş olarak). Hacmin her %1'i doğallığın "
@@ -481,7 +481,7 @@ GOVDE = [
           "uygular (iki eşyanın yerini değiştir, bir eşyayı başka sıraya taşı, bir eşyanın yönünü değiştir, kod "
           "çözücüyü değiştir) ve yeni planı Metropolis kuralıyla kabul eder:"),
     ("formul", "Δ = g(yeni) − g(mevcut) ;   Δ ≥ 0 ise kabul, değilse e^(Δ/T) olasılıkla kabul ;   T(t) = T₀·(T₁/T₀)^(t/süre)"),
-    ("p", "T₀ = 0,01 ve T₁ = T₀/60 alınmıştır (yoğun örneklerde 0,01–0,2 aralığı denenmiş, en iyisi 0,01 "
+    ("p", "T₀ = 0,01 ve T₁ = T₀/60 alınmıştır (yoğun örneklerde 0,01-0,2 aralığı denenmiş, en iyisi 0,01 "
           "çıkmıştır). Başlangıç sırası: öncelikliler önce, kırılganlar sona, sonra ağırdan hafife ve büyükten "
           "küçüğe. Kuralların her çözümde uygulanması sayesinde arama yalnız geçerli planlar arasında dolaşır."),
     ("h3", "5.3.5 Paralel portföy, kurallı CP-SAT ve dalışlar"),
@@ -507,7 +507,7 @@ GOVDE = [
     ("p", "Gerçek yüklemede çantalar ve poşetler bastırılarak boşluklara sokulur. Kırılgan olmayan yumuşak bir "
           "eşyanın yüksekliğinin en fazla %20 ezilebileceği kabul edilmiştir; sıkıştırılmış yön yalnız gerektiğinde "
           "seçilir ve planda \"biraz bastırarak yerleştirin\" yazar. Poşet, yorgan, mont gibi şekil alabilen eşyalar "
-          "için hacmi koruyan farklı kutu biçimleri (en/boy oranı 0,55–1,7 katı) denenir. Amaç fonksiyonunda bu "
+          "için hacmi koruyan farklı kutu biçimleri (en/boy oranı 0,55-1,7 katı) denenir. Amaç fonksiyonunda bu "
           "eşyaların hacmi sert eşyalardan sonra geldiği için önce sert eşyalar yerleşir, şekil alabilen eşyalar "
           "kalan boşluklara konur. Bir denetimde poşetle birlikte 345,7 L, poşetsiz 341,8 L sert eşya yerleşmiş; "
           "poşetin sert eşyaların yerini almadığı görülmüştür."),
@@ -539,7 +539,7 @@ GOVDE = [
           "isterse en geniş yer için iki nokta daha ekleyerek ölçer."),
     ("p", "Paylaşılan ölçüler yanlış olabileceği için iki aşamalı doğrulama yapılır. Otomatik denetimde ölçüler kasa "
           "tipine göre makul aralıkta olmalı ve bir dayanağı (kamera ölçümü ya da üretici hacmi) bulunmalıdır; "
-          "üretici hacminin ölçülerden hesaplanan kutu hacmine oranı 0,6–2,2 dışında kalırsa ya da veritabanındaki "
+          "üretici hacminin ölçülerden hesaplanan kutu hacmine oranı 0,6-2,2 dışında kalırsa ya da veritabanındaki "
           "aynı modelden %15'ten fazla farklıysa kullanıcı uyarılır. Topluluk denetiminde kayıt \"doğrulanmadı\" "
           "başlar; başka bir cihazdan onay alınca \"doğrulandı\" olur, üç şikâyet alan kayıt listeden gizlenir."),
     ("h3", "5.3.9 3B gösterim ve yükleme modu"),
@@ -572,17 +572,17 @@ GOVDE = [
     ("h2", "6.2 Test Senaryoları ve Sonuçları"),
     ("tablo", 12, "Hedeflere Göre Test Senaryoları ve Sonuçları",
      ["Kod", "Senaryo", "Beklenen", "Sonuç"],
-     [["T-H1", "11 eşya × 3 kamera ölçümü, şerit metreyle karşılaştırma", "Ortalama mutlak hata < 3 cm", "0,64 cm (90 ölçüm) — sağlandı"],
-      ["T-H2", "60 rastgele örnek, 5/10/15 eşya, iki bagaj, uçtan uca servis işlevi", "En kötü süre < 3 s", "En kötü 2,62 s — sağlandı"],
-      ["T-H3", "60 küçük örnek (4–8 eşya), CP-SAT kesin çözümüyle", "Ortalama fark < 10 puan", "Geometri 0,00; kurallı 4,18 puan — sağlandı"],
+     [["T-H1", "11 eşya × 3 kamera ölçümü, şerit metreyle karşılaştırma", "Ortalama mutlak hata < 3 cm", "0,64 cm (90 ölçüm) - sağlandı"],
+      ["T-H2", "60 rastgele örnek, 5/10/15 eşya, iki bagaj, uçtan uca servis işlevi", "En kötü süre < 3 s", "En kötü 2,62 s - sağlandı"],
+      ["T-H3", "60 küçük örnek (4-8 eşya), CP-SAT kesin çözümüyle", "Ortalama fark < 10 puan", "Geometri 0,00; kurallı 4,18 puan - sağlandı"],
       ["T-H4", "5 senaryo, Duster düzeneği, elle ve planla", "En az 4 senaryoda plan ≥ elle, ihlal yok", "[[Deney sonrası]]"],
-      ["T-H5", "Veritabanı ve kendi bagajını ölçme", "≥ 20 model; ölçüm akışı", "29 model — sağlandı; [[araç ölçümü]]"],
+      ["T-H5", "Veritabanı ve kendi bagajını ölçme", "≥ 20 model; ölçüm akışı", "29 model - sağlandı; [[araç ölçümü]]"],
       ["T-H6", "Sığmayan eşyalı planlar", "Her sığmayana öneri", "Sağlandı (öneri testleri, senaryolar)"],
       ["T-SEN", "10 gerçekçi senaryo, gerçek bagajlar", "Üst sınır kadar eşya, ihlal yok", "10/10, 0 ihlal"],
-      ["T-A4", "Monte Carlo, 0–70°, σ = 2–10 piksel; 4 gerçek eşya", "Hata < 3 cm", "Benzetim ≤ 0,69 cm; gerçek 0,89 cm — sağlandı"]],
+      ["T-A4", "Monte Carlo, 0-70°, σ = 2-10 piksel; 4 gerçek eşya", "Hata < 3 cm", "Benzetim ≤ 0,69 cm; gerçek 0,89 cm - sağlandı"]],
      [1.5, 5.8, 3.8, 4.9], None),
     ("h3", "6.2.1 H1: Artırılmış gerçeklikle ölçüm doğruluğu"),
-    ("p", "Deneyde en uzun kenarı 20–80 cm aralığında olan 10 eşya ile aralığın dışında kalan bir büyük koli "
+    ("p", "Deneyde en uzun kenarı 20-80 cm aralığında olan 10 eşya ile aralığın dışında kalan bir büyük koli "
           "(84 cm) kullanılmıştır: kutular, koliler, üç bavul ve bir sırt çantası. Her eşya önce şerit metreyle "
           "ölçülmüş, sonra telefonla (iPhone 13, LiDAR'sız) 3 kez ölçülmüştür; her ölçüm en, boy ve yükseklik verir. "
           "Hata, her kenar için |ölçülen − gerçek| olarak hesaplanır. Ölçümler iyi ışıkta; desenli zeminde (63), az "
@@ -600,7 +600,7 @@ GOVDE = [
       ["Yassı kutu 2", "50,0 × 31,3 × 6,6", "9", "0,52", "1,8"],
       ["Sırt çantası", "40,0 × 30,0 × 10,0", "9", "0,54", "1,4"],
       ["Küçük kutu", "35,0 × 19,7 × 12,4", "9", "0,52", "0,9"],
-      ["**Toplam (20–80 cm)**", "", "**90**", "**0,64**", "**2,2**"],
+      ["**Toplam (20-80 cm)**", "", "**90**", "**0,64**", "**2,2**"],
       ["Büyük koli (aralık dışı)", "84,0 × 70,5 × 38,0", "9", "0,93", "3,3"]],
      [4.2, 4.4, 1.8, 3.2, 2.4],
      "Ham veri: experiments/H1/h1_olcumler.csv. Standart sapma 0,51 cm; ölçümlerin %81'inde hata ≤ 1 cm."),
@@ -635,7 +635,7 @@ GOVDE = [
           "büyük hata 1,5 cm'dir: kabin bavulu 1,30, orta bavul 0,97, büyük bavul 0,63 ve büyük koli 0,67 cm. Telefonla "
           "ölçümün aralığı dışındaki büyük koli de A4 yöntemiyle 3 cm sınırının rahatça altında ölçülmüştür."),
     ("h3", "6.2.3 H3: Kesin çözüme uzaklık"),
-    ("p", "Küçük örneklerde (4–8 eşya) uygulamanın algoritması, CP-SAT'ın 60 saniyede bulduğu kesin çözümle "
+    ("p", "Küçük örneklerde (4-8 eşya) uygulamanın algoritması, CP-SAT'ın 60 saniyede bulduğu kesin çözümle "
           "karşılaştırılmıştır. Kesin model yalnız geometriyi içerir (sınır ve çakışma); bu nedenle kurallı plan "
           "için değeri bir üst sınırdır. İki örnek seti kullanılmıştır: herkesin sığdığı geniş bagaj (100 × 90 × 50 "
           "cm) ve eşya hacminin bagaj hacmine oranının ortalama 0,98 olduğu küçük bagaj (80 × 60 × 45 cm). Kesin "
@@ -645,7 +645,7 @@ GOVDE = [
      [["Geniş", "4", "0,36", "36,4", "36,4", "36,4", "0,00"], ["Geniş", "6", "0,48", "47,0", "47,0", "44,8", "2,12"],
       ["Geniş", "8", "0,54", "53,6", "53,6", "53,0", "0,59"], ["Küçük", "4", "0,76", "55,5", "55,5", "47,7", "7,78"],
       ["Küçük", "6", "1,01", "63,2", "63,2", "54,6", "8,57"], ["Küçük", "8", "1,12", "64,7", "64,7", "54,6", "10,11"],
-      ["**Tümü**", "4–8", "—", "—", "fark 0,00", "—", "**4,18**"]],
+      ["**Tümü**", "4-8", "-", "-", "fark 0,00", "-", "**4,18**"]],
      [1.9, 1.3, 1.9, 2.6, 2.6, 2.8, 2.9],
      "Her satır 6 örneğin ortalamasıdır (n = 5 ve 7 satırları depoda). Doluluk = toplam eşya hacmi / bagaj hacmi; "
      "1'den büyükse eşyaların hepsi sığamaz. Fark = kesin − Arca."),
@@ -674,7 +674,7 @@ GOVDE = [
      "yerleşiyordu; portföyle 5/5 yerleşmektedir."),
     ("h3", "6.2.5 Çok dolu bagajlar"),
     ("p", "Gerçek kullanımda asıl zor durum bagajın neredeyse dolu olduğu durumdur. Hepsinin kurallara uyarak "
-          "sığdığı bilinen örnekler üretilmiş (4 bagaj × 5 örnek, eşya hacmi bagajın %80, %90 ve %100'ü, 8–16 "
+          "sığdığı bilinen örnekler üretilmiş (4 bagaj × 5 örnek, eşya hacmi bagajın %80, %90 ve %100'ü, 8-16 "
           "eşya) ve yöntemler 2 saniyelik süreyle karşılaştırılmıştır (Tablo 17)."),
     ("tablo", 17, "Çok Dolu Örneklerde Tüm Eşyaların Yerleştiği Örneklerin Oranı",
      ["Yöntem", "Tüm eşyaların yerleştiği örnekler", "Yerleşen hacim oranı"],
@@ -683,9 +683,9 @@ GOVDE = [
       ["Portföy, 2 çekirdek", "%54", "%94,7"],
       ["Portföy, 4 çekirdek", "%62", "%96,1"]],
      [7.0, 5.0, 4.0],
-     "180 örnek; kural ihlali her yöntemde 0. Eşya sayısı arttıkça (16 eşya, %90–100) hiçbir yöntem örneklerin "
+     "180 örnek; kural ihlali her yöntemde 0. Eşya sayısı arttıkça (16 eşya, %90-100) hiçbir yöntem örneklerin "
      "çoğunu tamamen çözememektedir."),
-    ("p", "Ayrıca gerçek eşya kataloğuyla (bavul, koli, çanta, poşet, yorgan) dört araçta eşya hacmi bagajın %75–90'ı "
+    ("p", "Ayrıca gerçek eşya kataloğuyla (bavul, koli, çanta, poşet, yorgan) dört araçta eşya hacmi bagajın %75-90'ı "
           "olan örnekler denenmiştir. Bu örneklerin bir kısmında tüm eşyalar geometrik olarak sığsa bile kurallara "
           "uyarak sığmamaktadır. Kuralları içeren CP-SAT modeline 20 s verilip uygulamanın 2 s'lik sonucuyla "
           "karşılaştırıldığında, geometrik olarak çözülebilen 23 örneğin 21'inde aynı sonuç, 1'inde uygulamanın "
@@ -707,8 +707,8 @@ GOVDE = [
           "sonuç eklenecek; yapılamadıysa bu durum sınırlılık olarak yazılacak.]]"),
     ("h2", "6.3 Performans Değerlendirmesi"),
     ("p", "H2'de servisin plan işlevi uçtan uca ölçülmüştür: paralel portföy (2 s) ve sığmayan eşyalar varsa öneri "
-          "üretimi; ağ gecikmesi hariçtir. Örnekler rastgele üretilmiştir (en 15–60, boy 15–50, yükseklik 10–40 "
-          "cm; ağırlık 1–25 kg; %15 kırılgan, %20 dik durmalı). Sonuçlar Şekil 3 ve Tablo 18'dedir."),
+          "üretimi; ağ gecikmesi hariçtir. Örnekler rastgele üretilmiştir (en 15-60, boy 15-50, yükseklik 10-40 "
+          "cm; ağırlık 1-25 kg; %15 kırılgan, %20 dik durmalı). Sonuçlar Şekil 3 ve Tablo 18'dedir."),
     ("sekil", 3, "H2: Eşya Sayısına Göre Plan Üretme Süresi", "fig/h2_sure.png", 14.5,
      "Noktalar 10 örneğin ortalaması, çizgiler en küçük ve en büyük süredir. Kesik çizgi H2 sınırıdır (3 s)."),
     ("tablo", 18, "H2: Plan Üretme Süresi ve Hacim Kullanımı",
@@ -720,8 +720,8 @@ GOVDE = [
     ("p", "En kötü süre 2,62 saniyedir ve H2 (< 3 s) sağlanmıştır. Tüm eşyalar kolayca sığdığında plan yarım "
           "saniyede döner; sığmayan eşya olduğunda süre sınırının tamamı kullanılır. İlk ölçümde 15 eşyalı geniş "
           "bagajda en kötü süre 3,06 s çıkmış, öneri üretimi bütçesini aşıyordu. Öneri süresi planın bıraktığı "
-          "süreyle sınırlanınca en kötü süre 2,62 s'ye inmiştir. Uçtan uca denemede simülatör–servis arasındaki "
-          "ağ ve kodlama süresi yaklaşık 1,4 s ölçülmüştü; telefonda kullanıcıya planın gelmesi bu nedenle 3–4 "
+          "süreyle sınırlanınca en kötü süre 2,62 s'ye inmiştir. Uçtan uca denemede simülatör-servis arasındaki "
+          "ağ ve kodlama süresi yaklaşık 1,4 s ölçülmüştü; telefonda kullanıcıya planın gelmesi bu nedenle 3-4 "
           "saniyeyi bulabilir. iPhone 13'te ev Wi-Fi'ı üzerinden 11 eşyalık (bagajdan büyük) bir planda hesaplama "
           "2,0 s, kullanıcıya ulaşma toplam 3,1 s gözlenmiştir; aradaki fark ağ ve veri dönüşümüdür. Uygulama "
           "kullanıcıya yalnız hesaplama süresini gösterir. Ağ süresi, servis telefona taşınırsa ortadan kalkar "
@@ -751,7 +751,7 @@ GOVDE = [
     ("ul", [
         "**LiDAR'sız ölçüm:** iPhone 13'te desensiz yüzeylerde yüzey geç bulunmuş ve köşeden köşeye zemin yüksekliği "
         "değişmiştir. Ölçüm dört kez yeniden tasarlanmıştır; son sürümde zemin ilk köşede sabitlenip sonraki "
-        "köşeler ışın–düzlem kesişimiyle bulunur ve yükseklik dikey çizgiyle ölçülür.",
+        "köşeler ışın-düzlem kesişimiyle bulunur ve yükseklik dikey çizgiyle ölçülür.",
         "**Yerel optimum:** İlk yerel arama süre artırılsa da aynı sonuçta kalmıştır; arama uzayına yön ve kod "
         "çözücü eklenip benzetimli tavlamaya geçilmiş, ardından paralel portföy kurulmuştur.",
         "**Kesin modelin kapsamı:** Kesin model kuralları içermediğinden bir üst sınırdır; karşılaştırma bu "
@@ -783,21 +783,21 @@ GOVDE = [
 KAYNAKCA = [
     "Apple Inc. (t.y.). *ARKit* [Geliştirici belgeleri]. https://developer.apple.com/documentation/arkit",
     "Barrow, G. (2025, 19 Mayıs). Load your van with a new mobile app. *Van Reviewer*. https://vanreviewer.co.uk/news/load-your-van-with-a-new-mobile-app/",
-    "Bischoff, E. E., & Ratcliff, M. S. W. (1995). Issues in the development of approaches to container loading. *Omega, 23*(4), 377–390.",
-    "Bortfeldt, A., & Wäscher, G. (2013). Constraints in container loading – A state-of-the-art review. *European Journal of Operational Research, 229*(1), 1–20. https://doi.org/10.1016/j.ejor.2012.12.006",
-    "Burke, E. K., Kendall, G., & Whitwell, G. (2004). A new placement heuristic for the orthogonal stock-cutting problem. *Operations Research, 52*(4), 655–671.",
-    "Crainic, T. G., Perboli, G., & Tadei, R. (2008). Extreme point-based heuristics for three-dimensional bin packing. *INFORMS Journal on Computing, 20*(3), 368–384. https://doi.org/10.1287/ijoc.1070.0250",
-    "Eisenbrand, F., Funke, S., Karrenbauer, A., Reichel, J., & Schömer, E. (2005). Packing a trunk – now with a twist! In *Proceedings of the 2005 ACM Symposium on Solid and Physical Modeling (SPM '05)*. ACM.",
-    "Feo, T. A., & Resende, M. G. C. (1995). Greedy randomized adaptive search procedures. *Journal of Global Optimization, 6*(2), 109–133.",
-    "Gonçalves, J. F., & Resende, M. G. C. (2013). A biased random key genetic algorithm for 2D and 3D bin packing problems. *International Journal of Production Economics, 145*(2), 500–510.",
+    "Bischoff, E. E., & Ratcliff, M. S. W. (1995). Issues in the development of approaches to container loading. *Omega, 23*(4), 377-390.",
+    "Bortfeldt, A., & Wäscher, G. (2013). Constraints in container loading - A state-of-the-art review. *European Journal of Operational Research, 229*(1), 1-20. https://doi.org/10.1016/j.ejor.2012.12.006",
+    "Burke, E. K., Kendall, G., & Whitwell, G. (2004). A new placement heuristic for the orthogonal stock-cutting problem. *Operations Research, 52*(4), 655-671.",
+    "Crainic, T. G., Perboli, G., & Tadei, R. (2008). Extreme point-based heuristics for three-dimensional bin packing. *INFORMS Journal on Computing, 20*(3), 368-384. https://doi.org/10.1287/ijoc.1070.0250",
+    "Eisenbrand, F., Funke, S., Karrenbauer, A., Reichel, J., & Schömer, E. (2005). Packing a trunk - now with a twist! In *Proceedings of the 2005 ACM Symposium on Solid and Physical Modeling (SPM '05)*. ACM.",
+    "Feo, T. A., & Resende, M. G. C. (1995). Greedy randomized adaptive search procedures. *Journal of Global Optimization, 6*(2), 109-133.",
+    "Gonçalves, J. F., & Resende, M. G. C. (2013). A biased random key genetic algorithm for 2D and 3D bin packing problems. *International Journal of Production Economics, 145*(2), 500-510.",
     "Google. (t.y.). *OR-Tools* [Yazılım]. https://developers.google.com/optimization",
     "Hartley, R., & Zisserman, A. (2004). *Multiple view geometry in computer vision* (2nd ed.). Cambridge University Press. https://doi.org/10.1017/CBO9780511811685",
-    "Kirkpatrick, S., Gelatt, C. D., & Vecchi, M. P. (1983). Optimization by simulated annealing. *Science, 220*(4598), 671–680. https://doi.org/10.1126/science.220.4598.671",
+    "Kirkpatrick, S., Gelatt, C. D., & Vecchi, M. P. (1983). Optimization by simulated annealing. *Science, 220*(4598), 671-680. https://doi.org/10.1126/science.220.4598.671",
     "Kumar, S. (2018). Guided best fit of luggage in the trunk. *Create the Future Design Contest, Tech Briefs*. https://contest.techbriefs.com/2018/entries/automotive-transportation/9040",
-    "Lai, K. K., & Chan, J. W. M. (1997). Developing a simulated annealing algorithm for the cutting stock problem. *Computers & Industrial Engineering, 32*(1), 115–127.",
-    "Martello, S., Pisinger, D., & Vigo, D. (2000). The three-dimensional bin packing problem. *Operations Research, 48*(2), 256–267. https://doi.org/10.1287/opre.48.2.256.12386",
-    "Parreño, F., Alvarez-Valdes, R., Tamarit, J. M., & Oliveira, J. F. (2008). A maximal-space algorithm for the container loading problem. *INFORMS Journal on Computing, 20*(3), 412–422.",
-    "Wäscher, G., Haußner, H., & Schumann, H. (2007). An improved typology of cutting and packing problems. *European Journal of Operational Research, 183*(3), 1109–1130.",
+    "Lai, K. K., & Chan, J. W. M. (1997). Developing a simulated annealing algorithm for the cutting stock problem. *Computers & Industrial Engineering, 32*(1), 115-127.",
+    "Martello, S., Pisinger, D., & Vigo, D. (2000). The three-dimensional bin packing problem. *Operations Research, 48*(2), 256-267. https://doi.org/10.1287/opre.48.2.256.12386",
+    "Parreño, F., Alvarez-Valdes, R., Tamarit, J. M., & Oliveira, J. F. (2008). A maximal-space algorithm for the container loading problem. *INFORMS Journal on Computing, 20*(3), 412-422.",
+    "Wäscher, G., Haußner, H., & Schumann, H. (2007). An improved typology of cutting and packing problems. *European Journal of Operational Research, 183*(3), 1109-1130.",
 ]
 
 EKLER = [
