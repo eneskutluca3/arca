@@ -2,13 +2,14 @@
 //  SplashView.swift
 //  Arca
 //
-//  Açılış animasyonu (14.12, Enes'in senaryosu). Toplam ~5 s; ekrana dokununca hemen geçilir.
-//    0,0–0,8 s  lacivert zemin, merkezden yayılan mavi ışık, köşelerde logodan esinli geometrik çizgiler
-//    0,8–1,6 s  ARCA yazısı kalemle çiziliyormuş gibi ortaya çıkar
-//    1,6–3,0 s  bagaj görseli %96'dan %100'e büyüyerek ve hafifçe yukarı kayarak gelir; stop lambaları yanar,
-//               görselin üstünden bir kez yumuşak bir ışık yansıması geçer
-//    3,0–4,0 s  arkada hafif bir ışık halesi; her şey son yerinde durur
-//    4,0–5,0 s  görselin altında açık mavi–beyaz dönen yükleme halkası
+//  Açılış animasyonu (14.12, Enes'in storyboard'u). Toplam ~5 s; ekrana dokununca hemen geçilir.
+//    0,0–0,6 s  lacivert zemin, merkezden yayılan mavi ışık, köşelerde logodan esinli çizgiler
+//    0,6–1,2 s  ARCA yazısı kalemle çiziliyormuş gibi ortaya çıkar
+//    1,2–2,0 s  bagajı KAPALI araba belirir, stop lambaları yanar
+//    2,0–2,8 s  bagaj kapağı menteşesi etrafında yukarı döner; içerideki eşyalar (yerinde, hareketsiz) görünür
+//    2,8–3,6 s  açık bagaj oturur, arkada hafif ışık halesi, üstünden bir kez yumuşak yansıma geçer
+//    3,6–5,0 s  altta açık mavi–beyaz dönen yükleme halkası
+//  Görseller aynı 1024 px çerçevede hizalı: SplashIcon (açık), KapaliAraba, KapaliKapak (yalnız kapak).
 //  "Hareketi azalt" açıksa yalnızca kısa bir solma yapılır.
 //
 
@@ -68,6 +69,9 @@ struct SplashView: View {
     @State private var logoSolid = false
     @State private var carIn = false
     @State private var lightsOn = false
+    @State private var hatchAngle: Double = 0     // kapalı kapağın dönüşü (derece)
+    @State private var hatchGone = false          // dönen kapak katmanı kayboldu
+    @State private var closedGone = false         // kapalı araba yerini açık arabaya bıraktı
     @State private var shine: CGFloat = -1      // yansıma bandının konumu (-1 → 1)
     @State private var halo = false
     @State private var loaderIn = false
@@ -177,9 +181,17 @@ struct SplashView: View {
                 .offset(y: w * 0.06)
 
             ZStack {
-                Image("SplashIcon")
-                    .resizable()
-                    .scaledToFit()
+                // açık bagaj (eşyalar içeride, hareketsiz)
+                Image("SplashIcon").resizable().scaledToFit()
+                    .opacity(closedGone ? 1 : 0)
+                // kapalı araba
+                Image("KapaliAraba").resizable().scaledToFit()
+                    .opacity(closedGone ? 0 : 1)
+                // menteşesi (tavan) etrafında yukarı dönen kapak
+                Image("KapaliKapak").resizable().scaledToFit()
+                    .rotation3DEffect(.degrees(hatchAngle), axis: (x: 1, y: 0, z: 0),
+                                      anchor: UnitPoint(x: 0.5, y: 0.3065), perspective: 0.55)
+                    .opacity(hatchGone ? 0 : 1)
                 // stop lambalarının ışıması
                 ForEach([CGPoint(x: 0.198, y: 0.562), CGPoint(x: 0.797, y: 0.562)], id: \.x) { p in
                     Circle()
@@ -191,7 +203,7 @@ struct SplashView: View {
                         .blendMode(.screen)
                 }
                 // bir kez geçen yumuşak ışık yansıması
-                LinearGradient(colors: [.clear, .white.opacity(0.22), .clear],
+                LinearGradient(colors: [.clear, .white.opacity(0.18), .clear],
                                startPoint: .leading, endPoint: .trailing)
                     .frame(width: w * 0.35)
                     .rotationEffect(.degrees(20))
@@ -199,7 +211,7 @@ struct SplashView: View {
                     .blendMode(.screen)
             }
             .frame(width: w, height: w)
-            // kare görselin kenarları zemine karışsın
+            // kare görsellerin kenarları zemine karışsın
             .mask(RadialGradient(colors: [.black, .black, .clear], center: .center,
                                  startRadius: 0, endRadius: w * 0.56))
             .scaleEffect(carIn ? 1 : 0.96)
@@ -225,25 +237,33 @@ struct SplashView: View {
 
     private func run() async {
         if reduceMotion {
-            bgIn = true; cornersIn = true; draw = 1; logoSolid = true; carIn = true; lightsOn = true; halo = true
+            bgIn = true; cornersIn = true; draw = 1; logoSolid = true; carIn = true; lightsOn = true
+            hatchGone = true; closedGone = true; halo = true
             await wait(1.0); finish(); return
         }
-        withAnimation(.easeOut(duration: 0.8)) { bgIn = true }
-        withAnimation(.easeOut(duration: 0.8).delay(0.2)) { cornersIn = true }
-        await wait(0.8)
-        withAnimation(.easeInOut(duration: 0.7)) { draw = 1 }
-        await wait(0.6)
-        withAnimation(.easeOut(duration: 0.3)) { logoSolid = true }
-        await wait(0.2)                                                    // 1,6 s
-        withAnimation(.spring(response: 0.9, dampingFraction: 0.9)) { carIn = true }
-        withAnimation(.easeInOut(duration: 0.8).delay(0.5)) { lightsOn = true }
-        withAnimation(.easeInOut(duration: 1.1).delay(0.6)) { shine = 1 }
-        await wait(1.4)                                                    // 3,0 s
-        withAnimation(.easeOut(duration: 1.0)) { halo = true }
-        await wait(1.0)                                                    // 4,0 s
+        withAnimation(.easeOut(duration: 0.6)) { bgIn = true }
+        withAnimation(.easeOut(duration: 0.8).delay(0.1)) { cornersIn = true }
+        await wait(0.6)                                                    // 0,6 s
+        withAnimation(.easeInOut(duration: 0.55)) { draw = 1 }
+        await wait(0.5)
+        withAnimation(.easeOut(duration: 0.25)) { logoSolid = true }
+        await wait(0.1)                                                    // 1,2 s
+        withAnimation(.spring(response: 0.8, dampingFraction: 0.9)) { carIn = true }
+        withAnimation(.easeInOut(duration: 0.6).delay(0.3)) { lightsOn = true }
+        await wait(0.8)                                                    // 2,0 s
+        // kapak: önce hafif bir "kilit açıldı" kıpırtısı, sonra yavaş yavaş yukarı
+        withAnimation(.easeOut(duration: 0.12)) { hatchAngle = 4 }
+        await wait(0.12)
+        withAnimation(.timingCurve(0.45, 0, 0.2, 1, duration: 0.7)) { hatchAngle = 84 }
+        withAnimation(.easeInOut(duration: 0.35).delay(0.15)) { closedGone = true }
+        withAnimation(.easeIn(duration: 0.25).delay(0.45)) { hatchGone = true }
+        await wait(0.68)                                                   // 2,8 s
+        withAnimation(.easeOut(duration: 0.8)) { halo = true }
+        withAnimation(.easeInOut(duration: 1.0)) { shine = 1 }
+        await wait(0.8)                                                    // 3,6 s
         withAnimation(.easeOut(duration: 0.3)) { loaderIn = true }
         withAnimation(.linear(duration: 1.0).repeatForever(autoreverses: false)) { spin = true }
-        await wait(1.0)                                                    // 5,0 s
+        await wait(1.4)                                                    // 5,0 s
         finish()
     }
 
