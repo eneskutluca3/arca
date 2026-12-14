@@ -90,7 +90,7 @@ struct ItemListView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .navigationTitle("Eşyalarım")
+            .navigationTitle("Bagajım")
             .toolbar { toolbarContent }
             .safeAreaInset(edge: .bottom) { planBar }
             .fullScreenCover(isPresented: $showMeasure, onDismiss: openFormForMeasurement) {
