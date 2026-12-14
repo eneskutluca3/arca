@@ -34,11 +34,11 @@ enum Brand {
     }
 
     /// Ekran zemini (düz renk gereken yerler): açıkta açık mavi, koyuda açılış ekranındaki gibi lacivert-siyah
-    static let background = dyn(0xDCE7F8, 0x030B26)
+    static let background = dyn(0xD2E0F5, 0x030B26)
     /// Kartlar / liste satırları: açıkta buz mavisi (zeminden açık, yazı net okunur), koyuda lacivert
-    static let card = dyn(0xF3F8FF, 0x0C1A45)
+    static let card = dyn(0xE6EEFB, 0x0C1A45)
     /// Alttaki sabit çubuklar (plan düğmesi vb.) için buzlu camın üstüne hafif marka tonu
-    static let barTint = dyn(0xDCE7F8, 0x0A1638, alpha: 0.6)
+    static let barTint = dyn(0xD2E0F5, 0x0A1638, alpha: 0.75)
 
     static let skyUI = UIColor(red: 98 / 255, green: 155 / 255, blue: 240 / 255, alpha: 1)
     static let greenUI = UIColor(red: 95 / 255, green: 197 / 255, blue: 159 / 255, alpha: 1)
@@ -46,7 +46,7 @@ enum Brand {
 }
 
 /// Ekran zemini — düz renk, koyu moddaki gibi 3 renkli düzen (15.12):
-///   açık:  zemin açık mavi #DCE7F8 · kart buz mavisi #F3F8FF · düğme su yeşili #36A27E
+///   açık:  zemin açık mavi #D2E0F5 · kart mavi-beyaz #E6EEFB · düğme su yeşili #36A27E
 ///   koyu:  zemin lacivert-siyah #030B26 · kart lacivert #0C1A45 · düğme su yeşili #36A27E
 struct BrandBackground: View {
     var body: some View { Brand.background }
