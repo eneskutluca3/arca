@@ -30,7 +30,7 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("http://MacBook.local:8000", text: $serverAddress)
+                    TextField(PackService.defaultAddress, text: $serverAddress)
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -48,14 +48,14 @@ struct SettingsView: View {
                             }
                         }
                     }
-                    .disabled(serverAddress.isEmpty || testState == .testing)
+                    .disabled(testState == .testing)
                     if case .failed(let msg) = testState {
                         Text(msg).font(.caption).foregroundStyle(.red)
                     }
                 } header: {
                     Text("Yerleştirme servisi")
                 } footer: {
-                    Text("Mac'te Terminal'de run_server.sh çalıştırınca adres ekrana yazılır. iPhone ve Mac aynı Wi-Fi'de olmalı.")
+                    Text("Boş bırakılırsa \(PackService.defaultAddress) kullanılır. Mac'te run_server.sh çalıştırınca adres ekrana yazılır. iPhone ve Mac aynı Wi-Fi'de olmalı.")
                 }
 
                 Section {

@@ -58,9 +58,12 @@ struct PackService {
         baseURL = url
     }
 
+    /// Ayarlarda adres girilmemişse kullanılan varsayılan: Enes'in Mac'i (run_server.sh'in yazdığı ad).
+    static let defaultAddress = "http://MacBook-Air-von-Enes.local:8000"
+
     static func url(from address: String) -> URL? {
         var s = address.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !s.isEmpty else { return nil }
+        if s.isEmpty { s = defaultAddress }
         if !s.lowercased().hasPrefix("http") { s = "http://" + s }
         while s.hasSuffix("/") { s.removeLast() }
         guard let url = URL(string: s), url.host != nil else { return nil }
