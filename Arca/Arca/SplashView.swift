@@ -78,8 +78,9 @@ struct SplashView: View {
     @State private var spin = false
     @State private var finished = false
 
-    private let navy = Color(red: 7 / 255, green: 27 / 255, blue: 85 / 255)          // #071B55
-    private let navyDeep = Color(red: 3 / 255, green: 13 / 255, blue: 46 / 255)
+    private let navy = Color(red: 2 / 255, green: 18 / 255, blue: 72 / 255)          // görsellerin zeminine yakın
+    private let navyDeep = Color(red: 1 / 255, green: 10 / 255, blue: 44 / 255)
+    private let carGlow = Color(red: 0, green: 30 / 255, blue: 118 / 255)
     private let lightBlue = Color(red: 0.55, green: 0.74, blue: 1.0)
     private let orange = Color(red: 1.0, green: 0.48, blue: 0.12)
 
@@ -116,7 +117,10 @@ struct SplashView: View {
 
     @ViewBuilder private func background(size: CGSize) -> some View {
         ZStack {
-            LinearGradient(colors: [navy, navyDeep], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [navyDeep, navy, navy, navyDeep], startPoint: .top, endPoint: .bottom)
+            // araba görsellerinin zeminiyle aynı ton, arabanın arkasında
+            RadialGradient(colors: [carGlow, carGlow.opacity(0)], center: UnitPoint(x: 0.5, y: 0.55),
+                           startRadius: 0, endRadius: size.width * 0.75)
             RadialGradient(colors: [lightBlue.opacity(0.32), .clear], center: .center,
                            startRadius: 0, endRadius: max(size.width, size.height) * (bgIn ? 0.62 : 0.2))
             corners(size: size)
@@ -190,7 +194,7 @@ struct SplashView: View {
                 // menteşesi (tavan) etrafında yukarı dönen kapak
                 Image("KapaliKapak").resizable().scaledToFit()
                     .rotation3DEffect(.degrees(hatchAngle), axis: (x: 1, y: 0, z: 0),
-                                      anchor: UnitPoint(x: 0.5, y: 0.3065), perspective: 0.55)
+                                      anchor: UnitPoint(x: 0.5, y: 0.3263), perspective: 0.55)
                     .opacity(hatchGone ? 0 : 1)
                 // stop lambalarının ışıması
                 ForEach([CGPoint(x: 0.198, y: 0.562), CGPoint(x: 0.797, y: 0.562)], id: \.x) { p in
@@ -212,8 +216,10 @@ struct SplashView: View {
             }
             .frame(width: w, height: w)
             // kare görsellerin kenarları zemine karışsın
-            .mask(RadialGradient(colors: [.black, .black, .clear], center: .center,
-                                 startRadius: 0, endRadius: w * 0.56))
+            .mask(RadialGradient(gradient: Gradient(stops: [.init(color: .black, location: 0),
+                                                            .init(color: .black, location: 0.67),
+                                                            .init(color: .clear, location: 1)]),
+                                 center: .center, startRadius: 0, endRadius: w * 0.70))
             .scaleEffect(carIn ? 1 : 0.96)
             .offset(y: carIn ? 0 : 14)
             .opacity(carIn ? 1 : 0)
