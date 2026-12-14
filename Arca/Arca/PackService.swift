@@ -71,6 +71,33 @@ struct PackService {
         return url
     }
 
+    /// Mac'e ulaşmanın bilinen yolları: girilen adres olmazsa sırayla bunlar denenir (14.12).
+    static let fallbackAddresses = ["http://192.168.1.200:8000", "http://MacBook-Air-von-Enes.local:8000"]
+
+    /// İsteği gönderir; bağlantı kurulamazsa aynı isteği yedek adreslerle tekrar dener.
+    private func fetch(_ req: URLRequest) async throws -> (Data, URLResponse) {
+        do {
+            return try await URLSession.shared.data(for: req)
+        } catch let first as URLError {
+            guard let url = req.url else { throw first }
+            for alt in Self.fallbackAddresses {
+                guard let base = URL(string: alt), base.host != url.host || base.port != url.port,
+                      var c = URLComponents(url: url, resolvingAgainstBaseURL: false) else { continue }
+                c.scheme = base.scheme; c.host = base.host; c.port = base.port
+                guard let u = c.url else { continue }
+                var r = req; r.url = u; r.timeoutInterval = min(req.timeoutInterval, 8)
+                if let res = try? await URLSession.shared.data(for: r) { return res }
+            }
+            throw first
+        }
+    }
+
+    /// Hata mesajına eklenen kısa teknik ayrıntı (ekran görüntüsünden sorunu anlamak için)
+    static func detail(_ error: Error) -> String {
+        if let u = error as? URLError { return " — hata \(u.errorCode): \(u.localizedDescription)" }
+        return " — \(error.localizedDescription)"
+    }
+
     private func request(_ path: String) -> URLRequest {
         var r = URLRequest(url: baseURL.appending(path: path))
         r.timeoutInterval = 15
@@ -80,11 +107,11 @@ struct PackService {
     /// Servis ayakta mı?
     func health() async throws -> Bool {
         do {
-            let (data, resp) = try await URLSession.shared.data(for: request("health"))
+            let (data, resp) = try await fetch(request("health"))
             guard (resp as? HTTPURLResponse)?.statusCode == 200 else { return false }
             return String(decoding: data, as: UTF8.self).contains("ok")
         } catch {
-            throw ServiceError.unreachable(baseURL.absoluteString)
+            throw ServiceError.unreachable(baseURL.absoluteString + Self.detail(error))
         }
     }
 
@@ -130,9 +157,9 @@ struct PackService {
         let data: Data
         let resp: URLResponse
         do {
-            (data, resp) = try await URLSession.shared.data(for: request("vehicles/community"))
+            (data, resp) = try await fetch(request("vehicles/community"))
         } catch {
-            throw ServiceError.unreachable(baseURL.absoluteString)
+            throw ServiceError.unreachable(baseURL.absoluteString + Self.detail(error))
         }
         guard (resp as? HTTPURLResponse)?.statusCode == 200 else {
             throw ServiceError.server((resp as? HTTPURLResponse)?.statusCode ?? 0)
@@ -159,9 +186,9 @@ struct PackService {
         let data: Data
         let resp: URLResponse
         do {
-            (data, resp) = try await URLSession.shared.data(for: req)
+            (data, resp) = try await fetch(req)
         } catch {
-            throw ServiceError.unreachable(baseURL.absoluteString)
+            throw ServiceError.unreachable(baseURL.absoluteString + Self.detail(error))
         }
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
         guard code == 200 else {
@@ -186,9 +213,9 @@ struct PackService {
         let data: Data
         let resp: URLResponse
         do {
-            (data, resp) = try await URLSession.shared.data(for: req)
+            (data, resp) = try await fetch(req)
         } catch {
-            throw ServiceError.unreachable(baseURL.absoluteString)
+            throw ServiceError.unreachable(baseURL.absoluteString + Self.detail(error))
         }
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
         guard code == 200 else {
@@ -216,9 +243,9 @@ struct PackService {
         let data: Data
         let resp: URLResponse
         do {
-            (data, resp) = try await URLSession.shared.data(for: req)
+            (data, resp) = try await fetch(req)
         } catch {
-            throw ServiceError.unreachable(baseURL.absoluteString)
+            throw ServiceError.unreachable(baseURL.absoluteString + Self.detail(error))
         }
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
         guard code == 200 else { throw ServiceError.server(code) }
