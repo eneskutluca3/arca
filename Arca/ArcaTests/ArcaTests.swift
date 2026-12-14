@@ -104,11 +104,13 @@ struct ItemStoreTests {
 @MainActor
 struct PackServiceTests {
 
-    @Test("Adres düzeltme: şema eklenir, sondaki / silinir")
+    @Test("Adres düzeltme: şema eklenir, sondaki / silinir; boşsa varsayılan adres")
     func adres() {
         #expect(PackService.url(from: "192.168.1.5:8000/")?.absoluteString == "http://192.168.1.5:8000")
         #expect(PackService.url(from: "  http://mac.local:8000 ")?.absoluteString == "http://mac.local:8000")
-        #expect(PackService.url(from: "") == nil)
+        // 14.12: adres girilmemişse Mac'in varsayılan adresi kullanılır
+        #expect(PackService.url(from: "")?.absoluteString == PackService.defaultAddress)
+        #expect(PackService.url(from: "http://") == nil)
     }
 
     @Test("İstek: eşya alanları servis adlarıyla eşleşir")
