@@ -368,6 +368,7 @@ struct PlanView: View {
                         .font(.subheadline.weight(.semibold))
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(Brand.greenDeep)                       // ana eylem düğmeleri hep su yeşili
                 .disabled(replanning)
             }
         }

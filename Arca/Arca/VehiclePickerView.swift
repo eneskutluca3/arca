@@ -119,6 +119,7 @@ struct VehiclePickerView: View {
                             .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
                         Button("Aracımı ekle") { showAdd = true }
                             .buttonStyle(.borderedProminent)
+                            .tint(Brand.greenDeep)                       // ana eylem düğmeleri hep su yeşili
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)

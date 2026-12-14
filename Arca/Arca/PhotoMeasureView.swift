@@ -134,6 +134,7 @@ struct PhotoMeasureView: View {
                 Label("Fotoğraf çek", systemImage: "camera.fill").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
+            .tint(Brand.greenDeep)                       // ana eylem düğmeleri hep su yeşili
             PhotosPicker(selection: $pickerItem, matching: .images) {
                 Label("Galeriden seç", systemImage: "photo.on.rectangle").frame(maxWidth: .infinity)
             }
@@ -184,6 +185,7 @@ struct PhotoMeasureView: View {
             if let photo, let r = currentResult(photo) {
                 Button(face == .top ? "İleri" : "Bitti") { advance(with: r.sides) }
                     .buttonStyle(.borderedProminent)
+                    .tint(Brand.greenDeep)                       // ana eylem düğmeleri hep su yeşili
             }
         }
     }

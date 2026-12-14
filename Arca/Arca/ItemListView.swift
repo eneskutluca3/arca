@@ -227,6 +227,7 @@ struct ItemListView: View {
                 .padding(.vertical, 2)
             }
             .buttonStyle(.borderedProminent)
+            .tint(Brand.greenDeep)                       // ana eylem düğmeleri hep su yeşili
             .controlSize(.large)
             .padding(.top, 4)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
@@ -246,6 +247,7 @@ struct ItemListView: View {
         Button(action: action) {
             VStack(spacing: 6) {
                 Image(systemName: icon).font(.title3)
+                    .frame(height: 26)                   // ikon boyları farklı; yazılar aynı hizada kalsın
                 Text(title).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity, minHeight: 64)

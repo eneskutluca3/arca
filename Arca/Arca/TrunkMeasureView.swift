@@ -266,6 +266,7 @@ struct TrunkMeasureView: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
+            .tint(Brand.greenDeep)                       // ana eylem düğmeleri hep su yeşili
             if r.genislikMax == nil {
                 Button {
                     controller.startWidest()
