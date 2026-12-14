@@ -9,7 +9,7 @@
 //    2,0–2,8 s  bagaj kapağı menteşesi etrafında yukarı döner; içerideki eşyalar (yerinde, hareketsiz) görünür
 //    2,8–3,6 s  açık bagaj oturur, arkada hafif ışık halesi, üstünden bir kez yumuşak yansıma geçer
 //    3,6–5,0 s  altta açık mavi–beyaz dönen yükleme halkası
-//  Görseller aynı 1024 px çerçevede hizalı: SplashIcon (açık), KapaliAraba, KapaliKapak (yalnız kapak).
+//  Görseller aynı 1800 px çerçevede hizalı: SplashAcik (açık), KapaliAraba, KapaliKapak (yalnız kapak).
 //  "Hareketi azalt" açıksa yalnızca kısa bir solma yapılır.
 //
 
@@ -80,7 +80,6 @@ struct SplashView: View {
 
     private let navy = Color(red: 2 / 255, green: 18 / 255, blue: 72 / 255)          // görsellerin zeminine yakın
     private let navyDeep = Color(red: 1 / 255, green: 10 / 255, blue: 44 / 255)
-    private let carGlow = Color(red: 0, green: 30 / 255, blue: 118 / 255)
     private let lightBlue = Color(red: 0.55, green: 0.74, blue: 1.0)
     private let orange = Color(red: 1.0, green: 0.48, blue: 0.12)
 
@@ -118,9 +117,6 @@ struct SplashView: View {
     @ViewBuilder private func background(size: CGSize) -> some View {
         ZStack {
             LinearGradient(colors: [navyDeep, navy, navy, navyDeep], startPoint: .top, endPoint: .bottom)
-            // araba görsellerinin zeminiyle aynı ton, arabanın arkasında
-            RadialGradient(colors: [carGlow, carGlow.opacity(0)], center: UnitPoint(x: 0.5, y: 0.55),
-                           startRadius: 0, endRadius: size.width * 0.75)
             RadialGradient(colors: [lightBlue.opacity(0.32), .clear], center: .center,
                            startRadius: 0, endRadius: max(size.width, size.height) * (bgIn ? 0.62 : 0.2))
             corners(size: size)
@@ -175,18 +171,24 @@ struct SplashView: View {
             .opacity(logoSolid ? 1 : 0.85)
     }
 
+    /// Araba görselleri 1800 px karede: ortadaki 1024 px asıl çizim, çevresi zeminin yumuşatılmış devamı.
+    /// Böylece görselin kenarı ekranda hiç görünmez; dışa doğru lacivert zemine karışır.
+    private static let pad: CGFloat = 1800 / 1024
+    private static func p(_ x: CGFloat) -> CGFloat { (388 + x * 1024) / 1800 }   // 1024 çerçeveden 1800 çerçeveye
+
     @ViewBuilder private func car(width w: CGFloat) -> some View {
+        let S = w * Self.pad
         ZStack {
             // arkadaki ışık halesi
             Ellipse()
-                .fill(lightBlue.opacity(halo ? 0.28 : 0))
-                .frame(width: w * 0.9, height: w * 0.55)
+                .fill(lightBlue.opacity(halo ? 0.22 : 0))
+                .frame(width: w * 0.9, height: w * 0.5)
                 .blur(radius: 40)
-                .offset(y: w * 0.06)
+                .offset(y: w * 0.08)
 
             ZStack {
                 // açık bagaj (eşyalar içeride, hareketsiz)
-                Image("SplashIcon").resizable().scaledToFit()
+                Image("SplashAcik").resizable().scaledToFit()
                     .opacity(closedGone ? 1 : 0)
                 // kapalı araba
                 Image("KapaliAraba").resizable().scaledToFit()
@@ -194,37 +196,38 @@ struct SplashView: View {
                 // menteşesi (tavan) etrafında yukarı dönen kapak
                 Image("KapaliKapak").resizable().scaledToFit()
                     .rotation3DEffect(.degrees(hatchAngle), axis: (x: 1, y: 0, z: 0),
-                                      anchor: UnitPoint(x: 0.5, y: 0.3263), perspective: 0.55)
+                                      anchor: UnitPoint(x: 0.5, y: Self.p(0.3263)), perspective: 0.45)
                     .opacity(hatchGone ? 0 : 1)
                 // stop lambalarının ışıması
-                ForEach([CGPoint(x: 0.198, y: 0.562), CGPoint(x: 0.797, y: 0.562)], id: \.x) { p in
+                ForEach([CGPoint(x: Self.p(0.198), y: Self.p(0.562)), CGPoint(x: Self.p(0.797), y: Self.p(0.562))],
+                        id: \.x) { pt in
                     Circle()
                         .fill(orange)
                         .frame(width: w * 0.16, height: w * 0.16)
                         .blur(radius: w * 0.05)
                         .opacity(lightsOn ? 0.55 : 0)
-                        .position(x: p.x * w, y: p.y * w)
+                        .position(x: pt.x * S, y: pt.y * S)
                         .blendMode(.screen)
                 }
-                // bir kez geçen yumuşak ışık yansıması
-                LinearGradient(colors: [.clear, .white.opacity(0.18), .clear],
+                // bir kez geçen yumuşak ışık yansıması (yalnız arabanın üstünde)
+                LinearGradient(colors: [.clear, .white.opacity(0.16), .clear],
                                startPoint: .leading, endPoint: .trailing)
-                    .frame(width: w * 0.35)
+                    .frame(width: w * 0.3, height: w * 0.8)
                     .rotationEffect(.degrees(20))
-                    .offset(x: shine * w * 0.8)
+                    .offset(x: shine * w * 0.6)
                     .blendMode(.screen)
             }
-            .frame(width: w, height: w)
-            // kare görsellerin kenarları zemine karışsın
+            .frame(width: S, height: S)
+            // dışa doğru zemine karışsın
             .mask(RadialGradient(gradient: Gradient(stops: [.init(color: .black, location: 0),
-                                                            .init(color: .black, location: 0.67),
+                                                            .init(color: .black, location: 0.6),
                                                             .init(color: .clear, location: 1)]),
-                                 center: .center, startRadius: 0, endRadius: w * 0.70))
+                                 center: .center, startRadius: 0, endRadius: S / 2))
             .scaleEffect(carIn ? 1 : 0.96)
             .offset(y: carIn ? 0 : 14)
             .opacity(carIn ? 1 : 0)
         }
-        .frame(width: w, height: w)
+        .frame(width: w, height: w)          // yerleşim için asıl boyut; büyük görsel taşabilir
     }
 
     private var loader: some View {
