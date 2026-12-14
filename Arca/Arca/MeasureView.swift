@@ -55,16 +55,25 @@ final class MeasureController {
         return (r.origin, simd_normalize(r.direction))
     }
 
-    /// Zemin yüksekliğini bul: önce tanınmış yatay düzlem, olmazsa tahmini yatay yüzey
+    /// Zemin yüksekliğini bul (14.12 düzeltmesi). Eskiden ışının çarptığı İLK yatay düzlem alınıyordu; büyük bir
+    /// eşyanın (bavul, koli) üst yüzü de yatay düzlem olarak tanınınca onun sonsuz uzantısı ışına zeminden önce
+    /// çarpıyor, zemin olduğundan yüksek sabitleniyor ve en/boy yarıya kadar kısa çıkıyordu. Şimdi:
+    ///   1) ARKit'in "zemin" diye sınıflandırdığı düzlemler varsa onların en alçağı,
+    ///   2) yoksa ışının çarptığı tüm yatay düzlemlerin ve tanınmış tüm yatay düzlemlerin EN ALÇAĞI
+    ///      (zemin, sahnedeki en alçak yatay yüzeydir).
     private func detectFloorY() -> Float? {
         guard let arView, let c = screenCenter else { return nil }
-        let targets: [ARRaycastQuery.Target] = [.existingPlaneInfinite, .existingPlaneGeometry, .estimatedPlane]
-        for target in targets {
-            if let r = arView.raycast(from: c, allowing: target, alignment: .horizontal).first {
-                return r.worldTransform.columns.3.y
-            }
+        let planes = (arView.session.currentFrame?.anchors ?? []).compactMap { $0 as? ARPlaneAnchor }
+            .filter { $0.alignment == .horizontal }
+        let floors = planes.filter { $0.classification == .floor }.map { $0.transform.columns.3.y }
+        if let y = floors.min() { return y }
+        var ys: [Float] = planes.map { $0.transform.columns.3.y }
+        for target in [ARRaycastQuery.Target.existingPlaneGeometry, .estimatedPlane] {
+            ys += arView.raycast(from: c, allowing: target, alignment: .horizontal).map { $0.worldTransform.columns.3.y }
         }
-        return nil
+        // Kamera yüksekliğinin üstündeki düzlemler (tavan, raf altı) zemin olamaz
+        if let camY = arView.session.currentFrame?.camera.transform.columns.3.y { ys = ys.filter { $0 < camY - 0.3 } }
+        return ys.min()
     }
 
     /// Nişangahın o anki 3B noktası (metre): alt köşelerde zemin düzlemi, üst köşede 3. köşenin dikey doğrusu
