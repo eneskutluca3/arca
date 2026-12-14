@@ -103,10 +103,10 @@ final class TrunkMeasureController: ARPointPicking {
         if (p != nil) != surfaceReady { surfaceReady = (p != nil) }
         guard let p, picking else { return }
         switch points.count {
-        case 1: live = String(format: "genişlik ≈ %.1f cm", Geometry.horizontalDistanceCM(points[0], p))
-        case 6: live = String(format: "en geniş ≈ %.1f cm", Geometry.horizontalDistanceCM(points[5], p))
-        case 3: live = String(format: "uzunluk ≈ %.1f cm", Geometry.horizontalDistanceCM(points[2], p))
-        case 4: live = String(format: "yükseklik ≈ %.1f cm", Geometry.heightAboveCM(p, base: Array(points[0...2])))
+        case 1: live = String(format: "genişlik ≈ %.1f cm", locale: .tr, Geometry.horizontalDistanceCM(points[0], p))
+        case 6: live = String(format: "en geniş ≈ %.1f cm", locale: .tr, Geometry.horizontalDistanceCM(points[5], p))
+        case 3: live = String(format: "uzunluk ≈ %.1f cm", locale: .tr, Geometry.horizontalDistanceCM(points[2], p))
+        case 4: live = String(format: "yükseklik ≈ %.1f cm", locale: .tr, Geometry.heightAboveCM(p, base: Array(points[0...2])))
         default: live = ""
         }
     }
@@ -284,7 +284,7 @@ struct TrunkMeasureView: View {
     private func dim(_ title: String, _ value: Float) -> some View {
         VStack {
             Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(String(format: "%.1f cm", value)).font(.title3.monospacedDigit().bold())
+            Text(String(format: "%.1f cm", locale: .tr, value)).font(.title3.monospacedDigit().bold())
         }
     }
 }

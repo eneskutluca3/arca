@@ -177,9 +177,9 @@ final class MeasureController {
 
         guard frameCount % 6 == 0 else { return }
         switch points.count {
-        case 1: live = String(format: "en ≈ %.1f cm", Geometry.horizontalDistanceCM(points[0], p))
-        case 2: live = String(format: "boy ≈ %.1f cm", Geometry.horizontalDistanceCM(points[1], p))
-        case 3: live = String(format: "yükseklik ≈ %.1f cm", Geometry.heightAboveCM(p, base: points))
+        case 1: live = String(format: "en ≈ %.1f cm", locale: .tr, Geometry.horizontalDistanceCM(points[0], p))
+        case 2: live = String(format: "boy ≈ %.1f cm", locale: .tr, Geometry.horizontalDistanceCM(points[1], p))
+        case 3: live = String(format: "yükseklik ≈ %.1f cm", locale: .tr, Geometry.heightAboveCM(p, base: points))
         default: live = ""
         }
     }
@@ -419,7 +419,7 @@ struct MeasureView: View {
     private func dim(_ title: String, _ value: Float) -> some View {
         VStack {
             Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(String(format: "%.1f cm", value)).font(.title3.monospacedDigit().bold())
+            Text(String(format: "%.1f cm", locale: .tr, value)).font(.title3.monospacedDigit().bold())
         }
     }
 }

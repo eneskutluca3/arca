@@ -72,3 +72,8 @@ extension View {
             .background(BrandBackground().ignoresSafeArea())
     }
 }
+
+extension Locale {
+    /// Ekranda ondalık virgül (18,0 kg; 54,9 cm) için
+    static let tr = Locale(identifier: "tr_TR")
+}

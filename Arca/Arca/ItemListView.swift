@@ -266,7 +266,7 @@ struct ItemListView: View {
             if !store.items.isEmpty {
                 VStack(spacing: 6) {
                     HStack {
-                        Text(fillRatio > 1.0 ? "Eşyalar bagajdan büyük - bazıları sığmayabilir"
+                        Text(fillRatio > 1.0 ? "Eşyalar bagajdan büyük – bazıları sığmayabilir"
                                              : "Eşyalar bagajın %\(Int((fillRatio * 100).rounded())) kadarı")
                             .font(.caption.weight(.medium))
                             .foregroundStyle(fillRatio > 1.0 ? .red : .secondary)
@@ -501,7 +501,7 @@ struct ItemListView: View {
                     }
                 }
                 Text(String(format: "%.0f × %.0f × %.0f cm · %.0f L", it.en, it.boy, it.yukseklik, it.hacimLitre)
-                     + (it.agirlik > 0 ? String(format: " · %.1f kg", it.agirlik) : ""))
+                     + (it.agirlik > 0 ? String(format: " · %.1f kg", locale: .tr, it.agirlik) : ""))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                 let ms = Self.marks(it)

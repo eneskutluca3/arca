@@ -152,10 +152,10 @@ struct PhotoMeasureView: View {
     @ViewBuilder private var controls: some View {
         if let photo, let r = currentResult(photo) {
             VStack(spacing: 6) {
-                Text(String(format: "%.1f × %.1f cm", max(r.sides.a, r.sides.b), min(r.sides.a, r.sides.b)))
+                Text(String(format: "%.1f × %.1f cm", locale: .tr, max(r.sides.a, r.sides.b), min(r.sides.a, r.sides.b)))
                     .font(.title2.monospacedDigit().bold())
                 if let err = r.aspectError, err > 0.10 {
-                    Label(String(format: "Kâğıt oranı A4'ten %%%.0f sapıyor - kâğıt köşelerini kontrol edin.", err * 100),
+                    Label(String(format: "Kâğıt oranı A4'ten %%%.0f sapıyor – kâğıt köşelerini kontrol edin.", err * 100),
                           systemImage: "exclamationmark.triangle")
                         .font(.caption).foregroundStyle(.orange)
                 }
