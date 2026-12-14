@@ -58,8 +58,9 @@ struct PackService {
         baseURL = url
     }
 
-    /// Ayarlarda adres girilmemişse kullanılan varsayılan: Enes'in Mac'i (run_server.sh'in yazdığı ad).
-    static let defaultAddress = "http://MacBook-Air-von-Enes.local:8000"
+    /// Ayarlarda adres girilmemişse kullanılan varsayılan: Enes'in Mac'inin ev ağındaki adresi
+    /// (run_server.sh'in yazdığı IP). ".local" adı telefonda çözülemedi (14.12), IP doğrudan çalışır.
+    static let defaultAddress = "http://192.168.1.200:8000"
 
     static func url(from address: String) -> URL? {
         var s = address.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -4,6 +4,8 @@
 <dict>
 	<!-- Aynı Wi-Fi'deki Mac'te çalışan Arca servisine (http) bağlanabilmek için.
 	     Yalnızca yerel ağ adreslerine izin verir; internet bağlantıları yine güvenli (https) olmak zorunda. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Arca, yerleştirme planını aynı Wi-Fi ağındaki Mac'te çalışan Arca servisinden alır.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
