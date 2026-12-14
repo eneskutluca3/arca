@@ -32,6 +32,7 @@ struct ItemPickerSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                Group {
                 Section {
                     if list.isEmpty {
                         Text("Henüz kayıtlı eşya yok. Kamerayla ölçtüğün eşyalar burada birikir.")
@@ -60,7 +61,10 @@ struct ItemPickerSheet: View {
                 } footer: {
                     if let note { Text(note) }
                 }
+                }
+                .listRowBackground(Brand.card)
             }
+            .brandListBackground()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

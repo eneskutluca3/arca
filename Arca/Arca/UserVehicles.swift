@@ -221,6 +221,7 @@ struct AddVehicleView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section("Araç") {
                     TextField("Marka (ör. Fiat)", text: $marka)
                         .textInputAutocapitalization(.words)
@@ -282,7 +283,10 @@ struct AddVehicleView: View {
                 } footer: {
                     Text("Kapalıysa araç yalnız bu telefonda kalır. Açarsan araç, uygulamadaki araç listesine (markasının altına) eklenir; herkes görüp seçebilir. Adın ya da hesabın paylaşılmaz.\n\nYanlış ölçüler herkesi etkilediği için paylaşırken ölçüler kontrol edilir. Araç önce \"Doğrulanmadı\" görünür; aynı araca sahip başka biri onaylayınca \"Doğrulandı\" olur.")
                 }
+                }
+                .listRowBackground(Brand.card)
             }
+            .brandListBackground()
             .navigationTitle(editing == nil ? "Aracımı ekle" : "Aracı düzenle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

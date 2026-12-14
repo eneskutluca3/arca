@@ -19,7 +19,29 @@ enum Brand {
     static let orange = Color(red: 253 / 255, green: 128 / 255, blue: 1 / 255)
     static let orangeDeep = Color(red: 227 / 255, green: 95 / 255, blue: 0 / 255)
 
+    /// Uyarlanır renk: açık / koyu mod
+    private static func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
+        func ui(_ h: UInt32) -> UIColor {
+            UIColor(red: CGFloat((h >> 16) & 0xFF) / 255, green: CGFloat((h >> 8) & 0xFF) / 255,
+                    blue: CGFloat(h & 0xFF) / 255, alpha: 1)
+        }
+        return Color(UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
+    }
+
+    /// Ekran zemini: açıkta hafif mavimsi gri, koyuda açılış ekranındaki gibi lacivert-siyah
+    static let background = dyn(0xEEF2FA, 0x030B26)
+    /// Kartlar / liste satırları: açıkta beyaz, koyuda lacivert
+    static let card = dyn(0xFFFFFF, 0x0C1A45)
+
     static let skyUI = UIColor(red: 98 / 255, green: 155 / 255, blue: 240 / 255, alpha: 1)
     static let orangeUI = UIColor(red: 253 / 255, green: 128 / 255, blue: 1 / 255, alpha: 1)
     static let accentUI = UIColor(red: 43 / 255, green: 103 / 255, blue: 219 / 255, alpha: 1)
+}
+
+extension View {
+    /// Liste/form ekranlarına marka zeminini ve kart rengini uygular (14.12)
+    func brandListBackground() -> some View {
+        scrollContentBackground(.hidden)
+            .background(Brand.background.ignoresSafeArea())
+    }
 }

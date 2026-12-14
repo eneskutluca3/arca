@@ -23,6 +23,7 @@ struct ItemFormView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section("Eşya") {
                     TextField("Ad (ör. Büyük bavul)", text: $item.name)
                 }
@@ -87,7 +88,10 @@ struct ItemFormView: View {
                         Text("İsteğe bağlı. Doldurursanız ölçüm hatası H1 tablosuna otomatik yazılır.")
                     }
                 }
+                }
+                .listRowBackground(Brand.card)
             }
+            .brandListBackground()
             .navigationTitle(isNew ? "Yeni eşya" : "Eşyayı düzenle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

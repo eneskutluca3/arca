@@ -57,7 +57,7 @@ struct LoadingModeView: View {
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
-        .background(Color(.systemGroupedBackground).ignoresSafeArea())
+        .background(Brand.background.ignoresSafeArea())
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
             TrunkSceneBuilder.show(scene: scene, plan: plan, upTo: 0, animation: nil)
@@ -129,7 +129,7 @@ struct LoadingModeView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Brand.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .id(current)
         .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                 removal: .opacity))
@@ -161,7 +161,7 @@ struct LoadingModeView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Brand.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .transition(.scale(scale: 0.9).combined(with: .opacity))
     }
 
@@ -173,7 +173,7 @@ struct LoadingModeView: View {
                 Image(systemName: done ? "arrow.counterclockwise" : "chevron.left")
                     .font(.title2.weight(.semibold))
                     .frame(width: 64, height: 64)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(Brand.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
             .disabled(current == 1)
             .accessibilityLabel(done ? "Baştan başla" : "Önceki eşya")

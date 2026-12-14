@@ -29,6 +29,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section {
                     TextField(PackService.defaultAddress, text: $serverAddress)
                         .keyboardType(.URL)
@@ -113,7 +114,10 @@ struct SettingsView: View {
                 } footer: {
                     Text("Genişlik olarak davlumbazlar arasındaki en dar ölçü kullanılır; plan bu yüzden gerçekte sığmayan bir yerleşim önermez.")
                 }
+                }
+                .listRowBackground(Brand.card)
             }
+            .brandListBackground()
             .fullScreenCover(isPresented: $showTrunkMeasure) {
                 TrunkMeasureView { d in
                     // en geniş yer ölçüldüyse bagaj o genişlikte, iki yanda davlumbaz (yan cepler)

@@ -63,6 +63,7 @@ struct ItemListView: View {
     var body: some View {
         NavigationStack {
             List {
+                Group {
                 Section { vehicleCard }
 
                 if store.items.isEmpty {
@@ -89,7 +90,10 @@ struct ItemListView: View {
                         Text("Düzenlemek için dokunun, silmek için sola kaydırın.")
                     }
                 }
+                }
+                .listRowBackground(Brand.card)
             }
+            .brandListBackground()
             .listStyle(.insetGrouped)
             .navigationTitle("Bagajım")
             .toolbar { toolbarContent }

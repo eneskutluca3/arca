@@ -30,6 +30,7 @@ struct VehiclePickerView: View {
         // Herkesle paylaşılan araçlar doğrudan ana listeye, kendi markalarının altına karışır
         let all = (results + shared).sorted { $0.model.localizedCompare($1.model) == .orderedAscending }
         List {
+            Group {
             Section {
                 Button {
                     showAdd = true
@@ -120,7 +121,10 @@ struct VehiclePickerView: View {
                     .padding(.vertical, 8)
                 }
             }
+            }
+            .listRowBackground(Brand.card)
         }
+        .brandListBackground()
         .searchable(text: $query, prompt: "Marka, model ya da SUV, sedan…")
         .navigationTitle("Aracını seç")
         .navigationBarTitleDisplayMode(.inline)
