@@ -410,6 +410,7 @@ struct MeasureView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Brand.greenDeep)                       // ana eylem düğmeleri hep su yeşili
+                .foregroundStyle(Brand.onAction)
             }
         }
         .padding()

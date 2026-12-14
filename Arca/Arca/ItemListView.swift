@@ -24,6 +24,7 @@ struct ItemListView: View {
     @AppStorage("trunkPresetId") private var trunkPresetId = "vehicle:dacia-duster-3"
     @State private var showSettings = false
     @State private var planning = false
+    @State private var planProgress: CGFloat = 0     // plan düğmesinin dolma oranı
     @State private var planResult: PackPlan?
     @State private var showPlan = false
     @State private var errorMessage: String?
@@ -234,6 +235,7 @@ struct ItemListView: View {
             }
             .buttonStyle(.borderedProminent)
             .tint(Brand.greenDeep)                       // ana eylem düğmeleri hep su yeşili
+            .foregroundStyle(Brand.onAction)
             .controlSize(.large)
             .padding(.top, 4)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
@@ -307,7 +309,7 @@ struct ItemListView: View {
                     .opacity(planning ? 0 : 1)
                     .scaleEffect(planning ? 0.96 : 1)
                     HStack(spacing: 10) {
-                        ProgressView().tint(.white)
+                        Image(systemName: "cube.transparent")
                         Text("En iyi yerleşim aranıyor…")
                     }
                     .opacity(planning ? 1 : 0)
@@ -320,8 +322,20 @@ struct ItemListView: View {
             }
             .buttonStyle(.borderedProminent)
             .tint(Brand.greenDeep)                       // ana eylem: logodaki bavulun yeşili
+            .foregroundStyle(Brand.onAction)
             .controlSize(.large)
             .buttonBorderShape(.roundedRectangle(radius: 14))
+            // Arama ~2 s sürer (H2 süre sınırı): düğmenin içi soldan sağa dolar, "ne kadar kaldı" görünür (15.12)
+            .overlay(alignment: .leading) {
+                GeometryReader { g in
+                    Rectangle()
+                        .fill(Brand.onAction.opacity(0.18))
+                        .frame(width: g.size.width * planProgress)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .allowsHitTesting(false)
+                .opacity(planning ? 1 : 0)
+            }
             .disabled(store.items.isEmpty)
         }
         .padding(.horizontal, 16)
@@ -416,7 +430,12 @@ struct ItemListView: View {
             return
         }
         planning = true
-        defer { planning = false }
+        planProgress = 0
+        withAnimation(.linear(duration: 2.1)) { planProgress = 0.92 }   // servis 2 s'de döner; son %8 yanıtla dolar
+        defer {
+            withAnimation(.easeOut(duration: 0.15)) { planProgress = 1 }
+            planning = false
+        }
         do {
             planResult = try await svc.pack(items: store.items, trunk: trunk)
             showPlan = true

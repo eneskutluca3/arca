@@ -15,10 +15,13 @@ enum Brand {
     static let navyLight = Color(red: 27 / 255, green: 63 / 255, blue: 160 / 255)
     /// Logodaki kutuların açık mavisi (#629BF0)
     static let sky = Color(red: 98 / 255, green: 155 / 255, blue: 240 / 255)
-    /// Logodaki bavul ve kolinin yeşili (#5FC59F; 14.12'de turuncudan değiştirildi) ve beyaz yazının
+    /// Logodaki bavul ve kolinin yeşili (#5FC59F; 14.12'de turuncudan değiştirildi). Ana eylem düğmesi (15.12):
+    /// açık modda bu açık yeşil + lacivert yazı, koyu modda #36A27E + beyaz yazı. Eski not: beyaz yazının
     /// okunduğu tonu (#36A27E; kalın yazıda kontrast 3,2:1) — ana eylem düğmesi
     static let green = Color(red: 95 / 255, green: 197 / 255, blue: 159 / 255)
-    static let greenDeep = Color(red: 54 / 255, green: 162 / 255, blue: 126 / 255)
+    static let greenDeep = dyn(0x5FC59F, 0x36A27E)
+    /// Ana eylem düğmesinin yazı rengi: açık modda lacivert (açık yeşilde net okunur), koyu modda beyaz
+    static let onAction = dyn(0x0B1A45, 0xFFFFFF)
     /// "Tamam / sığdı / hazır" anlamındaki yazı ve işaretler: açıkta koyu (okunur), koyuda logodaki yeşil
     static let success = dyn(0x1F8A66, 0x5FC59F)
     /// Sırt/spor çantası: yeşil bavullarla karışmasın diye lila

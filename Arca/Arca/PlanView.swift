@@ -392,6 +392,7 @@ struct PlanView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Brand.greenDeep)                       // ana eylem düğmeleri hep su yeşili
+                .foregroundStyle(Brand.onAction)
                 .disabled(replanning)
             }
         }
@@ -578,6 +579,7 @@ struct PlanView: View {
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
                     .tint(Brand.greenDeep)
+                    .foregroundStyle(Brand.onAction)
                     .disabled(replanning)
                 }
             }

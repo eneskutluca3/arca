@@ -181,7 +181,7 @@ struct LoadingModeView: View {
                       systemImage: done ? "xmark" : "checkmark")
                     .font(.title3.weight(.bold))
                     .frame(maxWidth: .infinity, minHeight: 64)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(done ? Color.white : Brand.onAction)
                     .background(done ? Color.gray : Brand.greenDeep,
                                 in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }

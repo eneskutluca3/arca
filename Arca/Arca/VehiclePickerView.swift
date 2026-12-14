@@ -120,6 +120,7 @@ struct VehiclePickerView: View {
                         Button("Aracımı ekle") { showAdd = true }
                             .buttonStyle(.borderedProminent)
                             .tint(Brand.greenDeep)                       // ana eylem düğmeleri hep su yeşili
+                            .foregroundStyle(Brand.onAction)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
