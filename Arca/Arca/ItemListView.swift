@@ -431,13 +431,25 @@ struct ItemListView: View {
         }
         planning = true
         planProgress = 0
-        withAnimation(.linear(duration: 2.1)) { planProgress = 0.92 }   // servis 2 s'de döner; son %8 yanıtla dolar
+        // Dolma hiç durmasın: ilk 2 s'de %75'e (hesaplama süresi), sonra yanıt gelene kadar yavaşlayarak %97'ye
+        withAnimation(.linear(duration: 2.0)) { planProgress = 0.75 }
+        let slow = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2.0))
+            guard planning, !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 4.0)) { planProgress = 0.97 }
+        }
         defer {
-            withAnimation(.easeOut(duration: 0.15)) { planProgress = 1 }
+            slow.cancel()
             planning = false
+            var t = Transaction(); t.disablesAnimations = true
+            withTransaction(t) { planProgress = 0 }         // bir sonraki aramada çubuk baştan başlasın (geri sarılmadan)
         }
         do {
-            planResult = try await svc.pack(items: store.items, trunk: trunk)
+            let result = try await svc.pack(items: store.items, trunk: trunk)
+            // yanıt gelince çubuk tamamlanır, kullanıcı dolduğunu görür, sonra plan açılır
+            withAnimation(.easeOut(duration: 0.2)) { planProgress = 1 }
+            try? await Task.sleep(for: .milliseconds(250))
+            planResult = result
             showPlan = true
         } catch {
             errorMessage = error.localizedDescription
