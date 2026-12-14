@@ -201,38 +201,42 @@ struct ItemListView: View {
                 .font(.system(size: 40))
                 .foregroundStyle(.tint)
             Text("Henüz eşya yok").font(.headline)
-            Text("Eşyalarınızı kamerayla ölçün ya da elle ekleyin; sonra en uygun yerleşimi biz bulalım.")
+            Text("Eşyalarınızı ekleyin; en uygun yerleşimi biz bulalım.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-            // İkon her zaman görünür, yazı düğmenin ortasında; iki düğme eşit genişlikte (14.12, Enes'in geri bildirimi)
-            HStack(spacing: 10) {
-                Button {
-                    showMeasure = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "camera.viewfinder")
-                        Text("Kamerayla ölç").lineLimit(1)
-                    }
+            // Ana yol öne çıkar (kamera); diğer tüm ekleme yolları altında eşit küçük kutucuklarda (14.12)
+            Button {
+                showMeasure = true
+            } label: {
+                Label("Kamerayla ölç", systemImage: "camera.viewfinder")
                     .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                Button {
-                    picker = .demo
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "suitcase.rolling")
-                        Text("Örnek eşyalar").lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
             }
+            .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 4)
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                emptyTile("Fotoğraftan (A4)", "doc.viewfinder") { showPhotoMeasure = true }
+                emptyTile("Elle ekle", "keyboard") {
+                    editing = EditTarget(item: PackItem(source: .manual), isNew: true)
+                }
+                emptyTile("Kayıtlı eşyalarım", "archivebox") { picker = .deney }
+                emptyTile("Örnek eşyalar", "suitcase.rolling") { picker = .demo }
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 18)
+    }
+
+    private func emptyTile(_ title: String, _ icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                Image(systemName: icon).font(.title3)
+                Text(title).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, minHeight: 64)
+        }
+        .buttonStyle(.bordered)
     }
 
     // MARK: - Alttaki sabit plan çubuğu
