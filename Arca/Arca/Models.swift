@@ -168,6 +168,31 @@ final class ItemStore {
         save()
     }
 
+    /// Enes'in H1'de kamerayla ölçtüğü 11 eşya (14.12; experiments/H1). Ölçüler 3 kamera ölçümünün ortalaması
+    /// (kenarlar büyükten küçüğe), ağırlıklar TAHMİNİ (tartılmadı; bavullar dolu varsayıldı). H4 deneyinde kullanılır.
+    static let deneyItems: [PackItem] = [
+        PackItem(name: "Büyük bavul", en: 74.7, boy: 49.9, yukseklik: 30.9, agirlik: 18, source: .ar),
+        PackItem(name: "Orta bavul", en: 65.2, boy: 43.7, yukseklik: 27.7, agirlik: 12, source: .ar),
+        PackItem(name: "Kabin bavulu", en: 54.9, boy: 34.3, yukseklik: 23.4, agirlik: 7, source: .ar),
+        PackItem(name: "Büyük koli", en: 82.8, boy: 70.1, yukseklik: 37.1, agirlik: 5, source: .ar),
+        PackItem(name: "Koli", en: 42.0, boy: 40.5, yukseklik: 17.3, agirlik: 4, source: .ar),
+        PackItem(name: "Yassı kutu", en: 52.9, boy: 22.5, yukseklik: 5.4, agirlik: 1, source: .ar),
+        PackItem(name: "Yassı kutu 2", en: 50.0, boy: 30.0, yukseklik: 6.6, agirlik: 1, source: .ar),
+        PackItem(name: "Sırt çantası", en: 39.5, boy: 30.6, yukseklik: 9.9, agirlik: 3, yumusak: true, source: .ar),
+        PackItem(name: "Küçük kutu", en: 34.7, boy: 19.4, yukseklik: 11.5, agirlik: 1, source: .ar),
+        PackItem(name: "Ayakkabı kutusu", en: 32.4, boy: 22.2, yukseklik: 12.2, agirlik: 1, source: .ar),
+        PackItem(name: "Kargo kutusu", en: 28.3, boy: 20.7, yukseklik: 10.9, agirlik: 1, source: .ar),
+    ]
+
+    func addDeneyItems() {
+        for var it in Self.deneyItems {
+            it.id = UUID()
+            it.createdAt = Date()
+            items.append(it)
+        }
+        save()
+    }
+
     private func save() {
         if let data = try? JSONEncoder().encode(items) {
             try? data.write(to: url, options: .atomic)

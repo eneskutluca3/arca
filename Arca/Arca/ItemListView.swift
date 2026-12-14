@@ -337,6 +337,11 @@ struct ItemListView: View {
                 } label: {
                     Label("Örnek eşyaları ekle", systemImage: "suitcase.rolling")
                 }
+                Button {
+                    store.addDeneyItems()
+                } label: {
+                    Label("Ölçtüğüm eşyaları ekle (deney)", systemImage: "ruler")
+                }
             } label: {
                 Image(systemName: "plus")
             }
