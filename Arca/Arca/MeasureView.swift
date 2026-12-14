@@ -88,7 +88,7 @@ final class MeasureController {
         l2.isEnabled = false
         guide.addChild(l1)
         guide.addChild(l2)
-        arView.scene.addAnchor(guide)
+        arView.scene.addAnchor(guide.shadowless())
         guideAnchor = guide
         liveLine = l1
         verticalLine = l2
@@ -177,7 +177,7 @@ final class MeasureController {
         marker.position = p
         anchor.addChild(marker)
         if points.count >= 2 { anchor.addChild(line(points[points.count - 2], p, color)) }
-        arView.scene.addAnchor(anchor)
+        arView.scene.addAnchor(anchor.shadowless())
         anchors.append(anchor)
 
         if points.count == 4 {
@@ -205,7 +205,7 @@ final class MeasureController {
             anchor.addChild(line(top[i], top[(i + 1) % 4], green))
             anchor.addChild(line(bottom[i], top[i], green))
         }
-        arView.scene.addAnchor(anchor)
+        arView.scene.addAnchor(anchor.shadowless())
         anchors.append(anchor)
     }
 
@@ -241,6 +241,18 @@ protocol ARPointPicking: AnyObject {
 }
 
 extension MeasureController: ARPointPicking {}
+
+extension Entity {
+    /// Ölçüm çizgileri ve işaretler gölge düşürmesin (14.12): RealityKit'in gölge hesabı (meshShadowCalculateMip)
+    /// iPhone 13'te Xcode'a bağlı çalışırken Metal doğrulamasına takılıp uygulamayı donduruyordu.
+    @discardableResult
+    func shadowless() -> Self {
+        components.set(GroundingShadowComponent(castsShadow: false))
+        components.set(DynamicLightShadowComponent(castsShadow: false))
+        for child in children { child.shadowless() }
+        return self
+    }
+}
 
 struct ARViewContainer: UIViewRepresentable {
     let controller: any ARPointPicking

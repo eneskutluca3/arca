@@ -130,7 +130,7 @@ final class TrunkMeasureController: ARPointPicking {
                                  materials: [SimpleMaterial(color: colors[points.count - 1], isMetallic: false)])
         let anchor = AnchorEntity(world: p)
         anchor.addChild(marker)
-        arView.scene.addAnchor(anchor)
+        arView.scene.addAnchor(anchor.shadowless())
         anchors.append(anchor)
 
         if points.count == 5 {
