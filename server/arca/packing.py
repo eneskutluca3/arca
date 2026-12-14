@@ -99,6 +99,9 @@ def _overlap_area_xy(a: Box, b: Box) -> float:
     return wx * wy if wx > 0 and wy > 0 else 0.0
 
 
+DEFORM_SUPPORT = 0.45   # şekil alabilen eşya için yeterli taban desteği (poşet kenarlardan sarkar)
+
+
 def support_fraction(b: Box, solids: Iterable[Box]) -> float:
     """Kutunun alt yüzünün yüzde kaçı bir şeyin üstüne oturuyor? (0–1)"""
     if b.z <= EPS:
@@ -161,7 +164,9 @@ def is_valid_position(b: Box, item: Item, trunk: Trunk, placed: Sequence[Placeme
         return False
     if c.support_ratio > 0:
         solids = list(trunk.obstacles) + [p.box for p in placed]
-        if support_fraction(b, solids) < c.support_ratio - EPS:
+        # şekil alabilen eşya (poşet) altındakinin üstüne yayılır: daha az destek yeter (15.12)
+        need = min(c.support_ratio, DEFORM_SUPPORT) if item.deformable else c.support_ratio
+        if support_fraction(b, solids) < need - EPS:
             return False
         if c.fragile_top and item.fragile and b.z > EPS:
             rigid = list(trunk.obstacles) + [p.box for p in placed if not p.item.soft]

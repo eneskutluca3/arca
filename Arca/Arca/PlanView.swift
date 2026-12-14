@@ -16,6 +16,7 @@ import UIKit
 
 struct PlanView: View {
     @State private var plan: PackPlan
+    @State private var showUnplaced = false        // sığmayan eşyaların tam listesi
     private let items: [PackItem]                                         // yeniden planlama için (9.12)
     private let onMustFit: ((String) -> Void)?                            // "bu bagajda olmalı" listeye de yazılsın
     @State private var options: [PackPlan]                                // önerilen + alternatifler
@@ -90,6 +91,24 @@ struct PlanView: View {
         }
         .navigationTitle(plan.trunk.name)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showUnplaced) {
+            NavigationStack {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(plan.unplaced.indices, id: \.self) { i in unplacedCard(i) }
+                    }
+                    .padding()
+                }
+                .background(BrandBackground().ignoresSafeArea())
+                .navigationTitle("Sığmayan eşyalar")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button("Bitti") { showUnplaced = false } }
+                }
+            }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { playing = false; loading = true } label: {
@@ -299,17 +318,16 @@ struct PlanView: View {
             }
 
             if !plan.unplaced.isEmpty {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(plan.unplaced.indices, id: \.self) { i in
-                            let name = plan.unplaced[i]
-                            suggestionCard(name: name,
-                                           suggestion: plan.suggestions.first { $0.itemName == name },
-                                           itemId: plan.unplacedIds.indices.contains(i) ? plan.unplacedIds[i] : nil)
-                        }
+                // 15.12: küçük kayan alan yerine ilk sığmayan eşyanın kartı; hepsi ayrı bir sayfada rahatça okunur
+                unplacedCard(0)
+                if plan.unplaced.count > 1 {
+                    Button { showUnplaced = true } label: {
+                        Label("Sığmayan \(plan.unplaced.count) eşyanın hepsini gör", systemImage: "list.bullet")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
                     }
+                    .buttonStyle(.bordered)
                 }
-                .frame(maxHeight: 200)
             }
         }
         .padding()
@@ -337,6 +355,15 @@ struct PlanView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Bagaj yüzde \(Int((u * 100).rounded())) dolu")
+    }
+
+    @ViewBuilder private func unplacedCard(_ i: Int) -> some View {
+        if plan.unplaced.indices.contains(i) {
+            let name = plan.unplaced[i]
+            suggestionCard(name: name,
+                           suggestion: plan.suggestions.first { $0.itemName == name },
+                           itemId: plan.unplacedIds.indices.contains(i) ? plan.unplacedIds[i] : nil)
+        }
     }
 
     // MARK: - Plan değiştirme (9.12)

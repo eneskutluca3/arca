@@ -27,6 +27,7 @@ from .models import Box, PackingResult, Trunk
 EPS = 1e-6
 SUPPORT = 0.7
 FRAGILE_SUPPORT = 0.9
+DEFORM_SUPPORT = 0.45   # şekil alabilen eşya (poşet) altındakinin üstüne yayılır (15.12)
 HEAVY_TOL = 5.0
 
 
@@ -73,7 +74,7 @@ def check(result: PackingResult, trunk: Trunk) -> Report:
             if b.overlaps(q.box):
                 rep.violations.append(f"cakisma:{it.name}/{q.item.name}")
         earlier = obs + [q.box for q in pl[:k]]
-        if _support(b, earlier) < SUPPORT - EPS:
+        if _support(b, earlier) < (DEFORM_SUPPORT if it.deformable else SUPPORT) - EPS:
             rep.violations.append(f"havada:{it.name}")
         if it.fragile and b.z > EPS:
             rigid = obs + [q.box for q in pl[:k] if not q.item.soft]

@@ -14,11 +14,31 @@ def _poset(**kw):
 def test_bicimler_hacmi_korur():
     it = _poset()
     vs = it.shape_variants()
-    assert len(vs) >= 8
-    for v in vs:
+    tam = [v for v in vs if not it.is_squeezed(*v)]
+    bastirilmis = [v for v in vs if it.is_squeezed(*v)]
+    assert len(tam) >= 8 and bastirilmis          # 15.12: yassı biçimlerin bastırılmış hâlleri de var
+    for v in tam:
         assert abs(v[0] * v[1] * v[2] / it.volume - 1) < 0.02
-        assert it.is_reshaped(*v) and not it.is_squeezed(*v)
+        assert it.is_reshaped(*v)
+    for v in bastirilmis:                        # poşet tam dolu değildir: en çok %30 bastırılır
+        assert 0.68 <= v[0] * v[1] * v[2] / it.volume < 0.97
     assert not it.is_reshaped(40, 25, 30) and not it.is_reshaped(25, 30, 40)
+
+
+def test_bosluk_doldurma_bosluga_uyar():
+    """Arama dışarıda bıraktıysa poşet kalan boşluğun biçiminde konur (15.12)."""
+    from arca.deform_fill import fill_deformables
+    from arca.models import Box, Placement, PackingResult
+    T = Trunk("Deneme", 60, 50, 40, ())
+    koli = Item("k", "Koli", 60, 50, 22, 8)
+    poset = _poset()
+    r = PackingResult(placements=[Placement(koli, Box(0, 0, 0, 60, 50, 22), 1)], unplaced=[poset])
+    r2 = fill_deformables(r, [koli, poset], T)
+    assert not r2.unplaced and len(r2.placements) == 2
+    b = r2.placements[1].box
+    assert b.z == 22 and b.dz <= 18 and min(b.dx, b.dy, b.dz) >= 10
+    assert b.volume >= 0.6 * poset.volume
+    assert not check(r2, T).violations
 
 
 def test_sert_esyanin_yerini_almaz():

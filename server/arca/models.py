@@ -59,7 +59,12 @@ SQUEEZE = 0.8
 #  (2) en sona kalan boşluklara, HACMİ KORUNARAK başka biçimlerde girebilir: yassılaşır, uzar, kısalır.
 # Biçimler: taban kenarları a, b katına çıkar, yükseklik 1/(a·b) katına iner (hacim aynı). Kenar 0,55–1,7 katı arası.
 SHAPES = ((1.3, 1.3), (1.6, 1.0), (1.0, 1.6), (1.4, 0.7), (0.7, 1.4), (1.2, 1.2), (0.8, 0.8), (1.25, 0.8),
-          (0.8, 1.25), (1.5, 1.2), (1.2, 1.5))
+          (0.8, 1.25), (1.5, 1.2), (1.2, 1.5),
+          # 15.12 (Enes: "poşet şekil değiştirerek çoğu zaman sığar"): daha yassı ve daha ince biçimler
+          (1.6, 1.6), (2.0, 1.0), (1.0, 2.0), (1.8, 1.3), (1.3, 1.8), (0.6, 1.0), (1.0, 0.6))
+# Poşet / torba genelde tam dolu değildir, bastırılınca hacmi azalır: en yassı biçimler bu oranlarla da denenir
+DEFORM_SQUEEZE = (0.85, 0.7)
+FLAT_SHAPES = ((1.6, 1.6), (2.0, 1.0), (1.0, 2.0), (1.8, 1.3), (1.3, 1.8), (1.5, 1.2), (1.2, 1.5))
 FLAT_RATIO = 0.6     # kırılgan eşya bu orandan inceyse yalnız düz yatar (laptop 8/30 = 0,27)
 
 # Kırılgan eşyanın üstüne ne konabilir (3.12, Enes'in önerisi)? Kırılganlık tek tip değil:
@@ -158,16 +163,25 @@ class Item:
         return any(abs(x - y) > 0.03 * y for x, y in zip(a, b))
 
     def shape_variants(self) -> list[tuple[float, float, float]]:
-        """Şekil alabilen eşyanın hacmi korunarak alabileceği biçimler (yükseklik dikey; taban iki yönde)."""
+        """Şekil alabilen eşyanın alabileceği biçimler (yükseklik dikey; taban iki yönde).
+        Önce hacmi koruyan biçimler (kenar en çok 2 katı, yükseklik 0,3-1,7 katı), sonra en yassı biçimlerin
+        bastırılmış (hacmi %85 ve %70'e inmiş) hâlleri: poşet tam dolu değildir, üstüne eşya konunca yassılaşır."""
         out = []
         for a, b in SHAPES:
             c = 1 / (a * b)
-            if not 0.55 <= c <= 1.7:
+            if not 0.3 <= c <= 1.7:
                 continue
             for w, d in ((self.w, self.d), (self.d, self.w)):
                 v = (round(w * a, 1), round(d * b, 1), round(self.h * c, 1))
                 if min(v) >= 5:
                     out.append(v)
+        for f in DEFORM_SQUEEZE:
+            for a, b in FLAT_SHAPES:
+                c = f / (a * b)
+                for w, d in ((self.w, self.d), (self.d, self.w)):
+                    v = (round(w * a, 1), round(d * b, 1), round(self.h * c, 1))
+                    if min(v) >= 5:
+                        out.append(v)
         return out
 
     def orientations(self) -> list[tuple[float, float, float]]:

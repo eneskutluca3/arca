@@ -22,6 +22,7 @@ import os
 from concurrent.futures import ProcessPoolExecutor
 from typing import Sequence
 
+from .deform_fill import fill_deformables
 from .local_search import local_search_pack, objective
 from .models import Item, PackingResult, Trunk
 from .packing import MERITS, Constraints
@@ -109,7 +110,7 @@ def portfolio_pack(items: Sequence[Item], trunk: Trunk, *, constraints: Constrai
         r = run_method(names[0], items, trunk, constraints, time_limit, polish_time)
         if collect is not None:
             collect.append(r)
-        return r
+        return fill_deformables(r, items, trunk, constraints)
     pool = _pool_for(w)
     futs = [pool.submit(run_method, n, list(items), trunk, constraints, time_limit, polish_time) for n in names]
     results = [f.result() for f in futs]
@@ -118,4 +119,5 @@ def portfolio_pack(items: Sequence[Item], trunk: Trunk, *, constraints: Constrai
     best = best_of(results, items, trunk)
     best.iterations = sum(r.iterations for r in results)
     best.elapsed_s = max(r.elapsed_s for r in results)
-    return best
+    # dışarıda kalan poşet / torba gibi şekil alabilen eşyalar kalan boşlukların biçiminde denenir (15.12)
+    return fill_deformables(best, items, trunk, constraints)
