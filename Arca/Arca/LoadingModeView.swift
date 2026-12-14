@@ -57,7 +57,7 @@ struct LoadingModeView: View {
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
-        .background(Brand.background.ignoresSafeArea())
+        .background(BrandBackground().ignoresSafeArea())
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
             TrunkSceneBuilder.show(scene: scene, plan: plan, upTo: 0, animation: nil)

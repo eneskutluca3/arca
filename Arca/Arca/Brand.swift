@@ -33,20 +33,36 @@ enum Brand {
         return Color(UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
     }
 
-    /// Ekran zemini: açıkta hafif mavimsi gri, koyuda açılış ekranındaki gibi lacivert-siyah
-    static let background = dyn(0xEEF2FA, 0x030B26)
-    /// Kartlar / liste satırları: açıkta beyaz, koyuda lacivert
-    static let card = dyn(0xFFFFFF, 0x0C1A45)
+    /// Ekran zemini (düz renk gereken yerler): açıkta açık mavi, koyuda açılış ekranındaki gibi lacivert-siyah
+    static let background = dyn(0xE2ECFB, 0x030B26)
+    /// Kartlar / liste satırları: açıkta çok hafif mavimsi beyaz, koyuda lacivert
+    static let card = dyn(0xFAFCFF, 0x0C1A45)
 
     static let skyUI = UIColor(red: 98 / 255, green: 155 / 255, blue: 240 / 255, alpha: 1)
     static let greenUI = UIColor(red: 95 / 255, green: 197 / 255, blue: 159 / 255, alpha: 1)
     static let accentUI = UIColor(red: 43 / 255, green: 103 / 255, blue: 219 / 255, alpha: 1)
 }
 
+/// Ekran zemini: açık modda yukarıda açık mavi, aşağıda açık su yeşili yumuşak geçiş (bembeyaz değil);
+/// koyu modda düz lacivert-siyah (15.12)
+struct BrandBackground: View {
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        if scheme == .dark {
+            Color(red: 3 / 255, green: 11 / 255, blue: 38 / 255)
+        } else {
+            LinearGradient(colors: [Color(red: 220 / 255, green: 233 / 255, blue: 252 / 255),   // açık mavi
+                                    Color(red: 226 / 255, green: 238 / 255, blue: 250 / 255),
+                                    Color(red: 219 / 255, green: 243 / 255, blue: 235 / 255)],  // açık su yeşili
+                           startPoint: .top, endPoint: .bottom)
+        }
+    }
+}
+
 extension View {
-    /// Liste/form ekranlarına marka zeminini ve kart rengini uygular (14.12)
+    /// Liste/form ekranlarına marka zeminini uygular (14.12)
     func brandListBackground() -> some View {
         scrollContentBackground(.hidden)
-            .background(Brand.background.ignoresSafeArea())
+            .background(BrandBackground().ignoresSafeArea())
     }
 }
