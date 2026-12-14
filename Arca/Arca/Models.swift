@@ -120,13 +120,37 @@ final class ItemStore {
     private(set) var items: [PackItem] = []
     @ObservationIgnored private let url: URL
 
-    init(filename: String = "items.json") {
+    /// `seed`: dosya hiç yoksa (ilk açılış) başlangıç içeriği — kayıtlı eşyalar kütüphanesi için kullanılır.
+    init(filename: String = "items.json", seed: [PackItem] = []) {
         url = URL.documentsDirectory.appending(path: filename)
         if let data = try? Data(contentsOf: url),
            let decoded = try? JSONDecoder().decode([PackItem].self, from: data) {
             items = decoded
+        } else if !seed.isEmpty {
+            items = seed.map { var it = $0; it.id = UUID(); return it }
+            save()
         }
     }
+
+    /// Kayıtlı eşyalar kütüphanesi (library.json): kullanıcının ölçüp eklediği her eşya burada da saklanır;
+    /// listeden silinse bile kalır, sonra "Kayıtlı eşyalarım"dan seçilip tekrar eklenir (14.12).
+    /// İlk açılışta H1'de ölçülen 11 eşyayla başlar.
+    static func library() -> ItemStore { ItemStore(filename: "library.json", seed: deneyItems) }
+
+    /// Aynı ad ve ölçülerde (±0,5 cm) bir eşya yoksa kütüphaneye ekler.
+    func remember(_ item: PackItem) {
+        let same = items.contains {
+            $0.name.lowercased() == item.name.lowercased()
+                && abs($0.en - item.en) < 0.5 && abs($0.boy - item.boy) < 0.5 && abs($0.yukseklik - item.yukseklik) < 0.5
+        }
+        guard !same, !item.name.isEmpty else { return }
+        var it = item
+        it.id = UUID()
+        items.append(it)
+        save()
+    }
+
+    func remove(id: UUID) { items.removeAll { $0.id == id }; save() }
 
     var totalLitre: Double { items.reduce(0) { $0 + $1.hacimLitre } }
 

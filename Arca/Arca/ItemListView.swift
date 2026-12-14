@@ -14,6 +14,7 @@ import SwiftUI
 
 struct ItemListView: View {
     @State private var store = ItemStore()
+    @State private var library = ItemStore.library()     // kayıtlı eşyalarım
     @State private var showMeasure = false
     @State private var pendingDims: BoxDimensions?
     @State private var pendingSource: MeasureSource = .ar
@@ -118,9 +119,10 @@ struct ItemListView: View {
                 case .demo:
                     ItemPickerSheet(title: "Örnek eşyalar", note: nil, items: ItemStore.demoItems) { store.addCopies($0) }
                 case .deney:
-                    ItemPickerSheet(title: "Ölçtüğüm eşyalar",
-                                    note: "Kamerayla ölçülen eşyalar; ağırlıklar tahminidir.",
-                                    items: ItemStore.deneyItems) { store.addCopies($0) }
+                    ItemPickerSheet(title: "Kayıtlı eşyalarım",
+                                    note: "Kamerayla, fotoğrafla ya da elle eklediğin her eşya burada saklanır; listeden silsen de kalır. Kaldırmak için sola kaydır.",
+                                    items: library.items,
+                                    onDelete: { library.remove(id: $0.id) }) { store.addCopies($0) }
                 }
             }
             .navigationDestination(isPresented: $showPlan) {
@@ -143,7 +145,7 @@ struct ItemListView: View {
             }
             .sheet(item: $editing) { target in
                 ItemFormView(item: target.item, isNew: target.isNew) { saved in
-                    if target.isNew { store.add(saved) } else { store.update(saved) }
+                    if target.isNew { store.add(saved); library.remember(saved) } else { store.update(saved) }
                 }
             }
         }
@@ -369,7 +371,7 @@ struct ItemListView: View {
                 Button {
                     picker = .deney
                 } label: {
-                    Label("Ölçtüğüm eşyalardan seç", systemImage: "ruler")
+                    Label("Kayıtlı eşyalarımdan seç", systemImage: "archivebox")
                 }
             } label: {
                 Image(systemName: "plus")

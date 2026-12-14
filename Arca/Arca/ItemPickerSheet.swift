@@ -11,27 +11,48 @@ import SwiftUI
 struct ItemPickerSheet: View {
     let title: String
     let note: String?
-    let items: [PackItem]
+    var onDelete: ((PackItem) -> Void)? = nil     // verilirse sola kaydırıp silinebilir (kayıtlı eşyalar)
     var onAdd: ([PackItem]) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var selected: Set<Int> = []
+    @State private var list: [PackItem]
+    @State private var selected: Set<UUID> = []
 
-    private var allSelected: Bool { selected.count == items.count }
+    init(title: String, note: String?, items: [PackItem],
+         onDelete: ((PackItem) -> Void)? = nil, onAdd: @escaping ([PackItem]) -> Void) {
+        self.title = title
+        self.note = note
+        self.onDelete = onDelete
+        self.onAdd = onAdd
+        _list = State(initialValue: items)
+    }
+
+    private var allSelected: Bool { !list.isEmpty && selected.count == list.count }
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    ForEach(items.indices, id: \.self) { i in
-                        row(i)
+                    if list.isEmpty {
+                        Text("Henüz kayıtlı eşya yok. Kamerayla ölçtüğün eşyalar burada birikir.")
+                            .foregroundStyle(.secondary)
                     }
+                    ForEach(list) { it in
+                        row(it)
+                    }
+                    .onDelete(perform: onDelete == nil ? nil : { offsets in
+                        for i in offsets {
+                            selected.remove(list[i].id)
+                            onDelete?(list[i])
+                        }
+                        list.remove(atOffsets: offsets)
+                    })
                 } header: {
                     HStack {
-                        Text("\(items.count) eşya")
+                        Text("\(list.count) eşya")
                         Spacer()
                         Button(allSelected ? "Seçimi kaldır" : "Tümünü seç") {
-                            selected = allSelected ? [] : Set(items.indices)
+                            selected = allSelected ? [] : Set(list.map(\.id))
                         }
                         .font(.footnote.weight(.semibold))
                         .textCase(nil)
@@ -48,7 +69,7 @@ struct ItemPickerSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(selected.isEmpty ? "Ekle" : "Ekle (\(selected.count))") {
-                        onAdd(selected.sorted().map { items[$0] })
+                        onAdd(list.filter { selected.contains($0.id) })
                         dismiss()
                     }
                     .fontWeight(.semibold)
@@ -60,11 +81,10 @@ struct ItemPickerSheet: View {
         .presentationDragIndicator(.visible)
     }
 
-    private func row(_ i: Int) -> some View {
-        let it = items[i]
-        let on = selected.contains(i)
+    private func row(_ it: PackItem) -> some View {
+        let on = selected.contains(it.id)
         return Button {
-            if on { selected.remove(i) } else { selected.insert(i) }
+            if on { selected.remove(it.id) } else { selected.insert(it.id) }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: on ? "checkmark.circle.fill" : "circle")
