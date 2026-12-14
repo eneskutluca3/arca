@@ -87,6 +87,7 @@ struct ItemListView: View {
                             Spacer()
                             Text("\(store.items.count) eşya · \(String(format: "%.0f", store.totalLitre)) L")
                                 .monospacedDigit()
+                                .fontDesign(.rounded)
                         }
                     } footer: {
                         Text("Düzenlemek için dokunun, silmek için sola kaydırın.")
@@ -203,9 +204,14 @@ struct ItemListView: View {
 
     private var emptyState: some View {
         VStack(spacing: 14) {
-            Image(systemName: "shippingbox")
-                .font(.system(size: 40))
-                .foregroundStyle(.tint)
+            // İmza dokunuş: kutu simgesi yerine uygulamanın ikonu (bagajı açık araba)
+            Image("SplashIcon")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 92, height: 92)
+                .clipShape(RoundedRectangle(cornerRadius: 21, style: .continuous))
+                .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
+                .accessibilityHidden(true)
             Text("Henüz eşya yok").font(.headline)
             Text("Eşyalarınızı ekleyin; en uygun yerleşimi biz bulalım.")
                 .font(.subheadline)
@@ -275,6 +281,7 @@ struct ItemListView: View {
                         Spacer()
                         Text(String(format: "%.0f / %.0f L", store.totalLitre, trunkLitre))
                             .font(.caption.monospacedDigit())
+                            .fontDesign(.rounded)
                             .foregroundStyle(.secondary)
                     }
                     GeometryReader { g in

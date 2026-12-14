@@ -269,8 +269,8 @@ struct PlanView: View {
                 controls
             }
 
-            HStack {
-                Label(String(format: "%%%.0f dolu", plan.volumeUtilization * 100), systemImage: "cube.fill")
+            HStack(spacing: 12) {
+                fillRing
                 Spacer()
                 Label("\(total) yerleşti", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(Brand.success)
@@ -314,6 +314,29 @@ struct PlanView: View {
         }
         .padding()
         .brandBar()
+    }
+
+    /// İmza dokunuş (15.12): doluluk halkası — planın sonucu tek bakışta
+    private var fillRing: some View {
+        let u = min(max(plan.volumeUtilization, 0), 1)
+        return HStack(spacing: 8) {
+            ZStack {
+                Circle().stroke(Color.secondary.opacity(0.2), lineWidth: 5)
+                Circle()
+                    .trim(from: 0, to: u)
+                    .stroke(Brand.green, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Text("%\(Int((u * 100).rounded()))")
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+            }
+            .frame(width: 44, height: 44)
+            Text("dolu")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Bagaj yüzde \(Int((u * 100).rounded())) dolu")
     }
 
     // MARK: - Plan değiştirme (9.12)

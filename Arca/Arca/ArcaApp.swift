@@ -19,6 +19,14 @@ struct ArcaApp: App {
 /// Açılış ekranı + ana ekran. Durum App yerine burada tutulur: App içindeki @State değişimleri
 /// animasyonla uygulanmıyor, geçiş "çat" diye oluyordu (14.12).
 struct RootView: View {
+    init() {
+        // İmza dokunuş (15.12): büyük başlıklar SF Pro Rounded — logodaki yuvarlak eşyalarla uyumlu; gövde metni aynı
+        let base = UIFont.systemFont(ofSize: 34, weight: .bold)
+        if let d = base.fontDescriptor.withDesign(.rounded) {
+            UINavigationBar.appearance().largeTitleTextAttributes = [.font: UIFont(descriptor: d, size: 34)]
+        }
+    }
+
     @State private var showSplash = true
     @State private var reveal: CGFloat = 0          // 0: açılış ekranı tam, 1: ana ekran tamamen açıldı
 
