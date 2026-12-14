@@ -2,13 +2,14 @@
 //  SplashView.swift
 //  Arca
 //
-//  Açılış animasyonu (14.12, Enes'in son tasarımı: docs/logo/splash_tasarim.png). Toplam 5 s;
+//  Açılış animasyonu (14.12, Enes'in son tasarımı: docs/logo/splash_tasarim.png). Toplam ~3,8 s;
 //  dokunarak geçilemez. Kamera, araba ve eşyalar sabit; kapak açılmaz.
 //    0,0–0,6 s  lacivert (#071B55) zemin belirir, ortadan yumuşak mavi ışık yayılır, köşe desenleri gelir
 //    0,6–1,3 s  ARCA yazısı kalemle çiziliyormuş gibi ortaya çıkar, sonda hafifçe parlar
 //    1,3–2,5 s  açık bagajlı araba %96'dan %100'e, hafifçe yukarı kayarak belirir ve oturur
 //    2,5–3,5 s  stop lambaları yanar, arabanın arkasında ve altında hafif mavi ışık, eşyalarda hafif parlama
-//    3,5–5,0 s  altta açık mavi–beyaz dönen yükleme halkası
+//    3,5–3,8 s  kısa bekleme, ardından ana ekrana çemberle geçiş (ArcaApp.swift). Yükleme halkası
+//               kaldırıldı: arkada gerçekten bir şey yüklenmiyor.
 //  Araç görseli: SplashAcik (1800 px; ortadaki 1024 px asıl çizim, çevresi zeminin yumuşatılmış devamı).
 //  "Hareketi azalt" açıksa yalnızca kısa bir solma yapılır.
 //
@@ -56,8 +57,6 @@ struct SplashView: View {
     @State private var logoBright = false
     @State private var carIn = false
     @State private var lightsOn = false
-    @State private var loaderIn = false
-    @State private var spin = false
     @State private var finished = false
 
     // Renkler (tasarım görselinden ölçüldü)
@@ -66,7 +65,6 @@ struct SplashView: View {
     private let navyMid = Color(red: 1 / 255, green: 26 / 255, blue: 108 / 255)       // orta
     private let ambient = Color(red: 20 / 255, green: 72 / 255, blue: 190 / 255)      // ortadaki mavi ışık
     private let band = Color(red: 2 / 255, green: 36 / 255, blue: 130 / 255)          // köşe desenleri
-    private let lightBlue = Color(red: 0.55, green: 0.74, blue: 1.0)
     private let orange = Color(red: 1.0, green: 0.42, blue: 0.08)
 
     var body: some View {
@@ -84,8 +82,6 @@ struct SplashView: View {
                     .position(x: W / 2, y: top + boxH * 0.514)
                 logo(width: logoW)
                     .position(x: W / 2, y: top + boxH * 0.217)
-                loader(size: W * 0.095)
-                    .position(x: W / 2, y: top + boxH * 0.794)
             }
         }
         .ignoresSafeArea()
@@ -211,21 +207,6 @@ struct SplashView: View {
         .frame(width: w, height: w)          // yerleşim için asıl boyut; büyük görsel taşabilir
     }
 
-    private func loader(size d: CGFloat) -> some View {
-        ZStack {
-            Circle()
-                .stroke(lightBlue.opacity(0.12), lineWidth: max(2.5, d * 0.085))
-            Circle()
-                .trim(from: 0, to: 0.75)
-                .stroke(AngularGradient(colors: [lightBlue.opacity(0), lightBlue, .white],
-                                        center: .center, startAngle: .degrees(0), endAngle: .degrees(270)),
-                        style: StrokeStyle(lineWidth: max(2.5, d * 0.085), lineCap: .round))
-                .rotationEffect(.degrees(spin ? 360 : 0))    // saat yönünde
-        }
-        .frame(width: d, height: d)
-        .opacity(loaderIn ? 1 : 0)
-    }
-
     // MARK: - Zamanlama
 
     private func wait(_ s: Double) async { try? await Task.sleep(for: .milliseconds(Int(s * 1000))) }
@@ -233,7 +214,7 @@ struct SplashView: View {
     private func run() async {
         if reduceMotion {
             bgIn = true; glowIn = true; cornersIn = true; draw = 1; logoBright = true
-            carIn = true; lightsOn = true; loaderIn = true
+            carIn = true; lightsOn = true
             await wait(1.0); finish(); return
         }
         // 0,0–0,6 zemin
@@ -252,10 +233,7 @@ struct SplashView: View {
         // 2,5–3,5 ışıklar
         withAnimation(.easeInOut(duration: 1.0)) { lightsOn = true }
         await wait(1.0)                                                    // 3,5 s
-        // 3,5–5,0 yükleme halkası
-        withAnimation(.easeOut(duration: 0.3)) { loaderIn = true }
-        withAnimation(.linear(duration: 1.0).repeatForever(autoreverses: false)) { spin = true }
-        await wait(1.5)                                                    // 5,0 s
+        await wait(0.3)                                                    // 3,8 s
         finish()
     }
 
