@@ -3,7 +3,7 @@
 //  Arca
 //
 //  Açılış animasyonu (14.12, Enes'in son tasarımı: docs/logo/splash_tasarim.png). Toplam 5 s;
-//  ekrana dokununca hemen geçilir. Kamera, araba ve eşyalar sabit; kapak açılmaz.
+//  dokunarak geçilemez. Kamera, araba ve eşyalar sabit; kapak açılmaz.
 //    0,0–0,6 s  lacivert (#071B55) zemin belirir, ortadan yumuşak mavi ışık yayılır, köşe desenleri gelir
 //    0,6–1,3 s  ARCA yazısı kalemle çiziliyormuş gibi ortaya çıkar, sonda hafifçe parlar
 //    1,3–2,5 s  açık bagajlı araba %96'dan %100'e, hafifçe yukarı kayarak belirir ve oturur
@@ -89,8 +89,6 @@ struct SplashView: View {
             }
         }
         .ignoresSafeArea()
-        .contentShape(Rectangle())
-        .onTapGesture { finish() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Arca, bagaj yükleme asistanı yükleniyor")
         .task { await run() }
