@@ -2,14 +2,14 @@
 //  SplashView.swift
 //  Arca
 //
-//  Açılış animasyonu (14.12, Enes'in storyboard'u). Toplam ~5 s; ekrana dokununca hemen geçilir.
-//    0,0–0,6 s  lacivert zemin, merkezden yayılan mavi ışık, köşelerde logodan esinli çizgiler
-//    0,6–1,2 s  ARCA yazısı kalemle çiziliyormuş gibi ortaya çıkar
-//    1,2–2,0 s  bagajı KAPALI araba belirir, stop lambaları yanar
-//    2,0–2,8 s  bagaj kapağı menteşesi etrafında yukarı döner; içerideki eşyalar (yerinde, hareketsiz) görünür
-//    2,8–3,6 s  açık bagaj oturur, arkada hafif ışık halesi, üstünden bir kez yumuşak yansıma geçer
-//    3,6–5,0 s  altta açık mavi–beyaz dönen yükleme halkası
-//  Araç görseli: SplashAcik (1800 px, kenarları zemine yayılmış uygulama ikonu).
+//  Açılış animasyonu (14.12, Enes'in son tasarımı: docs/logo/splash_tasarim.png). Toplam 5 s;
+//  ekrana dokununca hemen geçilir. Kamera, araba ve eşyalar sabit; kapak açılmaz.
+//    0,0–0,6 s  lacivert (#071B55) zemin belirir, ortadan yumuşak mavi ışık yayılır, köşe desenleri gelir
+//    0,6–1,3 s  ARCA yazısı kalemle çiziliyormuş gibi ortaya çıkar, sonda hafifçe parlar
+//    1,3–2,5 s  açık bagajlı araba %96'dan %100'e, hafifçe yukarı kayarak belirir ve oturur
+//    2,5–3,5 s  stop lambaları yanar, arabanın arkasında ve altında hafif mavi ışık, eşyalarda hafif parlama
+//    3,5–5,0 s  altta açık mavi–beyaz dönen yükleme halkası
+//  Araç görseli: SplashAcik (1800 px; ortadaki 1024 px asıl çizim, çevresi zeminin yumuşatılmış devamı).
 //  "Hareketi azalt" açıksa yalnızca kısa bir solma yapılır.
 //
 
@@ -43,20 +43,6 @@ struct ArcaWordmarkPath: Shape {
     }
 }
 
-/// Köşelerdeki logodan esinli ince çizgi: bir "^" ya da "<" kırığı
-private struct Chevron: Shape {
-    var points: [CGPoint]          // 0–1, kendi çerçevesine göre
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        guard let f = points.first else { return p }
-        p.move(to: CGPoint(x: rect.minX + f.x * rect.width, y: rect.minY + f.y * rect.height))
-        for pt in points.dropFirst() {
-            p.addLine(to: CGPoint(x: rect.minX + pt.x * rect.width, y: rect.minY + pt.y * rect.height))
-        }
-        return p
-    }
-}
-
 struct SplashView: View {
     var onFinish: () -> Void
 
@@ -64,41 +50,42 @@ struct SplashView: View {
 
     // Aşamalar
     @State private var bgIn = false
+    @State private var glowIn = false
     @State private var cornersIn = false
     @State private var draw: CGFloat = 0
-    @State private var logoSolid = false
+    @State private var logoBright = false
     @State private var carIn = false
     @State private var lightsOn = false
-    @State private var shine: CGFloat = -1      // yansıma bandının konumu (-1 → 1)
-    @State private var halo = false
     @State private var loaderIn = false
     @State private var spin = false
     @State private var finished = false
 
-    private let navy = Color(red: 2 / 255, green: 18 / 255, blue: 72 / 255)          // görsellerin zeminine yakın
-    private let navyDeep = Color(red: 1 / 255, green: 10 / 255, blue: 44 / 255)
+    // Renkler (tasarım görselinden ölçüldü)
+    private let navy = Color(red: 7 / 255, green: 27 / 255, blue: 85 / 255)           // #071B55
+    private let navyDeep = Color(red: 0 / 255, green: 17 / 255, blue: 84 / 255)       // köşeler
+    private let navyMid = Color(red: 1 / 255, green: 26 / 255, blue: 108 / 255)       // orta
+    private let ambient = Color(red: 20 / 255, green: 72 / 255, blue: 190 / 255)      // ortadaki mavi ışık
+    private let band = Color(red: 2 / 255, green: 36 / 255, blue: 130 / 255)          // köşe desenleri
     private let lightBlue = Color(red: 0.55, green: 0.74, blue: 1.0)
-    private let orange = Color(red: 1.0, green: 0.48, blue: 0.12)
+    private let orange = Color(red: 1.0, green: 0.42, blue: 0.08)
 
     var body: some View {
         GeometryReader { geo in
-            let W = geo.size.width
-            let logoW = min(W * 0.58, 300)
-            let carW = min(W * 0.86, 440)
+            let W = geo.size.width, H = geo.size.height
+            // tasarım 9:16'lık (941×1672) bir kare üzerinde; daha uzun ekranlarda ortalanır
+            let boxH = min(H, W * 1672 / 941)
+            let top = (H - boxH) / 2
+            let logoW = W * 0.593
+            let carW = W * 0.913
 
             ZStack {
                 background(size: geo.size)
-
-                VStack(spacing: 0) {
-                    Spacer(minLength: 0).frame(maxHeight: geo.size.height * 0.12)
-                    logo(width: logoW)
-                    Spacer(minLength: 0).frame(maxHeight: geo.size.height * 0.05)
-                    car(width: carW)
-                    loader
-                        .padding(.top, 8)
-                    Spacer(minLength: 0)
-                }
-                .frame(maxWidth: .infinity)
+                car(width: carW)
+                    .position(x: W / 2, y: top + boxH * 0.514)
+                logo(width: logoW)
+                    .position(x: W / 2, y: top + boxH * 0.217)
+                loader(size: W * 0.095)
+                    .position(x: W / 2, y: top + boxH * 0.794)
             }
         }
         .ignoresSafeArea()
@@ -112,39 +99,46 @@ struct SplashView: View {
     // MARK: - Katmanlar
 
     @ViewBuilder private func background(size: CGSize) -> some View {
+        let W = size.width, H = size.height
         ZStack {
-            LinearGradient(colors: [navyDeep, navy, navy, navyDeep], startPoint: .top, endPoint: .bottom)
-            RadialGradient(colors: [lightBlue.opacity(0.32), .clear], center: .center,
-                           startRadius: 0, endRadius: max(size.width, size.height) * (bgIn ? 0.62 : 0.2))
-            corners(size: size)
+            LinearGradient(stops: [.init(color: navyDeep, location: 0),
+                                   .init(color: navyMid, location: 0.5),
+                                   .init(color: navyDeep, location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+            RadialGradient(colors: [ambient.opacity(0.45), ambient.opacity(0)],
+                           center: UnitPoint(x: 0.5, y: 0.55), startRadius: 0,
+                           endRadius: W * (glowIn ? 0.75 : 0.25))
+                .opacity(glowIn ? 1 : 0)
+            corners(W: W, H: H)
         }
+        .background(navy)
         .opacity(bgIn ? 1 : 0)
     }
 
-    @ViewBuilder private func corners(size: CGSize) -> some View {
-        let s = min(size.width, size.height) * 0.34
-        let style = StrokeStyle(lineWidth: 1.5, lineCap: .butt, lineJoin: .miter)
+    /// Köşelerde tasarımdaki kalın, yumuşakça kaybolan kırık çizgiler (sağ üstte "<", sol altta ">")
+    @ViewBuilder private func corners(W: CGFloat, H: CGFloat) -> some View {
+        let style = StrokeStyle(lineWidth: W * 0.055, lineCap: .butt, lineJoin: .miter)
         ZStack {
-            Chevron(points: [CGPoint(x: 0, y: 0.75), CGPoint(x: 0.42, y: 0), CGPoint(x: 0.84, y: 0.75)])
-                .stroke(.white.opacity(0.10), style: style)
-                .frame(width: s, height: s * 0.55)
-                .position(x: s * 0.42, y: s * 0.55)
-                .offset(x: cornersIn ? 0 : -10, y: cornersIn ? 0 : -10)
-            Chevron(points: [CGPoint(x: 1, y: 0), CGPoint(x: 0, y: 0.5), CGPoint(x: 1, y: 1)])
-                .stroke(.white.opacity(0.08), style: style)
-                .frame(width: s * 0.5, height: s * 0.7)
-                .position(x: size.width - s * 0.22, y: s * 0.62)
-                .offset(x: cornersIn ? 0 : 10, y: cornersIn ? 0 : -10)
-            Chevron(points: [CGPoint(x: 0, y: 0), CGPoint(x: 1, y: 0.5), CGPoint(x: 0, y: 1)])
-                .stroke(.white.opacity(0.08), style: style)
-                .frame(width: s * 0.5, height: s * 0.7)
-                .position(x: s * 0.22, y: size.height - s * 0.62)
-                .offset(x: cornersIn ? 0 : -10, y: cornersIn ? 0 : 10)
-            Chevron(points: [CGPoint(x: 0.16, y: 0.25), CGPoint(x: 0.58, y: 1), CGPoint(x: 1, y: 0.25)])
-                .stroke(.white.opacity(0.10), style: style)
-                .frame(width: s, height: s * 0.55)
-                .position(x: size.width - s * 0.42, y: size.height - s * 0.55)
-                .offset(x: cornersIn ? 0 : 10, y: cornersIn ? 0 : 10)
+            Path { p in
+                p.move(to: CGPoint(x: W * 1.09, y: -W * 0.18))
+                p.addLine(to: CGPoint(x: W * 0.84, y: W * 0.143))
+                p.addLine(to: CGPoint(x: W * 1.09, y: W * 0.463))
+            }
+            .stroke(LinearGradient(stops: [.init(color: band, location: 0),
+                                           .init(color: band, location: 0.143 / 0.30),
+                                           .init(color: band.opacity(0), location: 1)],
+                                   startPoint: UnitPoint(x: 0.5, y: 0),
+                                   endPoint: UnitPoint(x: 0.5, y: W * 0.30 / H)), style: style)
+            Path { p in
+                p.move(to: CGPoint(x: -W * 0.113, y: H - W * 0.444))
+                p.addLine(to: CGPoint(x: W * 0.137, y: H - W * 0.124))
+                p.addLine(to: CGPoint(x: -W * 0.113, y: H + W * 0.196))
+            }
+            .stroke(LinearGradient(stops: [.init(color: band.opacity(0), location: 0),
+                                           .init(color: band, location: 0.10 / 0.25),
+                                           .init(color: band, location: 1)],
+                                   startPoint: UnitPoint(x: 0.5, y: 1 - W * 0.25 / H),
+                                   endPoint: UnitPoint(x: 0.5, y: 1)), style: style)
         }
         .opacity(cornersIn ? 1 : 0)
     }
@@ -165,10 +159,11 @@ struct SplashView: View {
                     Rectangle()
                 }
             }
-            .opacity(logoSolid ? 1 : 0.85)
+            .opacity(logoBright ? 1 : 0.82)
+            .shadow(color: .white.opacity(logoBright ? 0.18 : 0), radius: 6)
     }
 
-    /// Araba görselleri 1800 px karede: ortadaki 1024 px asıl çizim, çevresi zeminin yumuşatılmış devamı.
+    /// Araba görseli 1800 px karede: ortadaki 1024 px asıl çizim, çevresi zeminin yumuşatılmış devamı.
     /// Böylece görselin kenarı ekranda hiç görünmez; dışa doğru lacivert zemine karışır.
     private static let pad: CGFloat = 1800 / 1024
     private static func p(_ x: CGFloat) -> CGFloat { (388 + x * 1024) / 1800 }   // 1024 çerçeveden 1800 çerçeveye
@@ -176,56 +171,61 @@ struct SplashView: View {
     @ViewBuilder private func car(width w: CGFloat) -> some View {
         let S = w * Self.pad
         ZStack {
-            // arkadaki ışık halesi
+            // arkadaki hafif mavi ışık
             Ellipse()
-                .fill(lightBlue.opacity(halo ? 0.22 : 0))
-                .frame(width: w * 0.9, height: w * 0.5)
-                .blur(radius: 40)
-                .offset(y: w * 0.08)
-
+                .fill(ambient.opacity(lightsOn ? 0.35 : 0))
+                .frame(width: w * 0.95, height: w * 0.6)
+                .blur(radius: w * 0.12)
             ZStack {
-                // açık bagajlı araç (uygulama ikonu)
                 Image("SplashAcik").resizable().scaledToFit()
+                    // eşyalarda ve kaportada çok hafif parlama
+                    .brightness(lightsOn ? 0.025 : 0)
+                    .saturation(lightsOn ? 1.06 : 1)
                 // stop lambalarının ışıması
-                ForEach([CGPoint(x: Self.p(0.198), y: Self.p(0.562)), CGPoint(x: Self.p(0.797), y: Self.p(0.562))],
+                ForEach([CGPoint(x: Self.p(0.198), y: Self.p(0.566)), CGPoint(x: Self.p(0.797), y: Self.p(0.566))],
                         id: \.x) { pt in
                     Circle()
                         .fill(orange)
-                        .frame(width: w * 0.16, height: w * 0.16)
-                        .blur(radius: w * 0.05)
-                        .opacity(lightsOn ? 0.55 : 0)
+                        .frame(width: w * 0.15, height: w * 0.15)
+                        .blur(radius: w * 0.045)
+                        .opacity(lightsOn ? 0.6 : 0)
                         .position(x: pt.x * S, y: pt.y * S)
                         .blendMode(.screen)
                 }
-                // bir kez geçen yumuşak ışık yansıması (yalnız arabanın üstünde)
-                LinearGradient(colors: [.clear, .white.opacity(0.16), .clear],
-                               startPoint: .leading, endPoint: .trailing)
-                    .frame(width: w * 0.3, height: w * 0.8)
-                    .rotationEffect(.degrees(20))
-                    .offset(x: shine * w * 0.6)
+                // arabanın altındaki mavi yer ışığı
+                Ellipse()
+                    .fill(ambient.opacity(lightsOn ? 0.45 : 0))
+                    .frame(width: w * 0.75, height: w * 0.12)
+                    .blur(radius: w * 0.05)
+                    .position(x: S / 2, y: Self.p(0.93) * S)
                     .blendMode(.screen)
             }
             .frame(width: S, height: S)
             // dışa doğru zemine karışsın
             .mask(RadialGradient(gradient: Gradient(stops: [.init(color: .black, location: 0),
                                                             .init(color: .black, location: 0.6),
-                                                            .init(color: .clear, location: 1)]),
+                                                            .init(color: .clear, location: 0.95)]),
                                  center: .center, startRadius: 0, endRadius: S / 2))
-            .scaleEffect(carIn ? 1 : 0.96)
-            .offset(y: carIn ? 0 : 14)
-            .opacity(carIn ? 1 : 0)
         }
+        .scaleEffect(carIn ? 1 : 0.96)
+        .offset(y: carIn ? 0 : w * 0.035)
+        .opacity(carIn ? 1 : 0)
         .frame(width: w, height: w)          // yerleşim için asıl boyut; büyük görsel taşabilir
     }
 
-    private var loader: some View {
-        Circle()
-            .trim(from: 0, to: 0.72)
-            .stroke(AngularGradient(colors: [lightBlue.opacity(0), lightBlue, .white], center: .center),
-                    style: StrokeStyle(lineWidth: 3, lineCap: .round))
-            .frame(width: 28, height: 28)
-            .rotationEffect(.degrees(spin ? 360 : 0))
-            .opacity(loaderIn ? 1 : 0)
+    private func loader(size d: CGFloat) -> some View {
+        ZStack {
+            Circle()
+                .stroke(lightBlue.opacity(0.12), lineWidth: max(2.5, d * 0.085))
+            Circle()
+                .trim(from: 0, to: 0.75)
+                .stroke(AngularGradient(colors: [lightBlue.opacity(0), lightBlue, .white],
+                                        center: .center, startAngle: .degrees(0), endAngle: .degrees(270)),
+                        style: StrokeStyle(lineWidth: max(2.5, d * 0.085), lineCap: .round))
+                .rotationEffect(.degrees(spin ? 360 : 0))    // saat yönünde
+        }
+        .frame(width: d, height: d)
+        .opacity(loaderIn ? 1 : 0)
     }
 
     // MARK: - Zamanlama
@@ -234,26 +234,30 @@ struct SplashView: View {
 
     private func run() async {
         if reduceMotion {
-            bgIn = true; cornersIn = true; draw = 1; logoSolid = true; carIn = true; lightsOn = true
-            halo = true
+            bgIn = true; glowIn = true; cornersIn = true; draw = 1; logoBright = true
+            carIn = true; lightsOn = true; loaderIn = true
             await wait(1.0); finish(); return
         }
+        // 0,0–0,6 zemin
         withAnimation(.easeOut(duration: 0.6)) { bgIn = true }
-        withAnimation(.easeOut(duration: 0.8).delay(0.1)) { cornersIn = true }
-        await wait(0.6)                                                    // 0,6 s
+        withAnimation(.easeOut(duration: 0.9)) { glowIn = true }
+        withAnimation(.easeOut(duration: 0.6).delay(0.15)) { cornersIn = true }
+        await wait(0.6)
+        // 0,6–1,3 yazı
         withAnimation(.easeInOut(duration: 0.55)) { draw = 1 }
-        await wait(0.5)
-        withAnimation(.easeOut(duration: 0.25)) { logoSolid = true }
-        await wait(0.1)                                                    // 1,2 s
-        withAnimation(.spring(response: 0.8, dampingFraction: 0.9)) { carIn = true }
-        withAnimation(.easeInOut(duration: 0.6).delay(0.3)) { lightsOn = true }
-        await wait(0.6)                                                    // 1,8 s
-        withAnimation(.easeOut(duration: 0.8)) { halo = true }
-        withAnimation(.easeInOut(duration: 1.0)) { shine = 1 }
-        await wait(0.8)                                                    // 2,6 s
+        await wait(0.55)
+        withAnimation(.easeOut(duration: 0.3)) { logoBright = true }
+        await wait(0.15)                                                   // 1,3 s
+        // 1,3–2,5 araba
+        withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 1.2)) { carIn = true }
+        await wait(1.2)                                                    // 2,5 s
+        // 2,5–3,5 ışıklar
+        withAnimation(.easeInOut(duration: 1.0)) { lightsOn = true }
+        await wait(1.0)                                                    // 3,5 s
+        // 3,5–5,0 yükleme halkası
         withAnimation(.easeOut(duration: 0.3)) { loaderIn = true }
         withAnimation(.linear(duration: 1.0).repeatForever(autoreverses: false)) { spin = true }
-        await wait(1.4)                                                    // 4,0 s
+        await wait(1.5)                                                    // 5,0 s
         finish()
     }
 
