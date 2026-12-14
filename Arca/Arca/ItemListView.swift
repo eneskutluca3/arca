@@ -307,7 +307,7 @@ struct ItemListView: View {
                 .animation(.easeInOut(duration: 0.22), value: planning)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Brand.orangeDeep)                      // ana eylem: logodaki bavulun turuncusu
+            .tint(Brand.greenDeep)                       // ana eylem: logodaki bavulun yeşili
             .controlSize(.large)
             .buttonBorderShape(.roundedRectangle(radius: 14))
             .disabled(store.items.isEmpty)
@@ -440,9 +440,9 @@ struct ItemListView: View {
 
     private static func iconColor(for kind: ItemKind) -> Color {
         switch kind {
-        case .suitcase: Brand.orange                 // logodaki gibi: bavul turuncu, koli açık mavi
+        case .suitcase: Brand.green                  // logodaki gibi: bavul yeşil, koli açık mavi
         case .box: Brand.sky
-        case .backpack, .duffel: Color(red: 0.38, green: 0.70, blue: 0.58)
+        case .backpack, .duffel: Brand.lilac
         case .laptopBag: Color(red: 0.55, green: 0.45, blue: 0.85)
         case .plasticBag, .bag: Color(red: 0.92, green: 0.62, blue: 0.33)
         case .generic: Color(.systemGray)

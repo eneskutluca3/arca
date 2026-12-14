@@ -36,8 +36,8 @@ enum TrunkSceneBuilder {
     /// Uyumlu, yumuşak tonlar (açık arka planda net görünür)
     static let palette: [UIColor] = [
         Brand.skyUI,                                              // mavi (logodaki kutular)
-        Brand.orangeUI,                                           // turuncu (logodaki bavul)
-        UIColor(red: 0.38, green: 0.76, blue: 0.62, alpha: 1),   // nane
+        Brand.greenUI,                                            // yeşil (logodaki bavul)
+        UIColor(red: 0.95, green: 0.62, blue: 0.33, alpha: 1),   // turuncu
         UIColor(red: 0.66, green: 0.50, blue: 0.90, alpha: 1),   // mor
         UIColor(red: 0.94, green: 0.47, blue: 0.54, alpha: 1),   // pembe
         UIColor(red: 0.33, green: 0.72, blue: 0.82, alpha: 1),   // camgöbeği

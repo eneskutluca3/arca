@@ -555,7 +555,7 @@ struct PlanView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
-                    .tint(Brand.orangeDeep)
+                    .tint(Brand.greenDeep)
                     .disabled(replanning)
                 }
             }

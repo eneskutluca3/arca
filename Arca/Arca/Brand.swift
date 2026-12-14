@@ -15,9 +15,12 @@ enum Brand {
     static let navyLight = Color(red: 27 / 255, green: 63 / 255, blue: 160 / 255)
     /// Logodaki kutuların açık mavisi (#629BF0)
     static let sky = Color(red: 98 / 255, green: 155 / 255, blue: 240 / 255)
-    /// Logodaki bavulun turuncusu (#FD8001) ve beyaz yazının okunduğu koyu tonu (#E35F00) — ana eylem düğmesi
-    static let orange = Color(red: 253 / 255, green: 128 / 255, blue: 1 / 255)
-    static let orangeDeep = Color(red: 227 / 255, green: 95 / 255, blue: 0 / 255)
+    /// Logodaki bavul ve kolinin yeşili (#5FC59F; 14.12'de turuncudan değiştirildi) ve beyaz yazının
+    /// okunduğu koyu tonu (#1F8A66) — ana eylem düğmesi
+    static let green = Color(red: 95 / 255, green: 197 / 255, blue: 159 / 255)
+    static let greenDeep = Color(red: 31 / 255, green: 138 / 255, blue: 102 / 255)
+    /// Sırt/spor çantası: yeşil bavullarla karışmasın diye lila
+    static let lilac = Color(red: 156 / 255, green: 123 / 255, blue: 247 / 255)
 
     /// Uyarlanır renk: açık / koyu mod
     private static func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -34,7 +37,7 @@ enum Brand {
     static let card = dyn(0xFFFFFF, 0x0C1A45)
 
     static let skyUI = UIColor(red: 98 / 255, green: 155 / 255, blue: 240 / 255, alpha: 1)
-    static let orangeUI = UIColor(red: 253 / 255, green: 128 / 255, blue: 1 / 255, alpha: 1)
+    static let greenUI = UIColor(red: 95 / 255, green: 197 / 255, blue: 159 / 255, alpha: 1)
     static let accentUI = UIColor(red: 43 / 255, green: 103 / 255, blue: 219 / 255, alpha: 1)
 }
 
