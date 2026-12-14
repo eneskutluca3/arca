@@ -209,8 +209,16 @@ struct ItemListView: View {
             Button {
                 showMeasure = true
             } label: {
-                Label("Kamerayla ölç", systemImage: "camera.viewfinder")
-                    .frame(maxWidth: .infinity)
+                // Label liste satırında ikonu gizleyebiliyor; ikon + yazı açıkça yan yana ve ortada
+                HStack(spacing: 8) {
+                    Image(systemName: "camera.viewfinder")
+                        .font(.body.weight(.semibold))
+                    Text("Kamerayla ölç")
+                        .fontWeight(.semibold)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 2)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
