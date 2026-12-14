@@ -35,7 +35,26 @@ struct VehicleDatabaseTests {
     @Test("Araç → bagaj şekli: en dar genişlik, taban uzunluğu, yükseklik")
     func bagajSekli() throws {
         let v = try #require(VehicleDatabase.shared.find("renault-clio-4"))
-        #expect(v.shape == TrunkShape(name: "Renault Clio IV", W: 101.1, D: 64.9, H: 55.8))
+        #expect(v.shape == TrunkShape(name: "Renault Clio IV", W: 101.1, D: 64.9, H: 55.8, top: "shelf"))
+    }
+
+    @Test("En geniş yer biliniyorsa yan cepler: bagaj o genişlikte, iki yanda davlumbaz engeli")
+    func yanCepler() throws {
+        let v = try #require(VehicleDatabase.shared.find("polestar-2") ?? VehicleDatabase.shared.vehicles.first {
+            ($0.genislikMax ?? 0) > $0.genislikDar + 2 })
+        let s = v.shape
+        let mx = try #require(v.genislikMax)
+        #expect(s.W == mx)
+        #expect(s.obstacles.count == 2)
+        #expect(abs(s.obstacles[0].dx - (mx - v.genislikDar) / 2) < 1e-9)
+    }
+
+    @Test("Bagajın üstü kasa tipine göre: sedan kapak, katalogdaki ağza kadar ölçülmüş SUV raflı")
+    func bagajUstu() throws {
+        let sedan = try #require(VehicleDatabase.shared.vehicles.first { $0.kasa == "sedan" })
+        #expect(sedan.topStyle == "lid")
+        let duster = try #require(VehicleDatabase.shared.find("dacia-duster-3"))
+        #expect(duster.topStyle == "shelf")
     }
 
     @Test("Arama: marka ve kasa tipine göre, büyük/küçük harf duyarsız")
