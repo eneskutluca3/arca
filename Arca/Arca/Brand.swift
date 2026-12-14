@@ -25,18 +25,20 @@ enum Brand {
     static let lilac = Color(red: 156 / 255, green: 123 / 255, blue: 247 / 255)
 
     /// Uyarlanır renk: açık / koyu mod
-    private static func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
+    private static func dyn(_ light: UInt32, _ dark: UInt32, alpha: CGFloat = 1) -> Color {
         func ui(_ h: UInt32) -> UIColor {
             UIColor(red: CGFloat((h >> 16) & 0xFF) / 255, green: CGFloat((h >> 8) & 0xFF) / 255,
-                    blue: CGFloat(h & 0xFF) / 255, alpha: 1)
+                    blue: CGFloat(h & 0xFF) / 255, alpha: alpha)
         }
         return Color(UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
     }
 
     /// Ekran zemini (düz renk gereken yerler): açıkta açık mavi, koyuda açılış ekranındaki gibi lacivert-siyah
-    static let background = dyn(0xE2ECFB, 0x030B26)
-    /// Kartlar / liste satırları: açıkta çok hafif mavimsi beyaz, koyuda lacivert
-    static let card = dyn(0xFAFCFF, 0x0C1A45)
+    static let background = dyn(0xDAE7FA, 0x030B26)
+    /// Kartlar / liste satırları: açıkta buz mavisi (zeminden açık, yazı net okunur), koyuda lacivert
+    static let card = dyn(0xF0F6FF, 0x0C1A45)
+    /// Alttaki sabit çubuklar (plan düğmesi vb.) için buzlu camın üstüne hafif marka tonu
+    static let barTint = dyn(0xD3E3FA, 0x0A1638, alpha: 0.55)
 
     static let skyUI = UIColor(red: 98 / 255, green: 155 / 255, blue: 240 / 255, alpha: 1)
     static let greenUI = UIColor(red: 95 / 255, green: 197 / 255, blue: 159 / 255, alpha: 1)
@@ -51,15 +53,20 @@ struct BrandBackground: View {
         if scheme == .dark {
             Color(red: 3 / 255, green: 11 / 255, blue: 38 / 255)
         } else {
-            LinearGradient(colors: [Color(red: 220 / 255, green: 233 / 255, blue: 252 / 255),   // açık mavi
-                                    Color(red: 226 / 255, green: 238 / 255, blue: 250 / 255),
-                                    Color(red: 219 / 255, green: 243 / 255, blue: 235 / 255)],  // açık su yeşili
+            LinearGradient(colors: [Color(red: 208 / 255, green: 225 / 255, blue: 251 / 255),   // açık mavi
+                                    Color(red: 218 / 255, green: 233 / 255, blue: 250 / 255),
+                                    Color(red: 207 / 255, green: 238 / 255, blue: 226 / 255)],  // açık su yeşili
                            startPoint: .top, endPoint: .bottom)
         }
     }
 }
 
 extension View {
+    /// Alttaki sabit çubuk zemini: buzlu cam + hafif marka tonu (bembeyaz olmasın)
+    func brandBar() -> some View {
+        background { ZStack { Rectangle().fill(.bar); Brand.barTint }.ignoresSafeArea(edges: .bottom) }
+    }
+
     /// Liste/form ekranlarına marka zeminini uygular (14.12)
     func brandListBackground() -> some View {
         scrollContentBackground(.hidden)

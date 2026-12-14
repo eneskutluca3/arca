@@ -315,7 +315,7 @@ struct PlanView: View {
             }
         }
         .padding()
-        .background(.bar)
+        .brandBar()
     }
 
     // MARK: - Plan değiştirme (9.12)
