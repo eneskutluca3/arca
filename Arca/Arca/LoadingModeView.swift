@@ -37,9 +37,7 @@ struct LoadingModeView: View {
             header
             TrunkSceneView(scene: scene, pointOfView: camera,
                            target: SCNVector3(Float(plan.trunk.W / 200), Float(plan.trunk.H / 300), Float(plan.trunk.D / 200)))
-                .background(LinearGradient(colors: [Color(red: 0.95, green: 0.96, blue: 0.98),
-                                                    Color(red: 0.84, green: 0.87, blue: 0.91)],
-                                           startPoint: .top, endPoint: .bottom))
+                .background(Brand.sceneBackground)
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .frame(maxHeight: .infinity)
 

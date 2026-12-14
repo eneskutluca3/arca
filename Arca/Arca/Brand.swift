@@ -40,8 +40,16 @@ enum Brand {
     /// Alttaki sabit çubuklar (plan düğmesi vb.) için buzlu camın üstüne hafif marka tonu
     static let barTint = dyn(0xD2E0F5, 0x0A1638, alpha: 0.75)
 
+    /// 3B bagaj sahnesinin arka planı: açıkta açık mavi, koyuda lacivert (başlık her iki modda okunur)
+    static let sceneTop = dyn(0xEAF1FC, 0x13245A)
+    static let sceneBottom = dyn(0xC8D8F1, 0x050E2E)
+    static var sceneBackground: LinearGradient {
+        LinearGradient(colors: [sceneTop, sceneBottom], startPoint: .top, endPoint: .bottom)
+    }
+
     static let skyUI = UIColor(red: 98 / 255, green: 155 / 255, blue: 240 / 255, alpha: 1)
     static let greenUI = UIColor(red: 95 / 255, green: 197 / 255, blue: 159 / 255, alpha: 1)
+    static let lilacUI = UIColor(red: 156 / 255, green: 123 / 255, blue: 247 / 255, alpha: 1)
     static let accentUI = UIColor(red: 43 / 255, green: 103 / 255, blue: 219 / 255, alpha: 1)
 }
 

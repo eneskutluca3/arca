@@ -96,6 +96,7 @@ struct ItemFormView: View {
                 .listRowBackground(Brand.card)
             }
             .brandListBackground()
+            .toggleStyle(SwitchToggleStyle(tint: Brand.greenDeep))
             .navigationTitle(isNew ? "Yeni eşya" : "Eşyayı düzenle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

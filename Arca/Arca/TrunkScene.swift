@@ -47,6 +47,24 @@ enum TrunkSceneBuilder {
         UIColor(red: 0.85, green: 0.55, blue: 0.75, alpha: 1),   // eflatun
     ]
 
+    /// Eşyanın 3B rengi (15.12): logo ve listeyle aynı dil — bavullar yeşil, sırt/spor çantaları lila
+    /// (aynı türden birden çok eşya ayırt edilsin diye sıraya göre hafif açık/koyu tonlar); diğerleri paletten.
+    static func itemColor(_ b: PlannedBox) -> UIColor {
+        let tones: [CGFloat] = [0, 0.14, -0.10, 0.24, -0.18]
+        let tone = tones[(b.step - 1) % tones.count]
+        func adjust(_ c: UIColor) -> UIColor {
+            var r: CGFloat = 0, g: CGFloat = 0, bl: CGFloat = 0, a: CGFloat = 0
+            c.getRed(&r, green: &g, blue: &bl, alpha: &a)
+            if tone >= 0 { return UIColor(red: r + (1 - r) * tone, green: g + (1 - g) * tone, blue: bl + (1 - bl) * tone, alpha: 1) }
+            return shade(c, -tone)
+        }
+        switch ItemKind.from(name: b.name) {
+        case .suitcase: return adjust(Brand.greenUI)
+        case .backpack, .duffel: return adjust(Brand.lilacUI)
+        default: return palette[(b.step - 1) % palette.count]
+        }
+    }
+
     /// Rengi koyulaştır (f = 0…1: koyulaştırma oranı) — kenar çizgileri için
     static func shade(_ c: UIColor, _ f: CGFloat) -> UIColor {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
@@ -232,7 +250,7 @@ enum TrunkSceneBuilder {
 
         // Eşyalar + her eşyanın hedef "hayaleti" (nereye gideceğini önceden gösteren saydam kutu)
         for b in plan.boxes {
-            let color = palette[(b.step - 1) % palette.count]
+            let color = itemColor(b)
             let n = itemNode(b, color: color)
             n.name = "item-\(b.step)"
             n.position = center(b)
@@ -721,7 +739,7 @@ enum TrunkSceneBuilder {
         if let item = root.childNode(withName: "item-\(step)", recursively: false) {
             item.runAction(.sequence([.scale(to: 1.05, duration: 0.09), .scale(to: 1.0, duration: 0.16)]))
         }
-        let img = pickLabelImage(b, color: palette[(b.step - 1) % palette.count])
+        let img = pickLabelImage(b, color: itemColor(b))
         let height: CGFloat = 0.09
         let plane = SCNPlane(width: height * img.size.width / img.size.height, height: height)
         let m = SCNMaterial()

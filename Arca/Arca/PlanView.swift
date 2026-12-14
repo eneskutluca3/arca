@@ -58,9 +58,7 @@ struct PlanView: View {
                                target: SCNVector3(Float(plan.trunk.W / 200), Float(plan.trunk.H / 300), Float(plan.trunk.D / 200)),
                                onPick: { s in picked = (s == picked) ? nil : s })
                     .id(viewID)
-                    .background(LinearGradient(colors: [Color(red: 0.95, green: 0.96, blue: 0.98),
-                                                        Color(red: 0.84, green: 0.87, blue: 0.91)],
-                                               startPoint: .top, endPoint: .bottom))
+                    .background(Brand.sceneBackground)
                     .onAppear { TrunkSceneBuilder.show(scene: scene, plan: plan, upTo: step, animation: nil) }
                     .onChange(of: step) { old, new in
                         stepChanged(from: old, to: new)
@@ -284,8 +282,8 @@ struct PlanView: View {
             .font(.subheadline)
 
             if let c = plan.computeMs {
-                Text(String(format: "Hesaplama %.2f s", c / 1000)
-                     + (plan.roundTripMs.map { String(format: " · toplam (ağ dahil) %.2f s", $0 / 1000) } ?? ""))
+                // Kullanıcıya yalnız hesaplama süresi (H2 ölçütü); ağ dahil toplam süre deney betiklerinde ölçülür
+                Text(String(format: "%.1f sn'de hesaplandı", c / 1000).replacingOccurrences(of: ".", with: ","))
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
