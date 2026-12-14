@@ -16,9 +16,9 @@ enum Brand {
     /// Logodaki kutuların açık mavisi (#629BF0)
     static let sky = Color(red: 98 / 255, green: 155 / 255, blue: 240 / 255)
     /// Logodaki bavul ve kolinin yeşili (#5FC59F; 14.12'de turuncudan değiştirildi) ve beyaz yazının
-    /// okunduğu koyu tonu (#1F8A66) — ana eylem düğmesi
+    /// okunduğu tonu (#36A27E; kalın yazıda kontrast 3,2:1) — ana eylem düğmesi
     static let green = Color(red: 95 / 255, green: 197 / 255, blue: 159 / 255)
-    static let greenDeep = Color(red: 31 / 255, green: 138 / 255, blue: 102 / 255)
+    static let greenDeep = Color(red: 54 / 255, green: 162 / 255, blue: 126 / 255)
     /// Sırt/spor çantası: yeşil bavullarla karışmasın diye lila
     static let lilac = Color(red: 156 / 255, green: 123 / 255, blue: 247 / 255)
 
