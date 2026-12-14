@@ -259,7 +259,7 @@ struct ItemListView: View {
 
     private var fillColor: Color {
         if fillRatio > 1.0 { return .red }
-        if fillRatio > 0.85 { return .yellow }      // turuncu marka rengi; uyarı sarı/kırmızı
+        if fillRatio > 0.85 { return .orange }      // dikkat: turuncu; sığmıyor: kırmızı
         return Brand.green
     }
 
@@ -448,8 +448,8 @@ struct ItemListView: View {
         case .suitcase: Brand.green                  // logodaki gibi: bavul yeşil, koli açık mavi
         case .box: Brand.sky
         case .backpack, .duffel: Brand.lilac
-        case .laptopBag: Color(red: 0.55, green: 0.45, blue: 0.85)
-        case .plasticBag, .bag: Color(red: 0.92, green: 0.62, blue: 0.33)
+        case .laptopBag: Brand.lilac                 // tüm çantalar lila
+        case .plasticBag, .bag: Color(red: 0.55, green: 0.64, blue: 0.80)   // sakin gri-mavi (turuncu uyarıya ayrıldı)
         case .generic: Color(.systemGray)
         }
     }

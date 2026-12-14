@@ -61,16 +61,10 @@ enum ItemMark: Hashable, CaseIterable {
     /// Rozet rengi (r, g, b)
     var rgb: (Double, Double, Double) {
         switch self {
-        case .fragile: (0.90, 0.20, 0.20)    // kırmızı
-        case .fragileLight: (0.93, 0.36, 0.42)    // açık kırmızı
-        case .fragileCareful: (0.93, 0.36, 0.42)
-        case .upright: (0.16, 0.45, 0.95)    // mavi
-        case .soft: (0.20, 0.68, 0.45)       // yeşil
-        case .heavy: (0.85, 0.45, 0.10)      // koyu turuncu
-        case .squeezed: (0.95, 0.72, 0.10)   // sarı
-        case .shapeable: (0.90, 0.50, 0.70)  // pembe
-        case .priority: (0.55, 0.32, 0.88)   // mor
-        case .access: (0.05, 0.62, 0.70)     // camgöbeği
+        // 15.12: etiketler renkle değil ikonla ayrılır. Dikkat isteyenler (kırılgan, ağır) turuncu;
+        // diğerleri tek sakin gri-mavi — kırmızı (hata), yeşil (başarı) ve mavi (dokunulabilir) ile karışmasın.
+        case .fragile, .fragileLight, .fragileCareful, .heavy: (0.95, 0.55, 0.15)   // dikkat: turuncu
+        case .upright, .soft, .squeezed, .shapeable, .priority, .access: (0.55, 0.64, 0.80)
         }
     }
 

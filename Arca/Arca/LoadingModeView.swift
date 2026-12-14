@@ -182,7 +182,7 @@ struct LoadingModeView: View {
                     .font(.title3.weight(.bold))
                     .frame(maxWidth: .infinity, minHeight: 64)
                     .foregroundStyle(.white)
-                    .background(done ? Color.gray : Color.accentColor,
+                    .background(done ? Color.gray : Brand.greenDeep,
                                 in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
         }

@@ -57,7 +57,7 @@ struct VehiclePickerView: View {
                         } label: {
                             Label("Düzenle", systemImage: "pencil")
                         }
-                        .tint(.blue)
+                        .tint(.accentColor)
                     }
                 }
             } header: {
