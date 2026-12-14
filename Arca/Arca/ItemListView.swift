@@ -65,9 +65,11 @@ struct ItemListView: View {
             List {
                 Group {
                 Section { vehicleCard }
+                .listRowBackground(Brand.card)
 
                 if store.items.isEmpty {
                     Section { emptyState }
+                    .listRowBackground(Brand.card)
                 } else {
                     Section {
                         ForEach(store.items) { it in
@@ -89,6 +91,7 @@ struct ItemListView: View {
                     } footer: {
                         Text("Düzenlemek için dokunun, silmek için sola kaydırın.")
                     }
+                    .listRowBackground(Brand.card)
                 }
                 }
                 .listRowBackground(Brand.card)

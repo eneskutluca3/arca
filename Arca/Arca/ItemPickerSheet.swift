@@ -61,6 +61,7 @@ struct ItemPickerSheet: View {
                 } footer: {
                     if let note { Text(note) }
                 }
+                .listRowBackground(Brand.card)
                 }
                 .listRowBackground(Brand.card)
             }

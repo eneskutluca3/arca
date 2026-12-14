@@ -66,12 +66,14 @@ struct VehiclePickerView: View {
                 Text(mine.isEmpty ? "Aracın listede yoksa ekle: bagaj ölçülerini gir ya da kamerayla ölç."
                                   : "Düzenlemek ya da silmek için sola kaydır.")
             }
+            .listRowBackground(Brand.card)
 
             if let err = db.loadError {
                 Section {
                     Label(err, systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.orange)
                 }
+                .listRowBackground(Brand.card)
             }
             ForEach(Array(Set(all.map(\.marka))).sorted(), id: \.self) { marka in
                 Section(marka) {
@@ -107,6 +109,7 @@ struct VehiclePickerView: View {
                         }
                     }
                 }
+                .listRowBackground(Brand.card)
             }
             if all.isEmpty && mine.isEmpty && db.loadError == nil {
                 Section {
@@ -120,6 +123,7 @@ struct VehiclePickerView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                 }
+                .listRowBackground(Brand.card)
             }
             }
             .listRowBackground(Brand.card)

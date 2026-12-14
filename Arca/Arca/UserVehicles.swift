@@ -233,6 +233,7 @@ struct AddVehicleView: View {
                     TextField("Model yılı (isteğe bağlı, ör. 2021-)", text: $yillar)
                         .keyboardType(.numbersAndPunctuation)
                 }
+                .listRowBackground(Brand.card)
 
                 Section {
                     Button {
@@ -260,9 +261,11 @@ struct AddVehicleView: View {
                         }
                     }
                 }
+                .listRowBackground(Brand.card)
 
                 if let p = problem, marka.isEmpty == false || genislik != nil {
                     Section { Label(p, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+                    .listRowBackground(Brand.card)
                 }
 
                 Section {
@@ -283,6 +286,7 @@ struct AddVehicleView: View {
                 } footer: {
                     Text("Kapalıysa araç yalnız bu telefonda kalır. Açarsan araç, uygulamadaki araç listesine (markasının altına) eklenir; herkes görüp seçebilir. Adın ya da hesabın paylaşılmaz.\n\nYanlış ölçüler herkesi etkilediği için paylaşırken ölçüler kontrol edilir. Araç önce \"Doğrulanmadı\" görünür; aynı araca sahip başka biri onaylayınca \"Doğrulandı\" olur.")
                 }
+                .listRowBackground(Brand.card)
                 }
                 .listRowBackground(Brand.card)
             }

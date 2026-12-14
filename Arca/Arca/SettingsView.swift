@@ -58,6 +58,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Boş bırakılırsa \(PackService.defaultAddress) kullanılır. Mac'te run_server.sh çalıştırınca adres ekrana yazılır. iPhone ve Mac aynı Wi-Fi'de olmalı.")
                 }
+                .listRowBackground(Brand.card)
 
                 Section {
                     Picker("Bagaj", selection: $trunkPresetId) {
@@ -114,6 +115,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Genişlik olarak davlumbazlar arasındaki en dar ölçü kullanılır; plan bu yüzden gerçekte sığmayan bir yerleşim önermez.")
                 }
+                .listRowBackground(Brand.card)
                 }
                 .listRowBackground(Brand.card)
             }

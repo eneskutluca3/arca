@@ -27,6 +27,7 @@ struct ItemFormView: View {
                 Section("Eşya") {
                     TextField("Ad (ör. Büyük bavul)", text: $item.name)
                 }
+                .listRowBackground(Brand.card)
 
                 Section {
                     numberRow("En", value: $item.en)
@@ -41,6 +42,7 @@ struct ItemFormView: View {
                     case .manual: Text("Elle girildi.")
                     }
                 }
+                .listRowBackground(Brand.card)
 
                 Section("Özellikler") {
                     numberRow("Ağırlık (kg)", value: $item.agirlik)
@@ -76,6 +78,7 @@ struct ItemFormView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+                .listRowBackground(Brand.card)
 
                 if item.source.isMeasured {
                     Section {
@@ -87,6 +90,7 @@ struct ItemFormView: View {
                     } footer: {
                         Text("İsteğe bağlı. Doldurursanız ölçüm hatası H1 tablosuna otomatik yazılır.")
                     }
+                    .listRowBackground(Brand.card)
                 }
                 }
                 .listRowBackground(Brand.card)
