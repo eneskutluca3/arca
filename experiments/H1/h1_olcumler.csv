@@ -1,2 +1,101 @@
 esya_id,esya_adi,boyut,gercek_cm,olcum_no,olcum_cm,isik,yuzey,tarih,not
 P0,MacBook Air,en,30.41,1,30.5,iyi,desenli,2026-11-12,pilot; iki nokta ölçümü (MeasureView v2); gerçek değer üretici ölçüsü
+E01,Ayakkabı kutusu,en,22.3,1,22.9,iyi,desenli,2026-12-14,AR v4; değerler sohbetten
+E01,Ayakkabı kutusu,boy,32.6,1,33.3,iyi,desenli,2026-12-14,AR v4; değerler sohbetten
+E01,Ayakkabı kutusu,yukseklik,12.3,1,12.8,iyi,desenli,2026-12-14,AR v4; değerler sohbetten
+E01,Ayakkabı kutusu,en,22.3,2,21.7,iyi,desenli,2026-12-14,AR v4; değerler sohbetten
+E01,Ayakkabı kutusu,boy,32.6,2,32.2,iyi,desenli,2026-12-14,AR v4; değerler sohbetten
+E01,Ayakkabı kutusu,yukseklik,12.3,2,11.4,iyi,desenli,2026-12-14,AR v4; değerler sohbetten
+E01,Ayakkabı kutusu,en,22.3,3,21.9,iyi,desenli,2026-12-14,AR v4; değerler sohbetten
+E01,Ayakkabı kutusu,boy,32.6,3,31.8,iyi,desenli,2026-12-14,AR v4; değerler sohbetten
+E01,Ayakkabı kutusu,yukseklik,12.3,3,12.3,iyi,desenli,2026-12-14,AR v4; değerler sohbetten
+E02,Küçük kargo kutusu,en,28.6,1,28.2,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; kutu yatık (yükseklik 10.8)
+E02,Küçük kargo kutusu,boy,21.1,1,20.5,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; kutu yatık (yükseklik 10.8)
+E02,Küçük kargo kutusu,yukseklik,10.8,1,10,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; kutu yatık (yükseklik 10.8)
+E02,Küçük kargo kutusu,en,28.6,2,28.5,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; kutu yatık (yükseklik 10.8)
+E02,Küçük kargo kutusu,boy,21.1,2,19.8,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; kutu yatık (yükseklik 10.8)
+E02,Küçük kargo kutusu,yukseklik,10.8,2,11.4,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; kutu yatık (yükseklik 10.8)
+E02,Küçük kargo kutusu,en,28.6,3,28.3,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; kutu yatık (yükseklik 10.8)
+E02,Küçük kargo kutusu,boy,21.1,3,21.8,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; kutu yatık (yükseklik 10.8)
+E02,Küçük kargo kutusu,yukseklik,10.8,3,11.2,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; kutu yatık (yükseklik 10.8)
+E03,Koli,en,41.2,1,40,iyi,düz,2026-12-14,AR v4; değerler sohbetten; koli dik; kenarlar büyüklük sırasıyla eşleştirildi
+E03,Koli,boy,18,1,17.3,iyi,düz,2026-12-14,AR v4; değerler sohbetten; koli dik; kenarlar büyüklük sırasıyla eşleştirildi
+E03,Koli,yukseklik,41.9,1,42,iyi,düz,2026-12-14,AR v4; değerler sohbetten; koli dik; kenarlar büyüklük sırasıyla eşleştirildi
+E03,Koli,en,41.2,2,39.7,iyi,düz,2026-12-14,AR v4; değerler sohbetten; koli dik; kenarlar büyüklük sırasıyla eşleştirildi
+E03,Koli,boy,18,2,17.3,iyi,düz,2026-12-14,AR v4; değerler sohbetten; koli dik; kenarlar büyüklük sırasıyla eşleştirildi
+E03,Koli,yukseklik,41.9,2,41.9,iyi,düz,2026-12-14,AR v4; değerler sohbetten; koli dik; kenarlar büyüklük sırasıyla eşleştirildi
+E03,Koli,en,41.2,3,41.7,iyi,düz,2026-12-14,AR v4; değerler sohbetten; koli dik; kenarlar büyüklük sırasıyla eşleştirildi
+E03,Koli,boy,18,3,17.4,iyi,düz,2026-12-14,AR v4; değerler sohbetten; koli dik; kenarlar büyüklük sırasıyla eşleştirildi
+E03,Koli,yukseklik,41.9,3,42.2,iyi,düz,2026-12-14,AR v4; değerler sohbetten; koli dik; kenarlar büyüklük sırasıyla eşleştirildi
+E04,Kabin bavulu,en,35,1,34,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; bavul dik; kenarlar büyüklük sırasıyla eşleştirildi
+E04,Kabin bavulu,boy,23.5,1,25.2,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; bavul dik; kenarlar büyüklük sırasıyla eşleştirildi
+E04,Kabin bavulu,yukseklik,54,1,55.5,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; bavul dik; kenarlar büyüklük sırasıyla eşleştirildi
+E04,Kabin bavulu,en,54,2,55.2,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; tekrar ölçüm; kenarlar büyüklük sırasıyla eşleştirildi
+E04,Kabin bavulu,boy,23.5,2,23.6,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; tekrar ölçüm; kenarlar büyüklük sırasıyla eşleştirildi
+E04,Kabin bavulu,yukseklik,35,2,33.7,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; tekrar ölçüm; kenarlar büyüklük sırasıyla eşleştirildi
+E04,Kabin bavulu,en,54,3,54.1,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; bavul yatık; kenarlar büyüklük sırasıyla eşleştirildi
+E04,Kabin bavulu,boy,35,3,35.2,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; bavul yatık; kenarlar büyüklük sırasıyla eşleştirildi
+E04,Kabin bavulu,yukseklik,23.5,3,21.3,iyi,desenli,2026-12-14,AR v4; değerler sohbetten; bavul yatık; gövde kubbeli
+E05,Orta bavul,en,45,1,42.8,iyi,az desenli (parke),2026-12-14,AR v4; değerler sohbetten; bavul dik; kenarlar büyüklük sırasıyla eşleştirildi
+E05,Orta bavul,boy,27,1,27.6,iyi,az desenli (parke),2026-12-14,AR v4; değerler sohbetten; bavul dik; kenarlar büyüklük sırasıyla eşleştirildi
+E05,Orta bavul,yukseklik,65,1,64.2,iyi,az desenli (parke),2026-12-14,AR v4; değerler sohbetten; bavul dik; kenarlar büyüklük sırasıyla eşleştirildi
+E05,Orta bavul,en,45,2,44.5,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E05,Orta bavul,boy,27,2,28.2,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E05,Orta bavul,yukseklik,65,2,66,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E05,Orta bavul,en,45,3,43.7,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E05,Orta bavul,boy,27,3,27.2,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E05,Orta bavul,yukseklik,65,3,65.4,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E06,Büyük bavul,en,50,1,49.2,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; bavul dik; kenarlar büyüklük sırasıyla eşleştirildi
+E06,Büyük bavul,boy,30,1,30.5,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; bavul dik; kenarlar büyüklük sırasıyla eşleştirildi
+E06,Büyük bavul,yukseklik,75,1,74.6,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; bavul dik; kenarlar büyüklük sırasıyla eşleştirildi
+E06,Büyük bavul,en,50,2,50,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E06,Büyük bavul,boy,30,2,32.1,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E06,Büyük bavul,yukseklik,75,2,74.6,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E06,Büyük bavul,en,50,3,50.5,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E06,Büyük bavul,boy,30,3,30.2,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E06,Büyük bavul,yukseklik,75,3,74.9,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E07,Büyük koli,en,84,1,84.4,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; aralık dışı (84 cm > 80); kenarlar büyüklük sırasıyla eşleştirildi
+E07,Büyük koli,boy,70.5,1,69.5,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; aralık dışı (84 cm > 80); kenarlar büyüklük sırasıyla eşleştirildi
+E07,Büyük koli,yukseklik,38,1,36.4,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; aralık dışı (84 cm > 80); kenarlar büyüklük sırasıyla eşleştirildi
+E07,Büyük koli,en,84,2,83.2,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; aralık dışı (84 cm > 80); kenarlar büyüklük sırasıyla eşleştirildi
+E07,Büyük koli,boy,70.5,2,70.5,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; aralık dışı (84 cm > 80); kenarlar büyüklük sırasıyla eşleştirildi
+E07,Büyük koli,yukseklik,38,2,37.4,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; aralık dışı (84 cm > 80); kenarlar büyüklük sırasıyla eşleştirildi
+E07,Büyük koli,en,84,3,80.7,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; aralık dışı (84 cm > 80); kenarlar büyüklük sırasıyla eşleştirildi
+E07,Büyük koli,boy,70.5,3,70.4,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; aralık dışı (84 cm > 80); kenarlar büyüklük sırasıyla eşleştirildi
+E07,Büyük koli,yukseklik,38,3,37.4,iyi,az desenli (parke),2026-12-14,AR v4 + zemin düzeltmesi; değerler sohbetten; aralık dışı (84 cm > 80); kenarlar büyüklük sırasıyla eşleştirildi
+E08,Yassı kutu (53x22x6),en,53.1,1,53.2,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten
+E08,Yassı kutu (53x22x6),boy,22.4,1,21.9,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten
+E08,Yassı kutu (53x22x6),yukseklik,6.2,1,5.1,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten
+E08,Yassı kutu (53x22x6),en,53.1,2,53.1,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E08,Yassı kutu (53x22x6),boy,22.4,2,21.9,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E08,Yassı kutu (53x22x6),yukseklik,6.2,2,5.5,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E08,Yassı kutu (53x22x6),en,53.1,3,52.5,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E08,Yassı kutu (53x22x6),boy,22.4,3,23.6,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E08,Yassı kutu (53x22x6),yukseklik,6.2,3,5.7,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E09,Yassı kutu 2 (50x31x7),en,50,1,50,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; kutu dik; kenarlar büyüklük sırasıyla eşleştirildi
+E09,Yassı kutu 2 (50x31x7),boy,6.6,1,6.8,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; kutu dik; kenarlar büyüklük sırasıyla eşleştirildi
+E09,Yassı kutu 2 (50x31x7),yukseklik,31.3,1,30.7,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; kutu dik; kenarlar büyüklük sırasıyla eşleştirildi
+E09,Yassı kutu 2 (50x31x7),en,50,2,50.2,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E09,Yassı kutu 2 (50x31x7),boy,6.6,2,6.6,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E09,Yassı kutu 2 (50x31x7),yukseklik,31.3,2,29.9,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E09,Yassı kutu 2 (50x31x7),en,50,3,49.8,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E09,Yassı kutu 2 (50x31x7),boy,6.6,3,6.3,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E09,Yassı kutu 2 (50x31x7),yukseklik,31.3,3,29.5,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; kenarlar büyüklük sırasıyla eşleştirildi
+E10,Sırt çantası,en,40,1,40.2,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; yumuşak eşya
+E10,Sırt çantası,boy,30,1,30.4,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; yumuşak eşya
+E10,Sırt çantası,yukseklik,10,1,9.9,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; yumuşak eşya
+E10,Sırt çantası,en,40,2,39.6,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; yumuşak eşya
+E10,Sırt çantası,boy,30,2,30.9,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; yumuşak eşya
+E10,Sırt çantası,yukseklik,10,2,9.4,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; yumuşak eşya
+E10,Sırt çantası,en,40,3,38.6,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; yumuşak eşya
+E10,Sırt çantası,boy,30,3,30.5,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; yumuşak eşya
+E10,Sırt çantası,yukseklik,10,3,10.4,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten; yumuşak eşya
+E11,Küçük kutu (35x20x12),en,35,1,35,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten
+E11,Küçük kutu (35x20x12),boy,19.7,1,19.8,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten
+E11,Küçük kutu (35x20x12),yukseklik,12.4,1,11.5,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten
+E11,Küçük kutu (35x20x12),en,35,2,34.7,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten
+E11,Küçük kutu (35x20x12),boy,19.7,2,19.1,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten
+E11,Küçük kutu (35x20x12),yukseklik,12.4,2,11.5,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten
+E11,Küçük kutu (35x20x12),en,35,3,34.5,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten
+E11,Küçük kutu (35x20x12),boy,19.7,3,19.2,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten
+E11,Küçük kutu (35x20x12),yukseklik,12.4,3,11.5,iyi,desenli,2026-12-14,AR v4 + zemin düzeltmesi 2; değerler sohbetten

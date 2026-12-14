@@ -1,0 +1,4 @@
+esya_id,esya_adi,boyut,gercek_cm,olcum_no,olcum_cm,isik,yuzey,tarih,not
+E04,Kabin bavulu,en,54,2,54.9,iyi,desenli,2026-12-14,"AR v4; değerler sohbetten; bavul yatık (2. ölçümde konum değişti); kenarlar büyüklük sırasıyla eşleştirildi; kullanıcı tekrarladı, analize girmez"
+E04,Kabin bavulu,boy,35,2,35.1,iyi,desenli,2026-12-14,"AR v4; değerler sohbetten; bavul yatık (2. ölçümde konum değişti); kenarlar büyüklük sırasıyla eşleştirildi; kullanıcı tekrarladı, analize girmez"
+E04,Kabin bavulu,yukseklik,23.5,2,19.7,iyi,desenli,2026-12-14,"AR v4; değerler sohbetten; bavul yatık; gövde kubbeli - üst köşe en yüksek noktadan alçakta; kullanıcı tekrarladı, analize girmez"
