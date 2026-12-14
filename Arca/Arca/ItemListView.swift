@@ -431,15 +431,10 @@ struct ItemListView: View {
         }
         planning = true
         planProgress = 0
-        // Dolma hiç durmasın: ilk 2 s'de %75'e (hesaplama süresi), sonra yanıt gelene kadar yavaşlayarak %97'ye
-        withAnimation(.linear(duration: 2.0)) { planProgress = 0.75 }
-        let slow = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2.0))
-            guard planning, !Task.isCancelled else { return }
-            withAnimation(.easeOut(duration: 4.0)) { planProgress = 0.97 }
-        }
+        // Sabit hızla dolar (15.12): telefonda plan ~3 s'de gelir (hesaplama 2 s + ağ). Erken gelirse kalan kısım
+        // hızla tamamlanır; geç gelirse çubuk %95'te bekler. Sona doğru yavaşlayan çubuk "takıldı" hissi veriyordu.
+        withAnimation(.linear(duration: 3.0)) { planProgress = 0.95 }
         defer {
-            slow.cancel()
             planning = false
             var t = Transaction(); t.disablesAnimations = true
             withTransaction(t) { planProgress = 0 }         // bir sonraki aramada çubuk baştan başlasın (geri sarılmadan)
