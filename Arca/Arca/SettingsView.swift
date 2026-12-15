@@ -191,7 +191,8 @@ struct SettingsView: View {
         }
         // Ayarlar ayrı bir sayfa olarak açıldığı için görünüm modu burada da uygulanır; yoksa sayfa kapanana
         // kadar eski modda kalıyordu (16.12)
-        .preferredColorScheme((AppearanceMode(rawValue: appearanceRaw) ?? .system).colorScheme)
+        // görünüm pencere düzeyinde uygulanır: bu sayfa ve arkadaki ekran birlikte değişir
+        .onChange(of: appearanceRaw) { _, new in AppearanceMode.apply(rawValue: new) }
     }
 
     private func numberRow(_ title: String, _ value: Binding<Double>) -> some View {

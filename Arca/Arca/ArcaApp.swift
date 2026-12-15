@@ -33,7 +33,8 @@ struct RootView: View {
 
     var body: some View {
         themedStack
-            .preferredColorScheme((AppearanceMode(rawValue: appearance) ?? .system).colorScheme)
+            .onAppear { AppearanceMode.apply(rawValue: appearance, animated: false) }
+            .onChange(of: appearance) { _, new in AppearanceMode.apply(rawValue: new) }
     }
 
     private var themedStack: some View {

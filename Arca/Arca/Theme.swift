@@ -138,11 +138,30 @@ enum AppearanceMode: String, CaseIterable, Identifiable {
         case .dark: "Koyu"
         }
     }
-    var colorScheme: ColorScheme? {
+    var uiStyle: UIUserInterfaceStyle {
         switch self {
-        case .system: nil
+        case .system: .unspecified
         case .light: .light
         case .dark: .dark
+        }
+    }
+
+    /// Görünümü pencerenin kendisine uygular (16.12). SwiftUI'nin preferredColorScheme(nil)'i
+    /// "Telefona göre"ye dönerken açık sayfayı ve arka ekranı farklı bırakabiliyordu; pencere
+    /// düzeyinde ayarlanınca açık sayfalar dahil her şey aynı anda değişir.
+    static func apply(rawValue: String, animated: Bool = true) {
+        let style = (AppearanceMode(rawValue: rawValue) ?? .system).uiStyle
+        for scene in UIApplication.shared.connectedScenes {
+            guard let ws = scene as? UIWindowScene else { continue }
+            for window in ws.windows where window.overrideUserInterfaceStyle != style {
+                if animated {
+                    UIView.transition(with: window, duration: 0.25, options: .transitionCrossDissolve) {
+                        window.overrideUserInterfaceStyle = style
+                    }
+                } else {
+                    window.overrideUserInterfaceStyle = style
+                }
+            }
         }
     }
 }
