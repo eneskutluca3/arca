@@ -26,7 +26,7 @@ struct ThemePalette {
 }
 
 enum AppTheme: String, CaseIterable, Identifiable {
-    case arca, klasik, sicakGece, gunes, morGece
+    case arca, klasik, sicakGece, gunes, morGece, gul
 
     var id: String { rawValue }
     static let storageKey = "appTheme"
@@ -42,6 +42,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .sicakGece: "Sıcak gece"
         case .gunes: "Güneş"
         case .morGece: "Mor gece"
+        case .gul: "Gül"
         }
     }
 
@@ -52,6 +53,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .sicakGece: "Sıcak koyu ve fıstık yeşili (Monokai esinli)"
         case .gunes: "Krem ve petrol mavisi (Solarized esinli)"
         case .morGece: "Mor tonlar ve neon yeşil (Dracula esinli)"
+        case .gul: "Pudra ve gül pembesi (Rosé Pine esinli)"
         }
     }
 
@@ -82,6 +84,11 @@ enum AppTheme: String, CaseIterable, Identifiable {
                          bar: Pair(light: 0xE9E6F5, dark: 0x282A36), accent: Pair(light: 0x6E44E0, dark: 0xBD93F9),
                          action: Pair(light: 0x3DD16B, dark: 0x50FA7B), onAction: Pair(light: 0x1E1F29, dark: 0x1E1F29),
                          sceneTop: Pair(light: 0xF5F3FC, dark: 0x3B3E51), sceneBottom: Pair(light: 0xD9D4EE, dark: 0x1A1B23))
+        case .gul:
+            ThemePalette(background: Pair(light: 0xF2E4E4, dark: 0x191724), card: Pair(light: 0xFFF7F6, dark: 0x26233A),
+                         bar: Pair(light: 0xF2E4E4, dark: 0x1F1D2E), accent: Pair(light: 0xB4637A, dark: 0xEBBCBA),
+                         action: Pair(light: 0xE88AA4, dark: 0xEB6F92), onAction: Pair(light: 0x2A1E2E, dark: 0x191724),
+                         sceneTop: Pair(light: 0xFCF3F2, dark: 0x2D2A45), sceneBottom: Pair(light: 0xE6CFD1, dark: 0x13111C))
         }
     }
 
