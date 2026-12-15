@@ -71,6 +71,14 @@ struct ItemListView: View {
 
                 if store.items.isEmpty {
                     Section { emptyState }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+                    Section {
+                        emptyLink("Fotoğraftan ölç (A4 kâğıdı)") { showPhotoMeasure = true }
+                        emptyLink("Elle ekle") { editing = EditTarget(item: PackItem(source: .manual), isNew: true) }
+                        emptyLink("Kayıtlı eşyalarım") { picker = .deney }
+                        emptyLink("Örnek eşyalar") { picker = .demo }
+                    }
                     .listRowBackground(Brand.card)
                 } else {
                     Section {
@@ -113,8 +121,6 @@ struct ItemListView: View {
                                 .monospacedDigit()
                                 .fontDesign(.rounded)
                         }
-                    } footer: {
-                        Text("Düzenlemek için dokunun. Sola kaydırınca siler, sağa kaydırınca aynı eşyadan bir tane daha ekler.")
                     }
                     .listRowBackground(Brand.card)
                 }
@@ -196,15 +202,10 @@ struct ItemListView: View {
             HStack(spacing: 14) {
                 Image(systemName: "car.side.fill")
                     .font(.title2)
-                    .foregroundStyle(.white)
-                    .frame(width: 48, height: 48)
-                    .background(LinearGradient(colors: [Brand.navyLight, Brand.navy],
-                                               startPoint: .topLeading, endPoint: .bottomTrailing),
-                                in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("BAGAJ")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                    .foregroundStyle(Brand.accent)
+                    .frame(width: 34)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
                     Text(trunk.name)
                         .font(.headline)
                         .lineLimit(1)
@@ -229,63 +230,43 @@ struct ItemListView: View {
     // MARK: - Boş durum
 
     private var emptyState: some View {
-        VStack(spacing: 14) {
-            // İmza dokunuş: kutu simgesi yerine uygulamanın ikonu (bagajı açık araba)
-            Image("SplashIcon")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 92, height: 92)
-                .clipShape(RoundedRectangle(cornerRadius: 21, style: .continuous))
-                .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
-                .accessibilityHidden(true)
-            Text("Henüz eşya yok").font(.headline)
-            Text("Eşyalarınızı ekleyin; en uygun yerleşimi biz bulalım.")
+        // 16.12 sadeleştirme: büyük logo ve 4 karo yerine başlık + tek ana düğme; diğer yollar altta sade satırlar
+        VStack(spacing: 6) {
+            Text("Henüz eşya yok")
+                .font(.title2.weight(.bold))
+            Text("Eşyalarını ölç ya da kayıtlılardan seç; en uygun yerleşimi Arca bulsun.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-            // Ana yol öne çıkar (kamera); diğer tüm ekleme yolları altında eşit küçük kutucuklarda (14.12)
             Button {
                 showMeasure = true
             } label: {
-                // Label liste satırında ikonu gizleyebiliyor; ikon + yazı açıkça yan yana ve ortada
-                HStack(spacing: 8) {
-                    Image(systemName: "camera.viewfinder")
-                        .font(.body.weight(.semibold))
-                    Text("Kamerayla ölç")
-                        .fontWeight(.semibold)
-                        .lineLimit(1)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 2)
+                Text("Kamerayla ölç")
+                    .fontWeight(.semibold)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 2)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Brand.greenDeep)                       // ana eylem düğmeleri hep su yeşili
+            .tint(Brand.greenDeep)
             .foregroundStyle(Brand.onAction)
             .controlSize(.large)
-            .padding(.top, 4)
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                emptyTile("Fotoğraftan (A4)", "doc.viewfinder") { showPhotoMeasure = true }
-                emptyTile("Elle ekle", "keyboard") {
-                    editing = EditTarget(item: PackItem(source: .manual), isNew: true)
-                }
-                emptyTile("Kayıtlı eşyalarım", "archivebox") { picker = .deney }
-                emptyTile("Örnek eşyalar", "suitcase.rolling") { picker = .demo }
-            }
+            .padding(.top, 14)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 18)
+        .padding(.top, 24)
+        .padding(.bottom, 4)
     }
 
-    private func emptyTile(_ title: String, _ icon: String, action: @escaping () -> Void) -> some View {
+    private func emptyLink(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 6) {
-                Image(systemName: icon).font(.title3)
-                    .frame(height: 26)                   // ikon boyları farklı; yazılar aynı hizada kalsın
-                Text(title).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
+            HStack {
+                Text(title).foregroundStyle(Brand.accent)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
             }
-            .frame(maxWidth: .infinity, minHeight: 64)
         }
-        .buttonStyle(.bordered)
     }
 
     // MARK: - Alttaki sabit plan çubuğu
@@ -314,7 +295,7 @@ struct ItemListView: View {
                     GeometryReader { g in
                         ZStack(alignment: .leading) {
                             Capsule().fill(Color(.systemGray5))
-                            Capsule().fill(fillColor.gradient)
+                            Capsule().fill(fillColor)
                                 .frame(width: g.size.width * min(1, fillRatio))
                         }
                     }
@@ -376,6 +357,12 @@ struct ItemListView: View {
         ToolbarItem(placement: .topBarLeading) {
             Menu {
                 Button {
+                    showSettings = true
+                } label: {
+                    Label("Ayarlar", systemImage: "gearshape")
+                }
+                Divider()
+                Button {
                     planResult = .demo
                     showPlan = true
                 } label: {
@@ -408,9 +395,6 @@ struct ItemListView: View {
                     ? UIColor(red: 0.85, green: 0.90, blue: 0.98, alpha: 1)
                     : UIColor(red: 0.0, green: 0.12, blue: 0.31, alpha: 1) }))
                 .accessibilityLabel("Arca")
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            Button { showSettings = true } label: { Image(systemName: "gearshape") }
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
@@ -540,58 +524,47 @@ struct ItemListView: View {
         }
     }
 
+    /// Eşya satırı (16.12 sadeleştirme): renkli kare yok, ikon tek başına temanın eşya renginde;
+    /// adet sağda sade sayı; işaretler ölçülerin yanında düz yazı (dikkat isteyenler temanın uyarı renginde).
     private func row(_ it: PackItem, count: Int = 1) -> some View {
         let kind = ItemKind.from(name: it.name)
-        let tint = Self.iconColor(for: kind)
+        let ms = Self.marks(it)
+        var detail = Text(String(format: "%.0f × %.0f × %.0f cm", it.en, it.boy, it.yukseklik)
+                          + (it.agirlik > 0 ? String(format: " · %.1f kg", locale: .tr, it.agirlik) : ""))
+        for m in ms {
+            let label = Text(" · " + Self.shortLabel(m).lowercased(with: .tr))
+            detail = detail + (Self.isCaution(m) ? label.foregroundColor(Brand.warning) : label)
+        }
         return HStack(spacing: 12) {
             Image(systemName: Self.icon(for: kind))
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 42, height: 42)
-                .background(tint.opacity(0.15), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    Text(it.name.isEmpty ? "Adsız eşya" : it.name)
-                        .font(.body.weight(.semibold))
-                        .lineLimit(1)
-                    if count > 1 {
-                        Text("×\(count)")
-                            .font(.caption.weight(.bold))
-                            .fontDesign(.rounded)
-                            .monospacedDigit()
-                            .foregroundStyle(Brand.accent)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 1)
-                            .background(Brand.accent.opacity(0.15), in: Capsule())
-                            .accessibilityLabel("\(count) adet")
-                    }
-                    if it.source.isMeasured {
-                        Image(systemName: it.source == .ar ? "camera.viewfinder" : "doc.viewfinder")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Text(String(format: "%.0f × %.0f × %.0f cm · %.0f L", it.en, it.boy, it.yukseklik, it.hacimLitre)
-                     + (it.agirlik > 0 ? String(format: " · %.1f kg", locale: .tr, it.agirlik) : ""))
-                    .font(.caption.monospacedDigit())
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(Self.iconColor(for: kind))
+                .frame(width: 30)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(it.name.isEmpty ? "Adsız eşya" : it.name)
+                    .font(.body)
+                    .lineLimit(1)
+                detail
+                    .font(.footnote.monospacedDigit())
                     .foregroundStyle(.secondary)
-                let ms = Self.marks(it)
-                if !ms.isEmpty {
-                    HStack(spacing: 5) {
-                        ForEach(ms, id: \.self) { m in
-                            let c = Color(red: m.rgb.0, green: m.rgb.1, blue: m.rgb.2)
-                            Label(Self.shortLabel(m), systemImage: m.symbol)
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(c)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(c.opacity(0.13), in: Capsule())
-                        }
-                    }
-                }
+                    .lineLimit(2)
             }
             Spacer(minLength: 0)
+            if count > 1 {
+                Text("\(count)")
+                    .font(.body.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel("\(count) adet")
+            }
         }
-        .padding(.vertical, 3)
+        .padding(.vertical, 2)
+    }
+
+    private static func isCaution(_ m: ItemMark) -> Bool {
+        switch m {
+        case .fragile, .fragileLight, .fragileCareful, .heavy: true
+        default: false
+        }
     }
 }
