@@ -35,7 +35,8 @@ struct ThemePalette {
 }
 
 enum AppTheme: String, CaseIterable, Identifiable {
-    case arca, klasik, sicakGece, gunes, morGece, gul
+    // 16.12: Sıcak gece kaldırıldı; onu seçmiş olan Arca'ya döner
+    case arca, klasik, gunes, morGece, gul
 
     var id: String { rawValue }
     static let storageKey = "appTheme"
@@ -48,7 +49,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
         switch self {
         case .arca: "Arca"
         case .klasik: "Klasik"
-        case .sicakGece: "Sıcak gece"
         case .gunes: "Güneş"
         case .morGece: "Mor gece"
         case .gul: "Gül"
@@ -59,7 +59,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
         switch self {
         case .arca: "Logodan: lacivert ve su yeşili"
         case .klasik: "Nötr gri ve mavi (VS Code Dark+ esinli)"
-        case .sicakGece: "Sıcak koyu ve zeytin yeşili (Monokai esinli)"
         case .gunes: "Krem ve petrol mavisi (Solarized esinli)"
         case .morGece: "Lavanta ve pembe tonlar (Dracula esinli)"
         case .gul: "Pudra ve gül pembesi (Rosé Pine esinli)"
@@ -78,11 +77,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
                          bar: Pair(light: 0xEDEDED, dark: 0x252526), accent: Pair(light: 0x005FB8, dark: 0x3794FF),
                          action: Pair(light: 0x007ACC, dark: 0x0E639C), onAction: Pair(light: 0xFFFFFF, dark: 0xFFFFFF),
                          sceneTop: Pair(light: 0xF6F6F6, dark: 0x37373D), sceneBottom: Pair(light: 0xDCDCDC, dark: 0x18181A))
-        case .sicakGece:
-            ThemePalette(background: Pair(light: 0xEFEBDD, dark: 0x272822), card: Pair(light: 0xFAF8F0, dark: 0x3A3B33),
-                         bar: Pair(light: 0xEFEBDD, dark: 0x2F302A), accent: Pair(light: 0x2F7F8C, dark: 0x8CC9D2),
-                         action: Pair(light: 0x5A7531, dark: 0xA3B86C), onAction: Pair(light: 0xFFFFFF, dark: 0x272822),
-                         sceneTop: Pair(light: 0xF8F5EA, dark: 0x45463D), sceneBottom: Pair(light: 0xDDD7C2, dark: 0x1D1E19))
         case .gunes:
             ThemePalette(background: Pair(light: 0xEEE8D5, dark: 0x002B36), card: Pair(light: 0xFDF6E3, dark: 0x073642),
                          bar: Pair(light: 0xEEE8D5, dark: 0x03313D), accent: Pair(light: 0x1F6FA8, dark: 0x4CA3E0),
@@ -111,8 +105,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
                                  warning: Pair(light: 0xC2560C, dark: 0xF59E3B), warningFill: 0xF28C26)
         case .klasik:    ItemKit(suitcase: 0x4EC9B0, box: 0x569CD6, bag: 0xC586C0, soft: 0x9DA5B4,
                                  warning: Pair(light: 0xA6600F, dark: 0xD7A05A), warningFill: 0xD7A05A)
-        case .sicakGece: ItemKit(suitcase: 0xA3B86C, box: 0x8CC9D2, bag: 0xD4A373, soft: 0xA59F85,
-                                 warning: Pair(light: 0xC24E1C, dark: 0xF0805E), warningFill: 0xF0805E)
         case .gunes:     ItemKit(suitcase: 0x2AA198, box: 0x268BD2, bag: 0x6C71C4, soft: 0x93A1A1,
                                  warning: Pair(light: 0xCB4B16, dark: 0xCB4B16), warningFill: 0xCB4B16)
         case .morGece:   ItemKit(suitcase: 0xA88CF5, box: 0x8BE9FD, bag: 0xF29BCB, soft: 0x9AA0BF,

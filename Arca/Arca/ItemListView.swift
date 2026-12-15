@@ -116,7 +116,7 @@ struct ItemListView: View {
                         HStack {
                             Text("Eşyalar")
                             Spacer()
-                            Text("\(store.items.count) eşya · \(String(format: "%.0f", store.totalLitre)) L"
+                            Text("\(store.items.count) eşya"
                                  + (store.totalKg > 0 ? String(format: " · %.0f kg", store.totalKg) : ""))
                                 .monospacedDigit()
                                 .fontDesign(.rounded)
@@ -214,6 +214,29 @@ struct ItemListView: View {
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                    // 16.12: doluluk araç kartında (bagajın bilgisi): çubuk + yüzde + litre
+                    if !store.items.isEmpty {
+                        HStack(spacing: 12) {
+                            GeometryReader { g in
+                                ZStack(alignment: .leading) {
+                                    Capsule().fill(Color(.systemGray5))
+                                    Capsule().fill(fillColor)
+                                        .frame(width: g.size.width * min(1, fillRatio))
+                                }
+                            }
+                            .frame(height: 5)
+                            VStack(alignment: .trailing, spacing: 0) {
+                                Text("%\(Int((fillRatio * 100).rounded())) dolu")
+                                    .font(.headline.monospacedDigit())
+                                    .foregroundStyle(fillRatio > 1 ? .red : .primary)
+                                Text(String(format: "%.0f / %.0f L", store.totalLitre, trunkLitre))
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .padding(.top, 6)
+                        .accessibilityElement(children: .combine)
+                    }
                 }
                 Spacer(minLength: 0)
             }
@@ -222,7 +245,9 @@ struct ItemListView: View {
     }
 
     private var vehicleSubtitle: String {
-        let dims = String(format: "%.0f×%.0f×%.0f cm · %.0f L", trunk.W, trunk.D, trunk.H, trunkLitre)
+        let dims = store.items.isEmpty
+            ? String(format: "%.0f×%.0f×%.0f cm · %.0f L", trunk.W, trunk.D, trunk.H, trunkLitre)
+            : String(format: "%.0f×%.0f×%.0f cm", trunk.W, trunk.D, trunk.H)
         if let v = selectedVehicle { return "\(v.kasaAdi) · \(dims)" }
         return dims
     }
@@ -279,29 +304,6 @@ struct ItemListView: View {
 
     private var planBar: some View {
         VStack(spacing: 10) {
-            if !store.items.isEmpty {
-                VStack(spacing: 6) {
-                    HStack {
-                        Text(fillRatio > 1.0 ? "Eşyalar bagajdan büyük - bazıları sığmayabilir"
-                                             : "Eşyalar bagajın %\(Int((fillRatio * 100).rounded())) kadarı")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(fillRatio > 1.0 ? .red : .secondary)
-                        Spacer()
-                        Text(String(format: "%.0f / %.0f L", store.totalLitre, trunkLitre))
-                            .font(.caption.monospacedDigit())
-                            .fontDesign(.rounded)
-                            .foregroundStyle(.secondary)
-                    }
-                    GeometryReader { g in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Color(.systemGray5))
-                            Capsule().fill(fillColor)
-                                .frame(width: g.size.width * min(1, fillRatio))
-                        }
-                    }
-                    .frame(height: 6)
-                }
-            }
             Button {
                 guard !planning else { return }          // hesaplanırken ikinci dokunuş yok sayılır
                 Task { await makePlan() }
