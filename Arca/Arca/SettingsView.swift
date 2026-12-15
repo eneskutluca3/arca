@@ -18,10 +18,8 @@ struct SettingsView: View {
     @AppStorage("customName") private var customName = "Özel bagaj"
     @State private var showTrunkMeasure = false
     @State private var showAdvanced = false
-    @AppStorage(AppTheme.storageKey) private var themeRaw = AppTheme.arca.rawValue
     @AppStorage(AppearanceMode.storageKey) private var appearanceRaw = AppearanceMode.system.rawValue
-    /// Seçilen tema Ayarlar kapanınca uygulanır (açıkken uygulansa ekran baştan kurulup Ayarlar kapanırdı)
-    @State private var pendingTheme = AppTheme.current
+    private var themeStore: ThemeStore { ThemeStore.shared }
 
     private var selectedVehicle: Vehicle? {
         guard trunkPresetId.hasPrefix("vehicle:") else { return nil }
@@ -45,12 +43,12 @@ struct SettingsView: View {
                 Text(th.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer(minLength: 0)
-            if pendingTheme == th {
+            if themeStore.theme == th {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(Brand.accent).font(.title3)
             }
         }
         .contentShape(Rectangle())
-        .accessibilityAddTraits(pendingTheme == th ? .isSelected : [])
+        .accessibilityAddTraits(themeStore.theme == th ? .isSelected : [])
     }
 
     var body: some View {
@@ -59,7 +57,7 @@ struct SettingsView: View {
                 Group {
                 Section {
                     ForEach(AppTheme.allCases) { th in
-                        Button { pendingTheme = th } label: { themeRow(th) }
+                        Button { withAnimation(.easeInOut(duration: 0.25)) { themeStore.theme = th } } label: { themeRow(th) }
                             .buttonStyle(.plain)
                     }
                     Picker("Görünüm", selection: $appearanceRaw) {
@@ -69,9 +67,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Tema")
                 } footer: {
-                    Text(pendingTheme.rawValue == themeRaw
-                         ? "Logo ve eşya renkleri her temada aynı kalır."
-                         : "Seçtiğin tema Ayarlar'ı kapatınca uygulanır.")
+                    Text("Logo ve eşya renkleri her temada aynı kalır.")
                 }
                 .listRowBackground(Brand.card)
 
@@ -190,9 +186,9 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } }
             }
         }
-        .onDisappear {
-            if pendingTheme.rawValue != themeRaw { themeRaw = pendingTheme.rawValue }
-        }
+        // Ayarlar ayrı bir sayfa olarak açıldığı için görünüm modu burada da uygulanır; yoksa sayfa kapanana
+        // kadar eski modda kalıyordu (16.12)
+        .preferredColorScheme((AppearanceMode(rawValue: appearanceRaw) ?? .system).colorScheme)
     }
 
     private func numberRow(_ title: String, _ value: Binding<Double>) -> some View {

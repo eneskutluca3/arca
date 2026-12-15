@@ -31,10 +31,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     static let storageKey = "appTheme"
 
-    /// Seçili tema (Ayarlar'dan; kayıt yoksa Arca)
-    static var current: AppTheme {
-        AppTheme(rawValue: UserDefaults.standard.string(forKey: storageKey) ?? "") ?? .arca
-    }
+    /// Seçili tema. ThemeStore gözlemlenebilir olduğu için renkleri okuyan her ekran tema değişince
+    /// kendiliğinden yeniden çizilir (16.12: Ayarlar açıkken de anında uygulanır).
+    static var current: AppTheme { ThemeStore.shared.theme }
 
     var title: String {
         switch self {
@@ -103,6 +102,17 @@ extension UIColor {
     convenience init(hex: UInt32, alpha: CGFloat = 1) {
         self.init(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
                   blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
+    }
+}
+
+@Observable
+final class ThemeStore {
+    static let shared = ThemeStore()
+    var theme: AppTheme {
+        didSet { UserDefaults.standard.set(theme.rawValue, forKey: AppTheme.storageKey) }
+    }
+    private init() {
+        theme = AppTheme(rawValue: UserDefaults.standard.string(forKey: AppTheme.storageKey) ?? "") ?? .arca
     }
 }
 

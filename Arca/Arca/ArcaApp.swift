@@ -29,7 +29,6 @@ struct RootView: View {
 
     @State private var showSplash = true
     @State private var reveal: CGFloat = 0          // 0: açılış ekranı tam, 1: ana ekran tamamen açıldı
-    @AppStorage(AppTheme.storageKey) private var theme = AppTheme.arca.rawValue                 // 16.12 tema
     @AppStorage(AppearanceMode.storageKey) private var appearance = AppearanceMode.system.rawValue
 
     var body: some View {
@@ -41,8 +40,7 @@ struct RootView: View {
         ZStack {
             // Ana ekran arkada hazır bekler; açılırken çok hafifçe büyüyerek yerine oturur
             ContentView()
-                .tint(Brand.accent)
-                .id(theme)                                    // tema değişince renkler baştan kurulur
+                .tint(Brand.accent)                           // tema renkleri gözlemlenir, değişince anında yenilenir
                 .scaleEffect(0.97 + 0.03 * reveal)
             if showSplash {
                 // Geçiş (15.12): Instagram / WhatsApp tarzı — açılış ekranı hızlıca solar, hafifçe büyür;
