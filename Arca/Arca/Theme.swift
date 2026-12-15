@@ -95,7 +95,10 @@ enum AppTheme: String, CaseIterable, Identifiable {
     /// Ayarlar'daki küçük önizleme için (zemin, kart, vurgu, düğme) — koyu hâlleri
     var swatch: [Color] {
         let p = palette
-        return [p.background, p.card, p.accent, p.action].map { Color(hex: $0.dark) }
+        // görünüme göre açık ya da koyu tonları gösterir (16.12)
+        return [p.background, p.card, p.accent, p.action].map { pair in
+            Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: pair.dark) : UIColor(hex: pair.light) })
+        }
     }
 }
 

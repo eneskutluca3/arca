@@ -31,7 +31,7 @@ struct SettingsView: View {
 
     private func themeRow(_ th: AppTheme) -> some View {
         HStack(spacing: 12) {
-            // koyu hâlinin küçük önizlemesi: zemin, kart, vurgu, düğme
+            // o anki görünümdeki küçük önizleme: zemin, kart, vurgu, düğme
             HStack(spacing: 0) {
                 ForEach(Array(th.swatch.enumerated()), id: \.offset) { _, c in c }
             }
