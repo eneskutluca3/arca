@@ -131,7 +131,7 @@ struct ItemPickerSheet: View {
                 }
                 .buttonStyle(.borderless)
                 .foregroundStyle(Brand.accent)
-                .background(Brand.accent.opacity(0.12), in: Capsule())
+                .background(Color(.tertiarySystemFill), in: Capsule())
             }
         }
     }

@@ -228,7 +228,7 @@ struct ItemListView: View {
                             VStack(alignment: .trailing, spacing: 0) {
                                 Text("%\(Int((fillRatio * 100).rounded())) dolu")
                                     .font(.headline.monospacedDigit())
-                                    .foregroundStyle(fillRatio > 1 ? .red : .primary)
+                                    .foregroundStyle(fillRatio > 1 ? Brand.warning : .primary)
                                 Text(String(format: "%.0f / %.0f L", store.totalLitre, trunkLitre))
                                     .font(.caption.monospacedDigit())
                                     .foregroundStyle(.secondary)
@@ -297,7 +297,6 @@ struct ItemListView: View {
     // MARK: - Alttaki sabit plan çubuğu
 
     private var fillColor: Color {
-        if fillRatio > 1.0 { return .red }
         if fillRatio > 0.85 { return Brand.warning }  // dikkat: temanın uyarı rengi; sığmıyor: kırmızı
         return AppTheme.current == .arca ? Brand.green : Brand.greenDeep
     }

@@ -253,7 +253,7 @@ struct PlanView: View {
                     if !plan.unplaced.isEmpty {
                         Text("\(plan.unplaced.count) eşya sığmadı")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(.red)
+                            .foregroundStyle(Brand.warning)
                     }
                     if let c = plan.computeMs {
                         // Kullanıcıya yalnız hesaplama süresi (H2 ölçütü); ağ dahil toplam süre deney betiklerinde ölçülür
@@ -616,49 +616,47 @@ struct PlanView: View {
 
     // MARK: - Öneri kartı (H6)
 
+    /// Sığmayan eşya (16.12 sadeleştirme): kırmızı zemin ve üçgen ikon yerine sade kart; temanın uyarı rengi
     private func suggestionCard(name: String, suggestion: PlanSuggestion?, itemId: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Label("\(name) bagaja sığmadı", systemImage: "exclamationmark.triangle.fill")
-                    .font(.subheadline.bold())
-                    .foregroundStyle(.red)
+                Text("\(name) sığmadı")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Brand.warning)
                 Spacer(minLength: 6)
                 if canReplan, let id = itemId, guidance[id]?.mustFit != true {
-                    Button {
-                        mustFit(id, name)
-                    } label: {
-                        Label("Bu bagajda olmalı", systemImage: "pin.fill")
-                            .font(.caption.weight(.semibold))
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
-                    .tint(Brand.greenDeep)
-                    .foregroundStyle(Brand.onAction)
-                    .disabled(replanning)
+                    Button("Bu bagajda olmalı") { mustFit(id, name) }
+                        .font(.caption.weight(.semibold))
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .disabled(replanning)
                 }
             }
             if let place = suggestion?.cabinPlace {
-                Label("Kabinde: \(place)", systemImage: "car.side")
+                Text("Kabinde yeri var: \(place)")
                     .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             if let removals = suggestion?.removals, !removals.isEmpty {
-                Text("Bagaja almak için şunlardan birini çıkarın:")
+                Text("Sığması için şunlardan birini çıkarabilirsin:")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 ForEach(removals, id: \.self) { r in
                     let cabin = r.removedCabinPlace.compactMap { $0 }
-                    Text("• " + r.removeNames.joined(separator: " + ")
+                    Text(r.removeNames.joined(separator: " + ")
                          + String(format: " (%.0f L)", r.removedVolumeL)
-                         + (cabin.isEmpty ? "" : " → " + cabin.joined(separator: ", ")))
+                         + (cabin.isEmpty ? "" : ", kabinde: " + cabin.joined(separator: ", ")))
                         .font(.caption)
                 }
             } else if suggestion?.cabinPlace == nil {
-                Text("Öneri bulunamadı.").font(.caption).foregroundStyle(.secondary)
+                Text("Bagajda bunun için yer kalmadı. Kabine almayı ya da başka bir eşyayı çıkarmayı deneyebilirsin.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
-        .padding(10)
+        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+        .background(Brand.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 

@@ -135,26 +135,22 @@ struct LoadingModeView: View {
 
     private var finishCard: some View {
         VStack(spacing: 10) {
-            Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 48))
-                .foregroundStyle(Brand.success)
-            Text("Yükleme tamamlandı")
-                .font(.system(size: 28, weight: .bold, design: .rounded))
+            Text("Yükleme bitti")
+                .font(.title2.weight(.bold))
             Text(String(format: "%d eşya yerleşti · bagaj %%%.0f dolu", total, plan.volumeUtilization * 100))
                 .font(.headline)
                 .foregroundStyle(.secondary)
             if !plan.unplaced.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Bagaja sığmayanlar").font(.subheadline.bold())
+                    Text("Bagaja sığmayanlar").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.warning)
                     ForEach(plan.unplaced, id: \.self) { name in
                         let place = plan.suggestions.first { $0.itemName == name }?.cabinPlace
-                        Label(name + (place.map { " → kabinde: \($0)" } ?? ""), systemImage: "car.side")
+                        Text(name + (place.map { ", kabinde: \($0)" } ?? ""))
                             .font(.subheadline)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(10)
-                .background(Brand.warning.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                .padding(.top, 4)
             }
         }
         .padding(16)
@@ -264,17 +260,16 @@ struct LoadingModeView: View {
 struct MarkChips: View {
     let marks: [ItemMark]
     var body: some View {
-        HStack(spacing: 4) {
-            ForEach(marks, id: \.self) { m in
-                Label(m.label, systemImage: m.symbol)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color(red: m.rgb.0, green: m.rgb.1, blue: m.rgb.2), in: Capsule())
-                    .lineLimit(1)
+        // 16.12: renkli kapsül yerine düz yazı; dikkat isteyenler temanın uyarı renginde
+        marks.enumerated().reduce(Text("")) { acc, e in
+            let t = Text((e.offset > 0 ? " · " : "") + e.element.label)
+            switch e.element {
+            case .fragile, .fragileLight, .fragileCareful, .heavy: return acc + t.foregroundColor(Brand.warning)
+            default: return acc + t.foregroundColor(.secondary)
             }
         }
+        .font(.subheadline.weight(.medium))
+        .multilineTextAlignment(.center)
     }
 }
 

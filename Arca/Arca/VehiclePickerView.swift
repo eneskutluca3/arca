@@ -180,8 +180,6 @@ struct VehiclePickerView: View {
         Text(text)
             .font(.caption2.weight(.semibold))
             .foregroundStyle(color)
-            .padding(.horizontal, 6).padding(.vertical, 1)
-            .background(color.opacity(0.12), in: Capsule())
     }
 
     private func row(_ v: Vehicle) -> some View {
