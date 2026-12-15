@@ -50,9 +50,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
         switch self {
         case .arca: "Logodan: lacivert ve su yeşili"
         case .klasik: "Nötr gri ve mavi (VS Code Dark+ esinli)"
-        case .sicakGece: "Sıcak koyu ve fıstık yeşili (Monokai esinli)"
+        case .sicakGece: "Sıcak koyu ve zeytin yeşili (Monokai esinli)"
         case .gunes: "Krem ve petrol mavisi (Solarized esinli)"
-        case .morGece: "Mor tonlar ve neon yeşil (Dracula esinli)"
+        case .morGece: "Lavanta ve pembe tonlar (Dracula esinli)"
         case .gul: "Pudra ve gül pembesi (Rosé Pine esinli)"
         }
     }
@@ -71,8 +71,8 @@ enum AppTheme: String, CaseIterable, Identifiable {
                          sceneTop: Pair(light: 0xF6F6F6, dark: 0x37373D), sceneBottom: Pair(light: 0xDCDCDC, dark: 0x18181A))
         case .sicakGece:
             ThemePalette(background: Pair(light: 0xEFEBDD, dark: 0x272822), card: Pair(light: 0xFAF8F0, dark: 0x3A3B33),
-                         bar: Pair(light: 0xEFEBDD, dark: 0x2F302A), accent: Pair(light: 0x1C7C93, dark: 0x66D9EF),
-                         action: Pair(light: 0x8BC34A, dark: 0xA6E22E), onAction: Pair(light: 0x272822, dark: 0x272822),
+                         bar: Pair(light: 0xEFEBDD, dark: 0x2F302A), accent: Pair(light: 0x2F7F8C, dark: 0x8CC9D2),
+                         action: Pair(light: 0x5A7531, dark: 0xA3B86C), onAction: Pair(light: 0xFFFFFF, dark: 0x272822),
                          sceneTop: Pair(light: 0xF8F5EA, dark: 0x45463D), sceneBottom: Pair(light: 0xDDD7C2, dark: 0x1D1E19))
         case .gunes:
             ThemePalette(background: Pair(light: 0xEEE8D5, dark: 0x002B36), card: Pair(light: 0xFDF6E3, dark: 0x073642),
@@ -81,13 +81,13 @@ enum AppTheme: String, CaseIterable, Identifiable {
                          sceneTop: Pair(light: 0xFDF6E3, dark: 0x0B4452), sceneBottom: Pair(light: 0xE2DBC4, dark: 0x00222B))
         case .morGece:
             ThemePalette(background: Pair(light: 0xE9E6F5, dark: 0x21222C), card: Pair(light: 0xF7F5FD, dark: 0x343746),
-                         bar: Pair(light: 0xE9E6F5, dark: 0x282A36), accent: Pair(light: 0x6E44E0, dark: 0xBD93F9),
-                         action: Pair(light: 0x3DD16B, dark: 0x50FA7B), onAction: Pair(light: 0x1E1F29, dark: 0x1E1F29),
+                         bar: Pair(light: 0xE9E6F5, dark: 0x282A36), accent: Pair(light: 0xA8367A, dark: 0xF29BCB),
+                         action: Pair(light: 0x7354D6, dark: 0xA88CF5), onAction: Pair(light: 0xFFFFFF, dark: 0x1E1F29),
                          sceneTop: Pair(light: 0xF5F3FC, dark: 0x3B3E51), sceneBottom: Pair(light: 0xD9D4EE, dark: 0x1A1B23))
         case .gul:
             ThemePalette(background: Pair(light: 0xF2E4E4, dark: 0x191724), card: Pair(light: 0xFFF7F6, dark: 0x26233A),
-                         bar: Pair(light: 0xF2E4E4, dark: 0x1F1D2E), accent: Pair(light: 0xB4637A, dark: 0xEBBCBA),
-                         action: Pair(light: 0xE88AA4, dark: 0xEB6F92), onAction: Pair(light: 0x2A1E2E, dark: 0x191724),
+                         bar: Pair(light: 0xF2E4E4, dark: 0x1F1D2E), accent: Pair(light: 0xA4506A, dark: 0xEBBCBA),
+                         action: Pair(light: 0xE58FA6, dark: 0xEB6F92), onAction: Pair(light: 0x2A1E2E, dark: 0x191724),
                          sceneTop: Pair(light: 0xFCF3F2, dark: 0x2D2A45), sceneBottom: Pair(light: 0xE6CFD1, dark: 0x13111C))
         }
     }
