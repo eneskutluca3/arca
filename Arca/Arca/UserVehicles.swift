@@ -264,7 +264,7 @@ struct AddVehicleView: View {
                 .listRowBackground(Brand.card)
 
                 if let p = problem, marka.isEmpty == false || genislik != nil {
-                    Section { Label(p, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+                    Section { Label(p, systemImage: "exclamationmark.triangle").foregroundStyle(Brand.warning) }
                     .listRowBackground(Brand.card)
                 }
 
@@ -281,7 +281,7 @@ struct AddVehicleView: View {
                         Label("Herkesle paylaşmak için bagajı kamerayla ölç ya da üreticinin verdiği bagaj hacmini (L) gir.",
                               systemImage: "exclamationmark.triangle")
                             .font(.footnote)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(Brand.warning)
                     }
                 } footer: {
                     Text("Kapalıysa araç yalnız bu telefonda kalır. Açarsan araç, uygulamadaki araç listesine (markasının altına) eklenir; herkes görüp seçebilir. Adın ya da hesabın paylaşılmaz.\n\nYanlış ölçüler herkesi etkilediği için paylaşırken ölçüler kontrol edilir. Araç önce \"Doğrulanmadı\" görünür; aynı araca sahip başka biri onaylayınca \"Doğrulandı\" olur.")

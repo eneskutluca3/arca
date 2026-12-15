@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import UIKit
 
 struct PlannedBox: Identifiable, Codable, Equatable {
     var id: Int { step }
@@ -60,12 +61,16 @@ enum ItemMark: Hashable, CaseIterable {
 
     /// Rozet rengi (r, g, b)
     var rgb: (Double, Double, Double) {
+        // 16.12: dikkat isteyenler (kırılgan, ağır) temanın uyarı rengi; diğerleri temanın sakin "şekil alan" rengi
+        // (Arca'da önceki turuncu ve gri-mavi aynen)
+        let c: UIColor
         switch self {
-        // 15.12: etiketler renkle değil ikonla ayrılır. Dikkat isteyenler (kırılgan, ağır) turuncu;
-        // diğerleri tek sakin gri-mavi — kırmızı (hata), yeşil (başarı) ve mavi (dokunulabilir) ile karışmasın.
-        case .fragile, .fragileLight, .fragileCareful, .heavy: (0.95, 0.55, 0.15)   // dikkat: turuncu
-        case .upright, .soft, .squeezed, .shapeable, .priority, .access: (0.55, 0.64, 0.80)
+        case .fragile, .fragileLight, .fragileCareful, .heavy: c = Brand.warningUI
+        case .upright, .soft, .squeezed, .shapeable, .priority, .access: c = Brand.kitSoftUI
         }
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        c.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return (Double(r), Double(g), Double(b))
     }
 
     var short: String {

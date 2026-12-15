@@ -257,7 +257,7 @@ struct TrunkMeasureView: View {
             }
             ForEach(Geometry.trunkWarnings(r), id: \.self) { w in
                 Label(w, systemImage: "exclamationmark.triangle")
-                    .font(.caption).foregroundStyle(.orange)
+                    .font(.caption).foregroundStyle(Brand.warning)
             }
             Button {
                 onComplete(r)

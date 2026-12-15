@@ -30,6 +30,19 @@ enum Brand {
     /// Sırt/spor çantası: yeşil bavullarla karışmasın diye lila
     static let lilac = Color(red: 156 / 255, green: 123 / 255, blue: 247 / 255)
 
+    /// Seçili temanın eşya renkleri (16.12)
+    static var kitSuitcase: Color { Color(hex: AppTheme.current.kit.suitcase) }
+    static var kitBox: Color { Color(hex: AppTheme.current.kit.box) }
+    static var kitBag: Color { Color(hex: AppTheme.current.kit.bag) }
+    static var kitSoft: Color { Color(hex: AppTheme.current.kit.soft) }
+    static var kitSuitcaseUI: UIColor { UIColor(hex: AppTheme.current.kit.suitcase) }
+    static var kitBoxUI: UIColor { UIColor(hex: AppTheme.current.kit.box) }
+    static var kitBagUI: UIColor { UIColor(hex: AppTheme.current.kit.bag) }
+    static var kitSoftUI: UIColor { UIColor(hex: AppTheme.current.kit.soft) }
+    /// Uyarı (dikkat) rengi: temanın kendi turuncusu; hata hâlâ kırmızı
+    static var warning: Color { let w = AppTheme.current.kit.warning; return dyn(w.light, w.dark) }
+    static var warningUI: UIColor { UIColor(hex: AppTheme.current.kit.warningFill) }
+
     /// Seçili temanın açık/koyu renk çifti
     private static func t(_ k: KeyPath<ThemePalette, Pair>, alpha: CGFloat = 1) -> Color {
         let p = AppTheme.current.palette[keyPath: k]

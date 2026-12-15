@@ -58,10 +58,24 @@ enum TrunkSceneBuilder {
             if tone >= 0 { return UIColor(red: r + (1 - r) * tone, green: g + (1 - g) * tone, blue: bl + (1 - bl) * tone, alpha: 1) }
             return shade(c, -tone)
         }
-        switch ItemKind.from(name: b.name) {
-        case .suitcase: return adjust(Brand.greenUI)
-        case .backpack, .duffel: return adjust(Brand.lilacUI)
-        default: return palette[(b.step - 1) % palette.count]
+        let kind = ItemKind.from(name: b.name)
+        // Arca teması: önceki renkler aynen (yerleştirme ekranı değişmedi)
+        if AppTheme.current == .arca {
+            switch kind {
+            case .suitcase: return adjust(Brand.greenUI)
+            case .backpack, .duffel: return adjust(Brand.lilacUI)
+            default: return palette[(b.step - 1) % palette.count]
+            }
+        }
+        // Diğer temalar (16.12): yalnız temanın 4 eşya rengi, tonlarıyla
+        switch kind {
+        case .suitcase: return adjust(Brand.kitSuitcaseUI)
+        case .box: return adjust(Brand.kitBoxUI)
+        case .backpack, .duffel, .laptopBag: return adjust(Brand.kitBagUI)
+        case .plasticBag, .bag: return adjust(Brand.kitSoftUI)
+        case .generic:
+            let k = [Brand.kitBoxUI, Brand.kitSuitcaseUI, Brand.kitBagUI, Brand.kitSoftUI]
+            return adjust(k[(b.step - 1) % k.count])
         }
     }
 

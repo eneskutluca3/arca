@@ -154,7 +154,7 @@ struct LoadingModeView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
-                .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                .background(Brand.warning.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
             }
         }
         .padding(16)

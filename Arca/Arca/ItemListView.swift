@@ -292,8 +292,8 @@ struct ItemListView: View {
 
     private var fillColor: Color {
         if fillRatio > 1.0 { return .red }
-        if fillRatio > 0.85 { return .orange }      // dikkat: turuncu; sığmıyor: kırmızı
-        return Brand.green
+        if fillRatio > 0.85 { return Brand.warning }  // dikkat: temanın uyarı rengi; sığmıyor: kırmızı
+        return AppTheme.current == .arca ? Brand.green : Brand.greenDeep
     }
 
     private var planBar: some View {
@@ -503,11 +503,11 @@ struct ItemListView: View {
 
     private static func iconColor(for kind: ItemKind) -> Color {
         switch kind {
-        case .suitcase: Brand.green                  // logodaki gibi: bavul yeşil, koli açık mavi
-        case .box: Brand.sky
-        case .backpack, .duffel: Brand.lilac
-        case .laptopBag: Brand.lilac                 // tüm çantalar lila
-        case .plasticBag, .bag: Color(red: 0.55, green: 0.64, blue: 0.80)   // sakin gri-mavi (turuncu uyarıya ayrıldı)
+        // 16.12: temanın 4 renklik takımından (Arca'da: bavul yeşil, koli mavi, çanta lila, poşet gri-mavi)
+        case .suitcase: Brand.kitSuitcase
+        case .box: Brand.kitBox
+        case .backpack, .duffel, .laptopBag: Brand.kitBag
+        case .plasticBag, .bag: Brand.kitSoft
         case .generic: Color(.systemGray)
         }
     }

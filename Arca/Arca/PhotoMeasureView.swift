@@ -159,7 +159,7 @@ struct PhotoMeasureView: View {
                 if let err = r.aspectError, err > 0.10 {
                     Label(String(format: "Kâğıt oranı A4'ten %%%.0f sapıyor - kâğıt köşelerini kontrol edin.", err * 100),
                           systemImage: "exclamationmark.triangle")
-                        .font(.caption).foregroundStyle(.orange)
+                        .font(.caption).foregroundStyle(Brand.warning)
                 }
                 if photo.camera == nil {
                     Text("Fotoğrafta kamera bilgisi yok; kâğıt yönü tahmin edildi. Sonuç tuhafsa 'Kâğıt yönünü çevir'.")
@@ -168,7 +168,7 @@ struct PhotoMeasureView: View {
             }
         } else if stage == "result" {
             Label("Köşeler bir dörtgen oluşturmuyor; noktaları düzeltin.", systemImage: "exclamationmark.triangle")
-                .font(.caption).foregroundStyle(.orange)
+                .font(.caption).foregroundStyle(Brand.warning)
         }
         HStack {
             Button("Geri al") {

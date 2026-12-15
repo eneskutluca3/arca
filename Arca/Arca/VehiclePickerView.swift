@@ -71,7 +71,7 @@ struct VehiclePickerView: View {
             if let err = db.loadError {
                 Section {
                     Label(err, systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Brand.warning)
                 }
                 .listRowBackground(Brand.card)
             }
@@ -196,7 +196,7 @@ struct VehiclePickerView: View {
                         if community.isVerified(v.id) {
                             badge("Doğrulandı", Brand.success)
                         } else {
-                            badge("Doğrulanmadı", .orange)
+                            badge("Doğrulanmadı", Brand.warning)
                         }
                     }
                 }
