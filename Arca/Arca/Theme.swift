@@ -99,18 +99,21 @@ enum AppTheme: String, CaseIterable, Identifiable {
     /// Eşya renk takımı (16.12): valiz, koli, çanta, şekil alan + tek uyarı rengi. Liste ikonları, rozetler,
     /// uyarılar ve 3B sahnedeki eşyalar bu takımdan boyanır; tema başına 5 renkten fazlası yok.
     /// Arca'nın takımı uygulamanın önceki renkleriyle birebir aynı (yerleştirme ekranı değişmesin diye).
+    // 16.12: uyarı rengi temanın kendi paletinden: Arca turuncu (logodaki stop lambaları), Klasik VS Code
+    // uyarı sarısı, Güneş Solarized eflatunu, Mor gece Dracula sarısı, Gül Rosé Pine altını.
+    // Yazı olarak kullanılan tonların kart üstünde kontrastı ≥ 4,5 (Güneş koyu 5,0).
     var kit: ItemKit {
         switch self {
         case .arca:      ItemKit(suitcase: 0x5FC59F, box: 0x629BF0, bag: 0x9C7BF7, soft: 0x8CA3CC,
-                                 warning: Pair(light: 0xC2560C, dark: 0xF59E3B), warningFill: 0xF28C26)
+                                 warning: Pair(light: 0xAD4A08, dark: 0xF59E3B), warningFill: 0xF28C26)
         case .klasik:    ItemKit(suitcase: 0x4EC9B0, box: 0x569CD6, bag: 0xC586C0, soft: 0x9DA5B4,
-                                 warning: Pair(light: 0xA6600F, dark: 0xD7A05A), warningFill: 0xD7A05A)
+                                 warning: Pair(light: 0x8A6A00, dark: 0xCCA700), warningFill: 0xCCA700)
         case .gunes:     ItemKit(suitcase: 0x2AA198, box: 0x268BD2, bag: 0x6C71C4, soft: 0x93A1A1,
-                                 warning: Pair(light: 0xCB4B16, dark: 0xCB4B16), warningFill: 0xCB4B16)
+                                 warning: Pair(light: 0xB52D6E, dark: 0xF07AB5), warningFill: 0xD33682)
         case .morGece:   ItemKit(suitcase: 0xA88CF5, box: 0x8BE9FD, bag: 0xF29BCB, soft: 0x9AA0BF,
-                                 warning: Pair(light: 0xC2621A, dark: 0xFFB86C), warningFill: 0xFFB86C)
+                                 warning: Pair(light: 0x7A6A00, dark: 0xF1FA8C), warningFill: 0xE6EE7A)
         case .gul:       ItemKit(suitcase: 0xD7827E, box: 0x56949F, bag: 0x907AA9, soft: 0x9893A5,
-                                 warning: Pair(light: 0xB7791F, dark: 0xF6C177), warningFill: 0xEA9D34)
+                                 warning: Pair(light: 0x8F5E17, dark: 0xF6C177), warningFill: 0xEA9D34)
         }
     }
 
