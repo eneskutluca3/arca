@@ -71,3 +71,4 @@ __pycache__/
 .pytest_cache/
 data/community_vehicles.json
 data/son_plan_istegi.json
+_to_delete/
