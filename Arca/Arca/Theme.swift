@@ -1,0 +1,128 @@
+//
+//  Theme.swift
+//  Arca
+//
+//  Tema seçimi (16.12, Enes'in isteği; VS Code'un renk temalarından esinlenildi). Tema yalnız arayüz
+//  renklerini değiştirir: zemin, kartlar, vurgu, ana eylem düğmesi ve 3B sahnenin arka planı. Logo, açılış
+//  ekranı ve eşya renkleri (bavul yeşil, koli mavi…) her temada aynı kalır; uyarı (turuncu) ve hata (kırmızı)
+//  renkleri de değişmez. Her temanın açık ve koyu hâli vardır.
+//
+
+import SwiftUI
+import UIKit
+
+/// (açık mod, koyu mod) renk çifti, 0xRRGGBB
+struct Pair { let light: UInt32; let dark: UInt32 }
+
+struct ThemePalette {
+    let background: Pair
+    let card: Pair
+    let bar: Pair
+    let accent: Pair        // dokunulabilir öğeler, bağlantılar
+    let action: Pair        // ana eylem düğmesi
+    let onAction: Pair      // ana düğmenin yazısı
+    let sceneTop: Pair      // 3B sahne arka planı (üst → alt)
+    let sceneBottom: Pair
+}
+
+enum AppTheme: String, CaseIterable, Identifiable {
+    case arca, klasik, sicakGece, gunes, morGece
+
+    var id: String { rawValue }
+    static let storageKey = "appTheme"
+
+    /// Seçili tema (Ayarlar'dan; kayıt yoksa Arca)
+    static var current: AppTheme {
+        AppTheme(rawValue: UserDefaults.standard.string(forKey: storageKey) ?? "") ?? .arca
+    }
+
+    var title: String {
+        switch self {
+        case .arca: "Arca"
+        case .klasik: "Klasik"
+        case .sicakGece: "Sıcak gece"
+        case .gunes: "Güneş"
+        case .morGece: "Mor gece"
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .arca: "Logodan: lacivert ve su yeşili"
+        case .klasik: "Nötr gri ve mavi (VS Code Dark+ esinli)"
+        case .sicakGece: "Sıcak koyu ve fıstık yeşili (Monokai esinli)"
+        case .gunes: "Krem ve petrol mavisi (Solarized esinli)"
+        case .morGece: "Mor tonlar ve neon yeşil (Dracula esinli)"
+        }
+    }
+
+    var palette: ThemePalette {
+        switch self {
+        case .arca:
+            ThemePalette(background: Pair(light: 0xD2E0F5, dark: 0x030B26), card: Pair(light: 0xE6EEFB, dark: 0x0C1A45),
+                         bar: Pair(light: 0xD2E0F5, dark: 0x0A1638), accent: Pair(light: 0x2B67DB, dark: 0x3F82EE),
+                         action: Pair(light: 0x5FC59F, dark: 0x36A27E), onAction: Pair(light: 0x0B1A45, dark: 0xFFFFFF),
+                         sceneTop: Pair(light: 0xEAF1FC, dark: 0x13245A), sceneBottom: Pair(light: 0xC8D8F1, dark: 0x050E2E))
+        case .klasik:
+            ThemePalette(background: Pair(light: 0xEDEDED, dark: 0x1E1E1E), card: Pair(light: 0xFAFAFA, dark: 0x2A2A2C),
+                         bar: Pair(light: 0xEDEDED, dark: 0x252526), accent: Pair(light: 0x005FB8, dark: 0x3794FF),
+                         action: Pair(light: 0x007ACC, dark: 0x0E639C), onAction: Pair(light: 0xFFFFFF, dark: 0xFFFFFF),
+                         sceneTop: Pair(light: 0xF6F6F6, dark: 0x37373D), sceneBottom: Pair(light: 0xDCDCDC, dark: 0x18181A))
+        case .sicakGece:
+            ThemePalette(background: Pair(light: 0xEFEBDD, dark: 0x272822), card: Pair(light: 0xFAF8F0, dark: 0x3A3B33),
+                         bar: Pair(light: 0xEFEBDD, dark: 0x2F302A), accent: Pair(light: 0x1C7C93, dark: 0x66D9EF),
+                         action: Pair(light: 0x8BC34A, dark: 0xA6E22E), onAction: Pair(light: 0x272822, dark: 0x272822),
+                         sceneTop: Pair(light: 0xF8F5EA, dark: 0x45463D), sceneBottom: Pair(light: 0xDDD7C2, dark: 0x1D1E19))
+        case .gunes:
+            ThemePalette(background: Pair(light: 0xEEE8D5, dark: 0x002B36), card: Pair(light: 0xFDF6E3, dark: 0x073642),
+                         bar: Pair(light: 0xEEE8D5, dark: 0x03313D), accent: Pair(light: 0x1F6FA8, dark: 0x4CA3E0),
+                         action: Pair(light: 0x2AA198, dark: 0x2AA198), onAction: Pair(light: 0x002B36, dark: 0x002B36),
+                         sceneTop: Pair(light: 0xFDF6E3, dark: 0x0B4452), sceneBottom: Pair(light: 0xE2DBC4, dark: 0x00222B))
+        case .morGece:
+            ThemePalette(background: Pair(light: 0xE9E6F5, dark: 0x21222C), card: Pair(light: 0xF7F5FD, dark: 0x343746),
+                         bar: Pair(light: 0xE9E6F5, dark: 0x282A36), accent: Pair(light: 0x6E44E0, dark: 0xBD93F9),
+                         action: Pair(light: 0x3DD16B, dark: 0x50FA7B), onAction: Pair(light: 0x1E1F29, dark: 0x1E1F29),
+                         sceneTop: Pair(light: 0xF5F3FC, dark: 0x3B3E51), sceneBottom: Pair(light: 0xD9D4EE, dark: 0x1A1B23))
+        }
+    }
+
+    /// Ayarlar'daki küçük önizleme için (zemin, kart, vurgu, düğme) — koyu hâlleri
+    var swatch: [Color] {
+        let p = palette
+        return [p.background, p.card, p.accent, p.action].map { Color(hex: $0.dark) }
+    }
+}
+
+extension Color {
+    init(hex: UInt32, alpha: CGFloat = 1) {
+        self.init(UIColor(hex: hex, alpha: alpha))
+    }
+}
+
+extension UIColor {
+    convenience init(hex: UInt32, alpha: CGFloat = 1) {
+        self.init(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                  blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
+    }
+}
+
+/// Görünüm modu: telefonun ayarına uy, hep açık ya da hep koyu
+enum AppearanceMode: String, CaseIterable, Identifiable {
+    case system, light, dark
+    var id: String { rawValue }
+    static let storageKey = "appearanceMode"
+    var title: String {
+        switch self {
+        case .system: "Telefona göre"
+        case .light: "Açık"
+        case .dark: "Koyu"
+        }
+    }
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+}

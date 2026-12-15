@@ -111,6 +111,16 @@ struct PackItem: Identifiable, Codable, Equatable {
 
     /// Hacim (litre): cm³ / 1000
     var hacimLitre: Double { en * boy * yukseklik / 1000 }
+
+    /// Aynı eşya mı? (16.12: listede "×2" diye tek satırda gösterilir) — ad, ölçüler (±0,5 cm), ağırlık ve
+    /// tüm işaretler aynıysa aynı eşyadır. Kimlik ve eklenme zamanı sayılmaz.
+    var groupKey: String {
+        func r(_ v: Double) -> Int { Int((v * 2).rounded()) }
+        return [name.lowercased(with: Locale(identifier: "tr_TR")), "\(r(en))", "\(r(boy))", "\(r(yukseklik))",
+                "\(Int((agirlik * 10).rounded()))", "\(kirilgan)", "\(ustYuk.map { "\($0)" } ?? "-")", "\(dikDurmali)",
+                "\(oncelikli)", "\(yumusak ?? false)", "\(erisim ?? false)", "\(sekilAlir.map { "\($0)" } ?? "-")"]
+            .joined(separator: "|")
+    }
 }
 
 /// Eşya listesini tutar ve telefonda JSON dosyası olarak saklar.
@@ -163,6 +173,51 @@ final class ItemStore {
     }
 
     func delete(at offsets: IndexSet) { items.remove(atOffsets: offsets); save() }
+
+    /// Aynı eşyalar bir arada (ilk eklenme sırasıyla) — listede tek satır, "×n"
+    var groups: [[PackItem]] {
+        var order: [String] = [], byKey: [String: [PackItem]] = [:]
+        for it in items {
+            let k = it.groupKey
+            if byKey[k] == nil { order.append(k) }
+            byKey[k, default: []].append(it)
+        }
+        return order.compactMap { byKey[$0] }
+    }
+
+    /// Aynı eşyadan bir tane daha ekler
+    func duplicate(_ item: PackItem) {
+        var it = item
+        it.id = UUID()
+        it.createdAt = Date()
+        items.append(it)
+        save()
+    }
+
+    /// Gruptan bir tane çıkarır (en son ekleneni)
+    func removeOne(of group: [PackItem]) {
+        guard let last = group.last, let i = items.lastIndex(where: { $0.id == last.id }) else { return }
+        items.remove(at: i)
+        save()
+    }
+
+    /// Gruptaki tüm eşyaları siler
+    func removeGroup(_ group: [PackItem]) {
+        let ids = Set(group.map(\.id))
+        items.removeAll { ids.contains($0.id) }
+        save()
+    }
+
+    /// Gruptaki tüm eşyaları düzenlenmiş hâle getirir (kimlikleri ve eklenme zamanları korunur)
+    func updateGroup(_ ids: [UUID], with edited: PackItem) {
+        for (i, it) in items.enumerated() where ids.contains(it.id) {
+            var n = edited
+            n.id = it.id
+            n.createdAt = it.createdAt
+            items[i] = n
+        }
+        save()
+    }
 
     func removeAll() { items.removeAll(); save() }
 

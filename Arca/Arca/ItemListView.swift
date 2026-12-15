@@ -40,6 +40,7 @@ struct ItemListView: View {
         let id = UUID()
         var item: PackItem
         var isNew: Bool
+        var groupIDs: [UUID] = []        // "×n" satırı düzenleniyorsa gruptaki tüm eşyalar
     }
 
     // MARK: - Seçili bagaj
@@ -73,15 +74,36 @@ struct ItemListView: View {
                     .listRowBackground(Brand.card)
                 } else {
                     Section {
-                        ForEach(store.items) { it in
+                        // 16.12: aynı eşyalar tek satırda "×n"; sola kaydır → bir tane sil, sağa kaydır → bir tane daha
+                        ForEach(store.groups, id: \.first!.id) { g in
+                            let it = g[0]
                             Button {
-                                editing = EditTarget(item: it, isNew: false)
+                                editing = EditTarget(item: it, isNew: false, groupIDs: g.map(\.id))
                             } label: {
-                                row(it)
+                                row(it, count: g.count)
                             }
                             .tint(.primary)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) { store.removeOne(of: g) } label: {
+                                    Label(g.count > 1 ? "Birini sil" : "Sil", systemImage: "trash")
+                                }
+                            }
+                            .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                                Button { store.duplicate(it) } label: {
+                                    Label("Bir tane daha", systemImage: "plus.square.on.square")
+                                }
+                                .tint(Brand.accent)
+                            }
+                            .contextMenu {
+                                Button { store.duplicate(it) } label: { Label("Bir tane daha ekle", systemImage: "plus") }
+                                if g.count > 1 {
+                                    Button { store.removeOne(of: g) } label: { Label("Bir tane çıkar", systemImage: "minus") }
+                                }
+                                Button(role: .destructive) { store.removeGroup(g) } label: {
+                                    Label(g.count > 1 ? "Hepsini sil (\(g.count))" : "Sil", systemImage: "trash")
+                                }
+                            }
                         }
-                        .onDelete { store.delete(at: $0) }
                     } header: {
                         HStack {
                             Text("Eşyalar")
@@ -91,7 +113,7 @@ struct ItemListView: View {
                                 .fontDesign(.rounded)
                         }
                     } footer: {
-                        Text("Düzenlemek için dokunun, silmek için sola kaydırın.")
+                        Text("Düzenlemek için dokunun. Sola kaydırınca siler, sağa kaydırınca aynı eşyadan bir tane daha ekler.")
                     }
                     .listRowBackground(Brand.card)
                 }
@@ -154,7 +176,9 @@ struct ItemListView: View {
             }
             .sheet(item: $editing) { target in
                 ItemFormView(item: target.item, isNew: target.isNew) { saved in
-                    if target.isNew { store.add(saved); library.remember(saved) } else { store.update(saved) }
+                    if target.isNew { store.add(saved); library.remember(saved) }
+                    else if target.groupIDs.count > 1 { store.updateGroup(target.groupIDs, with: saved) }
+                    else { store.update(saved) }
                 }
             }
         }
@@ -515,7 +539,7 @@ struct ItemListView: View {
         }
     }
 
-    private func row(_ it: PackItem) -> some View {
+    private func row(_ it: PackItem, count: Int = 1) -> some View {
         let kind = ItemKind.from(name: it.name)
         let tint = Self.iconColor(for: kind)
         return HStack(spacing: 12) {
@@ -529,6 +553,17 @@ struct ItemListView: View {
                     Text(it.name.isEmpty ? "Adsız eşya" : it.name)
                         .font(.body.weight(.semibold))
                         .lineLimit(1)
+                    if count > 1 {
+                        Text("×\(count)")
+                            .font(.caption.weight(.bold))
+                            .fontDesign(.rounded)
+                            .monospacedDigit()
+                            .foregroundStyle(Brand.accent)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 1)
+                            .background(Brand.accent.opacity(0.15), in: Capsule())
+                            .accessibilityLabel("\(count) adet")
+                    }
                     if it.source.isMeasured {
                         Image(systemName: it.source == .ar ? "camera.viewfinder" : "doc.viewfinder")
                             .font(.caption)

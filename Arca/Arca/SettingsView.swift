@@ -17,6 +17,10 @@ struct SettingsView: View {
     @AppStorage("customArch") private var customArch = 0.0
     @AppStorage("customName") private var customName = "Özel bagaj"
     @State private var showTrunkMeasure = false
+    @AppStorage(AppTheme.storageKey) private var themeRaw = AppTheme.arca.rawValue
+    @AppStorage(AppearanceMode.storageKey) private var appearanceRaw = AppearanceMode.system.rawValue
+    /// Seçilen tema Ayarlar kapanınca uygulanır (açıkken uygulansa ekran baştan kurulup Ayarlar kapanırdı)
+    @State private var pendingTheme = AppTheme.current
 
     private var selectedVehicle: Vehicle? {
         guard trunkPresetId.hasPrefix("vehicle:") else { return nil }
@@ -26,10 +30,49 @@ struct SettingsView: View {
     @State private var testState: TestState = .idle
     enum TestState: Equatable { case idle, testing, ok, failed(String) }
 
+    private func themeRow(_ th: AppTheme) -> some View {
+        HStack(spacing: 12) {
+            // koyu hâlinin küçük önizlemesi: zemin, kart, vurgu, düğme
+            HStack(spacing: 0) {
+                ForEach(Array(th.swatch.enumerated()), id: \.offset) { _, c in c }
+            }
+            .frame(width: 64, height: 30)
+            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(.secondary.opacity(0.3)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(th.title).font(.body.weight(.semibold))
+                Text(th.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            }
+            Spacer(minLength: 0)
+            if pendingTheme == th {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(Brand.accent).font(.title3)
+            }
+        }
+        .contentShape(Rectangle())
+        .accessibilityAddTraits(pendingTheme == th ? .isSelected : [])
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 Group {
+                Section {
+                    ForEach(AppTheme.allCases) { th in
+                        Button { pendingTheme = th } label: { themeRow(th) }
+                            .buttonStyle(.plain)
+                    }
+                    Picker("Görünüm", selection: $appearanceRaw) {
+                        ForEach(AppearanceMode.allCases) { m in Text(m.title).tag(m.rawValue) }
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text("Tema")
+                } footer: {
+                    Text(pendingTheme.rawValue == themeRaw
+                         ? "Logo ve eşya renkleri her temada aynı kalır."
+                         : "Seçtiğin tema Ayarlar'ı kapatınca uygulanır.")
+                }
+                .listRowBackground(Brand.card)
                 Section {
                     TextField(PackService.defaultAddress, text: $serverAddress)
                         .keyboardType(.URL)
@@ -141,6 +184,9 @@ struct SettingsView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } }
             }
+        }
+        .onDisappear {
+            if pendingTheme.rawValue != themeRaw { themeRaw = pendingTheme.rawValue }
         }
     }
 

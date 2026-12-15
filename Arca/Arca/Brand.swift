@@ -19,13 +19,22 @@ enum Brand {
     /// açık modda bu açık yeşil + lacivert yazı, koyu modda #36A27E + beyaz yazı. Eski not: beyaz yazının
     /// okunduğu tonu (#36A27E; kalın yazıda kontrast 3,2:1) — ana eylem düğmesi
     static let green = Color(red: 95 / 255, green: 197 / 255, blue: 159 / 255)
-    static let greenDeep = dyn(0x5FC59F, 0x36A27E)
-    /// Ana eylem düğmesinin yazı rengi: açık modda lacivert (açık yeşilde net okunur), koyu modda beyaz
-    static let onAction = dyn(0x0B1A45, 0xFFFFFF)
+    /// Ana eylem düğmesi ve yazısı (16.12: seçili temadan; Arca temasında açıkta açık yeşil + lacivert yazı,
+    /// koyuda #36A27E + beyaz yazı). Ad geriye uyum için "greenDeep" kaldı.
+    static var greenDeep: Color { t(\.action) }
+    static var onAction: Color { t(\.onAction) }
+    /// Dokunulabilir öğeler (seçili temanın vurgu rengi)
+    static var accent: Color { t(\.accent) }
     /// "Tamam / sığdı / hazır" anlamındaki yazı ve işaretler: açıkta koyu (okunur), koyuda logodaki yeşil
     static let success = dyn(0x1F8A66, 0x5FC59F)
     /// Sırt/spor çantası: yeşil bavullarla karışmasın diye lila
     static let lilac = Color(red: 156 / 255, green: 123 / 255, blue: 247 / 255)
+
+    /// Seçili temanın açık/koyu renk çifti
+    private static func t(_ k: KeyPath<ThemePalette, Pair>, alpha: CGFloat = 1) -> Color {
+        let p = AppTheme.current.palette[keyPath: k]
+        return dyn(p.light, p.dark, alpha: alpha)
+    }
 
     /// Uyarlanır renk: açık / koyu mod
     private static func dyn(_ light: UInt32, _ dark: UInt32, alpha: CGFloat = 1) -> Color {
@@ -37,15 +46,15 @@ enum Brand {
     }
 
     /// Ekran zemini (düz renk gereken yerler): açıkta açık mavi, koyuda açılış ekranındaki gibi lacivert-siyah
-    static let background = dyn(0xD2E0F5, 0x030B26)
+    static var background: Color { t(\.background) }
     /// Kartlar / liste satırları: açıkta buz mavisi (zeminden açık, yazı net okunur), koyuda lacivert
-    static let card = dyn(0xE6EEFB, 0x0C1A45)
+    static var card: Color { t(\.card) }
     /// Alttaki sabit çubuklar (plan düğmesi vb.) için buzlu camın üstüne hafif marka tonu
-    static let barTint = dyn(0xD2E0F5, 0x0A1638, alpha: 0.75)
+    static var barTint: Color { t(\.bar, alpha: 0.75) }
 
     /// 3B bagaj sahnesinin arka planı: açıkta açık mavi, koyuda lacivert (başlık her iki modda okunur)
-    static let sceneTop = dyn(0xEAF1FC, 0x13245A)
-    static let sceneBottom = dyn(0xC8D8F1, 0x050E2E)
+    static var sceneTop: Color { t(\.sceneTop) }
+    static var sceneBottom: Color { t(\.sceneBottom) }
     static var sceneBackground: LinearGradient {
         LinearGradient(colors: [sceneTop, sceneBottom], startPoint: .top, endPoint: .bottom)
     }
@@ -53,7 +62,7 @@ enum Brand {
     static let skyUI = UIColor(red: 98 / 255, green: 155 / 255, blue: 240 / 255, alpha: 1)
     static let greenUI = UIColor(red: 95 / 255, green: 197 / 255, blue: 159 / 255, alpha: 1)
     static let lilacUI = UIColor(red: 156 / 255, green: 123 / 255, blue: 247 / 255, alpha: 1)
-    static let accentUI = UIColor(red: 43 / 255, green: 103 / 255, blue: 219 / 255, alpha: 1)
+    static var accentUI: UIColor { UIColor(hex: AppTheme.current.palette.accent.light) }
 }
 
 /// Ekran zemini — düz renk, koyu moddaki gibi 3 renkli düzen (15.12):

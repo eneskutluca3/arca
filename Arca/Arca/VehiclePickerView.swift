@@ -57,7 +57,7 @@ struct VehiclePickerView: View {
                         } label: {
                             Label("Düzenle", systemImage: "pencil")
                         }
-                        .tint(.accentColor)
+                        .tint(Brand.accent)
                     }
                 }
             } header: {
@@ -190,7 +190,7 @@ struct VehiclePickerView: View {
                 HStack(spacing: 6) {
                     Text(v.isUserAdded ? v.ad : v.model).font(.body.weight(.medium))
                     if v.isUserAdded {
-                        badge("Benim", .accentColor)
+                        badge("Benim", Brand.accent)
                         if userStore.isShared(v.id) { badge("Paylaşıldı", Brand.success) }
                     } else if v.kaynakTuru == "topluluk" {
                         if community.isVerified(v.id) {

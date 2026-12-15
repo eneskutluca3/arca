@@ -282,7 +282,7 @@ struct PlanView: View {
             // Adım kaydırıcısı: sürükleyerek istenen adıma gidilir
             if total > 0 {
                 Slider(value: stepValue, in: 0...Double(total), step: 1)
-                    .tint(.accentColor)
+                    .tint(Brand.accent)
                     .accessibilityLabel("Yükleme adımı")
 
                 controls

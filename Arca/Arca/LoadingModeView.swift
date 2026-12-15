@@ -95,7 +95,7 @@ struct LoadingModeView: View {
             }
             .foregroundStyle(.primary)
             ProgressView(value: Double(min(current - 1, total)), total: Double(max(total, 1)))
-                .tint(done ? Brand.success : .accentColor)
+                .tint(done ? Brand.success : Brand.accent)
                 .animation(.easeInOut(duration: 0.3), value: current)
         }
         .padding(.top, 8)
