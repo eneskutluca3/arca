@@ -240,26 +240,33 @@ struct PlanView: View {
     // MARK: - Alt panel
 
     private var stepPanel: some View {
+        // 16.12 sadeleştirme: sonuç (doluluk, yerleşen/sığmayan, süre) en üstte tek satırda; ardından adım
+        // bilgisi, kaydırıcı ve oynatma; alternatifler ve sığmayanlar en altta. 3B sahneye dokunulmadı.
         VStack(spacing: 12) {
-            if options.count > 1 {
-                Picker("Plan", selection: $selected) {
-                    ForEach(options.indices, id: \.self) { i in
-                        Text(options[i].label ?? "Plan \(i + 1)").tag(i)
+            HStack(alignment: .center, spacing: 12) {
+                fillRing
+                Spacer(minLength: 8)
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(plan.unplaced.isEmpty ? "\(total) eşya yerleşti" : "\(total)/\(total + plan.unplaced.count) yerleşti")
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                    if !plan.unplaced.isEmpty {
+                        Text("\(plan.unplaced.count) eşya sığmadı")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.red)
+                    }
+                    if let c = plan.computeMs {
+                        // Kullanıcıya yalnız hesaplama süresi (H2 ölçütü); ağ dahil toplam süre deney betiklerinde ölçülür
+                        Text(String(format: "%.1f sn'de hesaplandı", c / 1000).replacingOccurrences(of: ".", with: ","))
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(.secondary)
                     }
                 }
-                .pickerStyle(.segmented)
-                .accessibilityLabel("Alternatif yerleşimler")
-            } else if canReplan && total > 0 {
-                Button {
-                    Task { await fetchAlternatives() }
-                } label: {
-                    Label("Başka yerleşim göster", systemImage: "square.stack.3d.up")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .disabled(replanning)
+                .accessibilityElement(children: .combine)
             }
+
+            Divider()
+
             // Adım bilgisi
             Group {
                 if step == 0 {
@@ -267,9 +274,9 @@ struct PlanView: View {
                         .font(.headline)
                 } else {
                     let b = plan.boxes[step - 1]
-                    VStack(spacing: 4) {
+                    VStack(spacing: 3) {
                         Text("\(step). \(b.name)").font(.headline)
-                        if !b.marks.isEmpty { MarkChips(marks: b.marks) }
+                        if !b.marks.isEmpty { marksText(b.marks).font(.caption.weight(.medium)) }
                         Text(plan.placementText(b))
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -288,24 +295,24 @@ struct PlanView: View {
                 controls
             }
 
-            HStack(spacing: 12) {
-                fillRing
-                Spacer()
-                Label(plan.unplaced.isEmpty ? "\(total) yerleşti" : "\(total)/\(total + plan.unplaced.count) yerleşti",
-                      systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(Brand.success)
-                if !plan.unplaced.isEmpty {
-                    Label("\(plan.unplaced.count) sığmadı", systemImage: "xmark.circle.fill")
-                        .foregroundStyle(.red)
+            if options.count > 1 {
+                Picker("Plan", selection: $selected) {
+                    ForEach(options.indices, id: \.self) { i in
+                        Text(options[i].label ?? "Plan \(i + 1)").tag(i)
+                    }
                 }
-            }
-            .font(.subheadline)
-
-            if let c = plan.computeMs {
-                // Kullanıcıya yalnız hesaplama süresi (H2 ölçütü); ağ dahil toplam süre deney betiklerinde ölçülür
-                Text(String(format: "%.1f sn'de hesaplandı", c / 1000).replacingOccurrences(of: ".", with: ","))
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                .pickerStyle(.segmented)
+                .accessibilityLabel("Alternatif yerleşimler")
+            } else if canReplan && total > 0 {
+                Button {
+                    Task { await fetchAlternatives() }
+                } label: {
+                    Text("Başka yerleşim göster")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .disabled(replanning)
             }
 
             if !plan.cabin.isEmpty {
@@ -323,7 +330,7 @@ struct PlanView: View {
                 unplacedCard(0)
                 if plan.unplaced.count > 1 {
                     Button { showUnplaced = true } label: {
-                        Label("Sığmayan \(plan.unplaced.count) eşyanın hepsini gör", systemImage: "list.bullet")
+                        Text("Sığmayan \(plan.unplaced.count) eşyanın hepsini gör")
                             .font(.subheadline.weight(.semibold))
                             .frame(maxWidth: .infinity)
                     }
@@ -333,6 +340,17 @@ struct PlanView: View {
         }
         .padding()
         .brandBar()
+    }
+
+    /// Eşya işaretleri düz yazı (listedeki gibi): dikkat isteyenler temanın uyarı renginde, diğerleri ikincil renkte
+    private func marksText(_ marks: [ItemMark]) -> Text {
+        marks.enumerated().reduce(Text("")) { acc, e in
+            let t = Text((e.offset > 0 ? " · " : "") + e.element.label)
+            switch e.element {
+            case .fragile, .fragileLight, .fragileCareful, .heavy: return acc + t.foregroundColor(Brand.warning)
+            default: return acc + t.foregroundColor(.secondary)
+            }
+        }
     }
 
     /// İmza dokunuş (15.12): doluluk halkası — planın sonucu tek bakışta
