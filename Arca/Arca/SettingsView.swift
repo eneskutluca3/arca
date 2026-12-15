@@ -43,9 +43,12 @@ struct SettingsView: View {
                 Text(th.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer(minLength: 0)
-            if themeStore.theme == th {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(Brand.accent).font(.title3)
-            }
+            // işaret yeri her satırda hep ayrılır: seçince yazı alt satıra kaymaz (16.12)
+            Image(systemName: "checkmark.circle.fill")
+                .font(.title3)
+                .foregroundStyle(Brand.accent)
+                .opacity(themeStore.theme == th ? 1 : 0)
+                .frame(width: 24)
         }
         .contentShape(Rectangle())
         .accessibilityAddTraits(themeStore.theme == th ? .isSelected : [])
