@@ -17,6 +17,7 @@ struct SettingsView: View {
     @AppStorage("customArch") private var customArch = 0.0
     @AppStorage("customName") private var customName = "Özel bagaj"
     @State private var showTrunkMeasure = false
+    @State private var showAdvanced = false
     @AppStorage(AppTheme.storageKey) private var themeRaw = AppTheme.arca.rawValue
     @AppStorage(AppearanceMode.storageKey) private var appearanceRaw = AppearanceMode.system.rawValue
     /// Seçilen tema Ayarlar kapanınca uygulanır (açıkken uygulansa ekran baştan kurulup Ayarlar kapanırdı)
@@ -71,35 +72,6 @@ struct SettingsView: View {
                     Text(pendingTheme.rawValue == themeRaw
                          ? "Logo ve eşya renkleri her temada aynı kalır."
                          : "Seçtiğin tema Ayarlar'ı kapatınca uygulanır.")
-                }
-                .listRowBackground(Brand.card)
-                Section {
-                    TextField(PackService.defaultAddress, text: $serverAddress)
-                        .keyboardType(.URL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    Button {
-                        Task { await testConnection() }
-                    } label: {
-                        HStack {
-                            Text("Bağlantıyı test et")
-                            Spacer()
-                            switch testState {
-                            case .idle: EmptyView()
-                            case .testing: ProgressView()
-                            case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(Brand.success)
-                            case .failed: Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
-                            }
-                        }
-                    }
-                    .disabled(testState == .testing)
-                    if case .failed(let msg) = testState {
-                        Text(msg).font(.caption).foregroundStyle(.red)
-                    }
-                } header: {
-                    Text("Yerleştirme servisi")
-                } footer: {
-                    Text("Boş bırakılırsa \(PackService.defaultAddress) kullanılır. Mac'te run_server.sh çalıştırınca adres ekrana yazılır. iPhone ve Mac aynı Wi-Fi'de olmalı.")
                 }
                 .listRowBackground(Brand.card)
 
@@ -157,6 +129,39 @@ struct SettingsView: View {
                     Text("Bagaj")
                 } footer: {
                     Text("Genişlik olarak davlumbazlar arasındaki en dar ölçü kullanılır; plan bu yüzden gerçekte sığmayan bir yerleşim önermez.")
+                }
+                .listRowBackground(Brand.card)
+                // 16.12: servis adresi teknik bir ayar; kullanıcıyı yormasın diye en altta, kapalı "Gelişmiş" bölümünde
+                Section {
+                    DisclosureGroup("Yerleştirme servisi", isExpanded: $showAdvanced) {
+                        TextField(PackService.defaultAddress, text: $serverAddress)
+                            .keyboardType(.URL)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        Button {
+                            Task { await testConnection() }
+                        } label: {
+                            HStack {
+                                Text("Bağlantıyı test et")
+                                Spacer()
+                                switch testState {
+                                case .idle: EmptyView()
+                                case .testing: ProgressView()
+                                case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(Brand.success)
+                                case .failed: Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
+                                }
+                            }
+                        }
+                        .disabled(testState == .testing)
+                        if case .failed(let msg) = testState {
+                            Text(msg).font(.caption).foregroundStyle(.red)
+                        }
+                        Text("Boş bırakılırsa \(PackService.defaultAddress) kullanılır. iPhone ve Mac aynı Wi-Fi'de olmalı.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("Gelişmiş")
                 }
                 .listRowBackground(Brand.card)
                 }

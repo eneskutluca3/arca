@@ -108,7 +108,8 @@ struct ItemListView: View {
                         HStack {
                             Text("Eşyalar")
                             Spacer()
-                            Text("\(store.items.count) eşya · \(String(format: "%.0f", store.totalLitre)) L")
+                            Text("\(store.items.count) eşya · \(String(format: "%.0f", store.totalLitre)) L"
+                                 + (store.totalKg > 0 ? String(format: " · %.0f kg", store.totalKg) : ""))
                                 .monospacedDigit()
                                 .fontDesign(.rounded)
                         }

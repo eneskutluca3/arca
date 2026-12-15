@@ -291,7 +291,8 @@ struct PlanView: View {
             HStack(spacing: 12) {
                 fillRing
                 Spacer()
-                Label("\(total) yerleşti", systemImage: "checkmark.circle.fill")
+                Label(plan.unplaced.isEmpty ? "\(total) yerleşti" : "\(total)/\(total + plan.unplaced.count) yerleşti",
+                      systemImage: "checkmark.circle.fill")
                     .foregroundStyle(Brand.success)
                 if !plan.unplaced.isEmpty {
                     Label("\(plan.unplaced.count) sığmadı", systemImage: "xmark.circle.fill")
@@ -349,9 +350,17 @@ struct PlanView: View {
                     .monospacedDigit()
             }
             .frame(width: 44, height: 44)
-            Text("dolu")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("dolu")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                // 16.12: kalan yer (yaklaşık; bagajın kutu hacmine göre)
+                Text("≈ \(Int((plan.trunk.W * plan.trunk.D * plan.trunk.H / 1000 * (1 - u)).rounded())) L boş")
+                    .font(.caption)
+                    .fontDesign(.rounded)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Bagaj yüzde \(Int((u * 100).rounded())) dolu")

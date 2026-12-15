@@ -163,6 +163,7 @@ final class ItemStore {
     func remove(id: UUID) { items.removeAll { $0.id == id }; save() }
 
     var totalLitre: Double { items.reduce(0) { $0 + $1.hacimLitre } }
+    var totalKg: Double { items.reduce(0) { $0 + $1.agirlik } }
 
     func add(_ item: PackItem) { items.append(item); save() }
 
