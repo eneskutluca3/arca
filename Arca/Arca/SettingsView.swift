@@ -32,7 +32,8 @@ struct SettingsView: View {
     /// Paint'teki kalem rengi gibi: daireye dokununca tema hemen uygulanır (16.12).
     private var themeDots: some View {
         HStack(spacing: 0) {
-            ForEach(AppTheme.allCases) { th in
+            // çubuktaki sırayla aynı: tona göre (Kum, Orman, Grafit, Lacivert, Pembe)
+            ForEach(AppTheme.allCases.sorted { $0.hue < $1.hue }) { th in
                 let on = themeStore.isPreset && themeStore.theme == th
                 Button {
                     withAnimation(.easeInOut(duration: 0.25)) { themeStore.choose(th) }
