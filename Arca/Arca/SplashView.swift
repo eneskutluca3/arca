@@ -60,11 +60,12 @@ struct SplashView: View {
     @State private var finished = false
 
     // Renkler (tasarım görselinden ölçüldü)
-    private let navy = Color(red: 7 / 255, green: 27 / 255, blue: 85 / 255)           // #071B55
-    private let navyDeep = Color(red: 0 / 255, green: 17 / 255, blue: 84 / 255)       // köşeler
-    private let navyMid = Color(red: 1 / 255, green: 26 / 255, blue: 108 / 255)       // orta
-    private let ambient = Color(red: 20 / 255, green: 72 / 255, blue: 190 / 255)      // ortadaki mavi ışık
-    private let band = Color(red: 2 / 255, green: 36 / 255, blue: 130 / 255)          // köşe desenleri
+    // 16.12: yeni logoya göre gece laciverti ailesi (eski kral mavisi #071B55… aynı dönüşümle sadeleştirildi)
+    private let navy = Color(red: 16 / 255, green: 27 / 255, blue: 48 / 255)          // #101B30
+    private let navyDeep = Color(red: 14 / 255, green: 24 / 255, blue: 45 / 255)      // köşeler #0E182D
+    private let navyMid = Color(red: 18 / 255, green: 31 / 255, blue: 58 / 255)       // orta #121F3A
+    private let ambient = Color(red: 39 / 255, green: 62 / 255, blue: 111 / 255)      // ortadaki ışık #273E6F
+    private let band = Color(red: 22 / 255, green: 38 / 255, blue: 70 / 255)          // köşe desenleri #162646
     private let orange = Color(red: 1.0, green: 0.42, blue: 0.08)
 
     var body: some View {
