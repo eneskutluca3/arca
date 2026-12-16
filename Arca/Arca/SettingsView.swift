@@ -21,6 +21,12 @@ struct SettingsView: View {
     @AppStorage(AppearanceMode.storageKey) private var appearanceRaw = AppearanceMode.system.rawValue
     private var themeStore: ThemeStore { ThemeStore.shared }
 
+    private var trunkTitle: String {
+        if let v = selectedVehicle { return v.ad }
+        if trunkPresetId == "custom" { return "Özel / kendi bagajım" }
+        return TrunkPreset.all.first { $0.id == trunkPresetId }?.name ?? "Seç"
+    }
+
     private var selectedVehicle: Vehicle? {
         guard trunkPresetId.hasPrefix("vehicle:") else { return nil }
         return VehicleCatalog.find(String(trunkPresetId.dropFirst("vehicle:".count)))
@@ -63,12 +69,13 @@ struct SettingsView: View {
         .padding(.vertical, 2)
     }
 
-    /// Renk çubuğu: tutamacı kaydırdığın yerdeki renk temaya hemen uygulanır. Üstündeki küçük
-    /// noktalar hazır temaların yeri; oraya gelince tutamaç o temaya oturur (16.12).
+    /// Renk çubuğu: tutamacı kaydırdığın yerdeki renkten tema üretilir ve hemen uygulanır. Hazır temalar
+    /// yukarıdaki dairelerde; çubukta onlara ait işaret ya da "oturma" yok (16.12).
     private var hueBar: some View {
         // tema bilgisi GeometryReader'ın dışında okunur ki değişiklik her zaman izlensin (16.12)
         let current = themeStore.currentHue
-        let thumb = themeStore.isPreset && themeStore.theme.isNeutral ? Color.gray : ThemeGen.preview(current)
+        let thumb = themeStore.isPreset ? themeStore.theme.dot : ThemeGen.preview(current)
+        let showThumb = !(themeStore.isPreset && themeStore.theme.isNeutral)
         return GeometryReader { geo in
             let inset: CGFloat = 14
             let w = max(geo.size.width - inset * 2, 1)
@@ -78,23 +85,19 @@ struct SettingsView: View {
                     .fill(LinearGradient(colors: stops, startPoint: .leading, endPoint: .trailing))
                     .frame(width: w, height: 12)
                     .offset(x: inset)
-                ForEach(AppTheme.allCases.filter { !$0.isNeutral }) { th in
-                    Circle().fill(Color.white.opacity(0.9))
-                        .frame(width: 4, height: 4)
-                        .offset(x: inset + th.hue * w - 2)
-                }
                 Circle()
                     .fill(thumb)
                     .frame(width: 26, height: 26)
                     .overlay(Circle().stroke(Color.white, lineWidth: 3))
                     .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
                     .offset(x: inset + current * w - 13)
+                    .opacity(showThumb ? 1 : 0)
             }
             // hizalama solda: yoksa çubuk ortalanıp üstüne bir de kaydırma eklendiği için sağa kayıyordu
             .frame(width: geo.size.width, height: 34, alignment: .leading)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { v in
-                themeStore.pick(hue: min(max((v.location.x - inset) / w, 0), 0.999))
+                themeStore.hue = min(max((v.location.x - inset) / w, 0), 0.999)
             })
         }
         .frame(height: 34)
@@ -121,20 +124,27 @@ struct SettingsView: View {
                 .listRowBackground(Brand.card)
 
                 Section {
-                    Picker("Bagaj", selection: $trunkPresetId) {
-                        ForEach(TrunkPreset.all) { p in
-                            Text(p.name).tag(p.id)
-                        }
-                        Text("Özel / kendi bagajım").tag("custom")
-                        if let v = selectedVehicle {
-                            Text(v.ad).tag(trunkPresetId)
+                    // 16.12: menünün yazısı SwiftUI metni; tema rengi başka yerlerdeki gibi anında değişir,
+                    // yeniden kurma ve geçiş animasyonu yok
+                    LabeledContent("Bagaj") {
+                        Menu {
+                            Picker("Bagaj", selection: $trunkPresetId) {
+                                ForEach(TrunkPreset.all) { p in
+                                    Text(p.name).tag(p.id)
+                                }
+                                Text("Özel / kendi bagajım").tag("custom")
+                                if let v = selectedVehicle {
+                                    Text(v.ad).tag(trunkPresetId)
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(trunkTitle).lineLimit(1)
+                                Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
+                            }
+                            .foregroundStyle(Brand.accent)
                         }
                     }
-                    // menü seçicinin rengi UIKit'te ilk açılışta sabitleniyor: tema değişince yeniden kurulur (16.12)
-                    .tint(Brand.accent)
-                    .id(themeStore.key)
-                    // yeniden kurulurken satır kayma/solma animasyonu olmasın: renk anında değişir (16.12)
-                    .transaction { $0.animation = nil; $0.disablesAnimations = true }
                     NavigationLink {
                         VehiclePickerView(selectedId: selectedVehicle?.id) { v in
                             trunkPresetId = "vehicle:" + v.id
