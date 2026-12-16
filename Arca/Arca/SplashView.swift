@@ -15,6 +15,7 @@
 //
 
 import SwiftUI
+import CoreHaptics
 
 /// ARCA yazısının çizgilerinin orta hattı (docs/logo/arca_yazi.png). Yazı resimden gelir; bu yol yalnızca
 /// yazının kalemle çiziliyormuş gibi ortaya çıkması için maske olarak kullanılır. Noktalar resmin
@@ -240,6 +241,7 @@ struct SplashView: View {
         withAnimation(.easeOut(duration: 0.3)) { logoBright = true }
         await wait(0.85)                                                   // 1,45 s
         // 1,45–2,25 ışıklar
+        EngineStartHaptic.play()                 // stoplar yanarken motor çalışma titreşimi
         withAnimation(.easeInOut(duration: 0.8)) { lightsOn = true }
         await wait(0.8)
         await wait(0.45)                     // ~2,7 s; bu sırada ana ekran arkada kurulur (ArcaApp)
@@ -254,3 +256,40 @@ struct SplashView: View {
 }
 
 #Preview { SplashView(onFinish: {}) }
+
+/// Stoplar yanarken motorun çalışmasını hissettiren titreşim (16.12 gece): marşın kısa tıkırtıları,
+/// motorun "tutduğu" an güçlü bir vuruş, ardından sönümlenen rölanti titreşimi. Ses yok.
+enum EngineStartHaptic {
+    private static var engine: CHHapticEngine?
+
+    static func play() {
+        guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }
+        do {
+            let e = try CHHapticEngine()
+            e.isAutoShutdownEnabled = true
+            try e.start()
+            engine = e
+            var ev: [CHHapticEvent] = []
+            func tap(_ t: Double, _ i: Float, _ s: Float) {
+                ev.append(CHHapticEvent(eventType: .hapticTransient, parameters: [
+                    .init(parameterID: .hapticIntensity, value: i), .init(parameterID: .hapticSharpness, value: s)],
+                    relativeTime: t))
+            }
+            // marş: 4 hızlı, hafif tık
+            for k in 0..<4 { tap(Double(k) * 0.075, 0.45, 0.6) }
+            // motor tutar: güçlü vuruş
+            tap(0.32, 1.0, 0.35)
+            // rölanti: alçak, sönümlenen sürekli titreşim
+            ev.append(CHHapticEvent(eventType: .hapticContinuous, parameters: [
+                .init(parameterID: .hapticIntensity, value: 0.55), .init(parameterID: .hapticSharpness, value: 0.08)],
+                relativeTime: 0.34, duration: 0.7))
+            let fade = CHHapticParameterCurve(parameterID: .hapticIntensityControl, controlPoints: [
+                .init(relativeTime: 0.34, value: 1.0), .init(relativeTime: 0.6, value: 0.6),
+                .init(relativeTime: 1.04, value: 0.0)], relativeTime: 0)
+            let p = try CHHapticPattern(events: ev, parameterCurves: [fade])
+            try e.makePlayer(with: p).start(atTime: 0)
+        } catch {
+            UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+        }
+    }
+}
