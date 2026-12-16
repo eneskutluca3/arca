@@ -70,8 +70,8 @@ enum AppTheme: String, CaseIterable, Identifiable {
         switch self {
         case .arca:
             ThemePalette(background: Pair(light: 0xEEF2EF, dark: 0x0E1411), card: Pair(light: 0xFFFFFF, dark: 0x18201B),
-                         bar: Pair(light: 0xEEF2EF, dark: 0x0E1411), accent: Pair(light: 0x2E6B4F, dark: 0x7CC4A0),
-                         action: Pair(light: 0x2E6B4F, dark: 0x4FA27C), onAction: Pair(light: 0xFFFFFF, dark: 0x0E1411),
+                         bar: Pair(light: 0xEEF2EF, dark: 0x0E1411), accent: Pair(light: 0x2E6B4F, dark: 0x93C2A6),
+                         action: Pair(light: 0x2E6B4F, dark: 0x6FA88A), onAction: Pair(light: 0xFFFFFF, dark: 0x0E1411),
                          sceneTop: Pair(light: 0xF6F8F6, dark: 0x1C2620), sceneBottom: Pair(light: 0xDCE3DE, dark: 0x0A0F0C))
         case .kum:
             ThemePalette(background: Pair(light: 0xF3EEE6, dark: 0x191613), card: Pair(light: 0xFFFCF7, dark: 0x24201C),
@@ -80,13 +80,13 @@ enum AppTheme: String, CaseIterable, Identifiable {
                          sceneTop: Pair(light: 0xFBF8F3, dark: 0x2A251F), sceneBottom: Pair(light: 0xE6DED2, dark: 0x12100E))
         case .grafit:
             ThemePalette(background: Pair(light: 0xF2F2F0, dark: 0x111214), card: Pair(light: 0xFFFFFF, dark: 0x1C1D20),
-                         bar: Pair(light: 0xF2F2F0, dark: 0x111214), accent: Pair(light: 0x2F5F8A, dark: 0x8DB3D9),
-                         action: Pair(light: 0x1F2937, dark: 0xE5E7EB), onAction: Pair(light: 0xFFFFFF, dark: 0x111214),
+                         bar: Pair(light: 0xF2F2F0, dark: 0x111214), accent: Pair(light: 0x4A5560, dark: 0xB4BCC3),
+                         action: Pair(light: 0x2A2E33, dark: 0xDADDE0), onAction: Pair(light: 0xFFFFFF, dark: 0x111214),
                          sceneTop: Pair(light: 0xF8F8F7, dark: 0x2A2B2F), sceneBottom: Pair(light: 0xDFDFDC, dark: 0x0B0C0D))
         case .lacivert:
             ThemePalette(background: Pair(light: 0xF1F1F3, dark: 0x0E1016), card: Pair(light: 0xFFFFFF, dark: 0x1A1D26),
-                         bar: Pair(light: 0xF1F1F3, dark: 0x0E1016), accent: Pair(light: 0x3A4560, dark: 0xAEB6C8),
-                         action: Pair(light: 0x1E2638, dark: 0xD5DAE5), onAction: Pair(light: 0xFFFFFF, dark: 0x0E1016),
+                         bar: Pair(light: 0xF1F1F3, dark: 0x0E1016), accent: Pair(light: 0x2F3C5C, dark: 0xA6B2CC),
+                         action: Pair(light: 0x232B40, dark: 0xCDD4E2), onAction: Pair(light: 0xFFFFFF, dark: 0x0E1016),
                          sceneTop: Pair(light: 0xF7F7F9, dark: 0x262A36), sceneBottom: Pair(light: 0xDCDDE3, dark: 0x090A0F))
         case .pembe:
             ThemePalette(background: Pair(light: 0xF6F1F1, dark: 0x161213), card: Pair(light: 0xFFFFFF, dark: 0x221B1D),
@@ -104,9 +104,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
                               warning: Pair(light: 0xB54A1F, dark: 0xF08A5D), warningFill: 0xF08A5D)
         case .kum: ItemKit(suitcase: 0xC0623A, box: 0xD9A066, bag: 0x8E6E58, soft: 0xB8A898,
                               warning: Pair(light: 0xB42318, dark: 0xF47066), warningFill: 0xF47066)
-        case .grafit: ItemKit(suitcase: 0x5B7FA3, box: 0x8FA9C2, bag: 0x6E6E78, soft: 0xA8ACB4,
+        case .grafit: ItemKit(suitcase: 0x6B7680, box: 0x9AA3AB, bag: 0x4A5058, soft: 0xBFC4C8,
                               warning: Pair(light: 0xC2410C, dark: 0xFB923C), warningFill: 0xFB923C)
-        case .lacivert: ItemKit(suitcase: 0x3A4560, box: 0x6F7FA0, bag: 0x9AA6BD, soft: 0xB8BFCC,
+        case .lacivert: ItemKit(suitcase: 0x3E4C6E, box: 0x6F7FA0, bag: 0x9AA6BD, soft: 0xB8BFCC,
                               warning: Pair(light: 0xB45309, dark: 0xFBBF24), warningFill: 0xFBBF24)
         case .pembe: ItemKit(suitcase: 0xB85C78, box: 0xE3A1B3, bag: 0x8E6A8A, soft: 0xC9B3BA,
                               warning: Pair(light: 0xB45309, dark: 0xF5B84E), warningFill: 0xF5B84E)
@@ -166,7 +166,14 @@ final class ThemeStore {
     }
 
     var palette: ThemePalette { hue.map(ThemeGen.palette) ?? theme.palette }
-    var kit: ItemKit { hue.map(ThemeGen.kit) ?? theme.kit }
+    /// Uyarı (bagaj dolu, sığmadı) ayrı bir turuncu/kırmızı değil: temanın kendi vurgusunun daha koyu ve
+    /// doygun hâli (açıkta) / daha parlak hâli (koyuda). Böylece her temada o temanın rengine uyar (16.12).
+    var kit: ItemKit {
+        let k = hue.map(ThemeGen.kit) ?? theme.kit
+        let a = palette.accent
+        let w = Pair(light: ThemeGen.shade(a.light, s: 1.25, b: 0.80), dark: ThemeGen.shade(a.dark, s: 1.3, b: 1.12))
+        return ItemKit(suitcase: k.suitcase, box: k.box, bag: k.bag, soft: k.soft, warning: w, warningFill: w.dark)
+    }
     var title: String { hue == nil ? theme.title : "Özel renk" }
     var isPreset: Bool { hue == nil }
     /// Çubuktaki tutamacın yeri
@@ -213,6 +220,12 @@ enum ThemeGen {
         return ItemKit(suitcase: hex(h, 0.50, 0.70), box: hex(h + 0.07, 0.38, 0.82),
                        bag: hex(h - 0.07, 0.35, 0.55), soft: hex(h, 0.12, 0.76),
                        warning: w, warningFill: w.dark)
+    }
+    /// Bir rengin doygunluğunu ve parlaklığını çarpanla değiştirir (ton aynı kalır).
+    static func shade(_ c: UInt32, s sm: Double, b bm: Double) -> UInt32 {
+        var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(hex: c).getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+        return hex(Double(h), min(Double(s) * sm, 1), min(Double(b) * bm, 1))
     }
     /// Çubuktaki renk: o tondan üretilecek temanın vurgu rengi
     static func preview(_ h: Double) -> Color {

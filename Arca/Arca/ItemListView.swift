@@ -297,8 +297,9 @@ struct ItemListView: View {
     // MARK: - Alttaki sabit plan çubuğu
 
     private var fillColor: Color {
-        if fillRatio > 0.85 { return Brand.warning }  // dikkat: temanın uyarı rengi; sığmıyor: kırmızı
-        return Brand.greenDeep
+        // normalde temanın vurgusu açık tonda; dolmaya yakınken aynı rengin koyu, dolu hâli (16.12)
+        if fillRatio > 0.85 { return Brand.warning }
+        return Brand.accent.opacity(0.55)
     }
 
     private var planBar: some View {
