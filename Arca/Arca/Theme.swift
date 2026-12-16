@@ -169,10 +169,18 @@ final class ThemeStore {
     /// Uyarı (bagaj dolu, sığmadı) ayrı bir turuncu/kırmızı değil: temanın kendi vurgusunun daha koyu ve
     /// doygun hâli (açıkta) / daha parlak hâli (koyuda). Böylece her temada o temanın rengine uyar (16.12).
     var kit: ItemKit {
-        let k = hue.map(ThemeGen.kit) ?? theme.kit
         let a = palette.accent
         let w = Pair(light: ThemeGen.shade(a.light, s: 1.25, b: 0.80), dark: ThemeGen.shade(a.dark, s: 1.3, b: 1.12))
-        return ItemKit(suitcase: k.suitcase, box: k.box, bag: k.bag, soft: k.soft, warning: w, warningFill: w.dark)
+        // 3B eşya renkleri (16.12): neon yerine temanın vurgu tonunun koyu-açık ailesi. Doygunluk sınırlı;
+        // türler birbirinden açıklıkla ayrılır (valiz koyu, koli açık, çanta en koyu, yumuşak en açık).
+        var h: CGFloat = 0, sat: CGFloat = 0, br: CGFloat = 0, al: CGFloat = 0
+        UIColor(hex: a.light).getHue(&h, saturation: &sat, brightness: &br, alpha: &al)
+        let hh = Double(h), ss = min(Double(sat), 0.55)
+        return ItemKit(suitcase: ThemeGen.hex(hh, ss * 0.85, 0.58),
+                       box: ThemeGen.hex(hh + 0.025, ss * 0.55, 0.80),
+                       bag: ThemeGen.hex(hh - 0.025, ss * 0.75, 0.42),
+                       soft: ThemeGen.hex(hh, ss * 0.30, 0.90),
+                       warning: w, warningFill: w.dark)
     }
     var title: String { hue == nil ? theme.title : "Özel renk" }
     var isPreset: Bool { hue == nil }

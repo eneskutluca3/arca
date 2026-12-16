@@ -59,15 +59,7 @@ enum TrunkSceneBuilder {
             return shade(c, -tone)
         }
         let kind = ItemKind.from(name: b.name)
-        // Varsayılan tema (Lacivert) ve Orman: önceki renkler aynen (yerleştirme ekranı değişmedi)
-        if ThemeStore.shared.isPreset && (AppTheme.current == .lacivert || AppTheme.current == .arca) {
-            switch kind {
-            case .suitcase: return adjust(Brand.greenUI)
-            case .backpack, .duffel: return adjust(Brand.lilacUI)
-            default: return palette[(b.step - 1) % palette.count]
-            }
-        }
-        // Diğer temalar (16.12): yalnız temanın 4 eşya rengi, tonlarıyla
+        // Her tema (16.12): temanın rengine göre 4 koyu-açık ton, aynı türden eşyalar sıraya göre hafif farklı
         switch kind {
         case .suitcase: return adjust(Brand.kitSuitcaseUI)
         case .box: return adjust(Brand.kitBoxUI)
