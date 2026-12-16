@@ -1,0 +1,467 @@
+{
+ "S1": {
+  "items": 7,
+  "fit": 7,
+  "unplaced": [],
+  "ms": 515,
+  "viol": [],
+  "fill": 71.1,
+  "steps": [
+   {
+    "step": 1,
+    "id": "E07",
+    "name": "Büyük koli",
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0,
+    "dx": 84,
+    "dy": 38,
+    "dz": 70.5
+   },
+   {
+    "step": 2,
+    "id": "E04",
+    "name": "Kabin bavulu",
+    "x": 0.0,
+    "y": 38.0,
+    "z": 0.0,
+    "dx": 54,
+    "dy": 23.5,
+    "dz": 35
+   },
+   {
+    "step": 3,
+    "id": "E02",
+    "name": "Küçük kargo kutusu",
+    "x": 84.0,
+    "y": 0.0,
+    "z": 0.0,
+    "dx": 10.8,
+    "dy": 28.6,
+    "dz": 21.1
+   },
+   {
+    "step": 4,
+    "id": "E03",
+    "name": "Koli",
+    "x": 54.0,
+    "y": 38.0,
+    "z": 0.0,
+    "dx": 41.9,
+    "dy": 18,
+    "dz": 41.2
+   },
+   {
+    "step": 5,
+    "id": "E08",
+    "name": "Yassı kutu",
+    "x": 0.0,
+    "y": 38.0,
+    "z": 35.0,
+    "dx": 53.1,
+    "dy": 22.4,
+    "dz": 6.2
+   },
+   {
+    "step": 6,
+    "id": "E09",
+    "name": "Yassı kutu 2",
+    "x": 54.0,
+    "y": 56.0,
+    "z": 0.0,
+    "dx": 31.3,
+    "dy": 6.6,
+    "dz": 50
+   },
+   {
+    "step": 7,
+    "id": "E01",
+    "name": "Ayakkabı kutusu",
+    "x": 0.0,
+    "y": 38.0,
+    "z": 41.2,
+    "dx": 32.6,
+    "dy": 22.3,
+    "dz": 12.3
+   }
+  ],
+  "suggest": []
+ },
+ "S2": {
+  "items": 8,
+  "fit": 8,
+  "unplaced": [],
+  "ms": 566,
+  "viol": [],
+  "fill": 81.0,
+  "steps": [
+   {
+    "step": 1,
+    "id": "E07",
+    "name": "Büyük koli",
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0,
+    "dx": 84,
+    "dy": 38,
+    "dz": 70.5
+   },
+   {
+    "step": 2,
+    "id": "E03",
+    "name": "Koli",
+    "x": 0.0,
+    "y": 38.0,
+    "z": 0.0,
+    "dx": 41.9,
+    "dy": 18,
+    "dz": 41.2
+   },
+   {
+    "step": 3,
+    "id": "E05",
+    "name": "Orta bavul",
+    "x": 41.9,
+    "y": 38.0,
+    "z": 0.0,
+    "dx": 45,
+    "dy": 27,
+    "dz": 65
+   },
+   {
+    "step": 4,
+    "id": "E08",
+    "name": "Yassı kutu",
+    "x": 86.9,
+    "y": 0.0,
+    "z": 0.0,
+    "dx": 6.2,
+    "dy": 53.1,
+    "dz": 22.4
+   },
+   {
+    "step": 5,
+    "id": "E10",
+    "name": "Sırt çantası",
+    "x": 0.0,
+    "y": 56.0,
+    "z": 0.0,
+    "dx": 40,
+    "dy": 10,
+    "dz": 30
+   },
+   {
+    "step": 6,
+    "id": "E01",
+    "name": "Ayakkabı kutusu",
+    "x": 0.0,
+    "y": 38.0,
+    "z": 41.2,
+    "dx": 32.6,
+    "dy": 22.3,
+    "dz": 12.3
+   },
+   {
+    "step": 7,
+    "id": "E09",
+    "name": "Yassı kutu 2",
+    "x": 93.1,
+    "y": 0.0,
+    "z": 0.0,
+    "dx": 6.6,
+    "dy": 50,
+    "dz": 31.3
+   },
+   {
+    "step": 8,
+    "id": "E02",
+    "name": "Küçük kargo kutusu",
+    "x": 0.0,
+    "y": 38.0,
+    "z": 53.5,
+    "dx": 28.6,
+    "dy": 21.1,
+    "dz": 10.8
+   }
+  ],
+  "suggest": []
+ },
+ "S3": {
+  "items": 7,
+  "fit": 6,
+  "unplaced": [
+   "E03 Koli"
+  ],
+  "ms": 1001,
+  "viol": [],
+  "fill": 79.1,
+  "steps": [
+   {
+    "step": 1,
+    "id": "E07",
+    "name": "Büyük koli",
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0,
+    "dx": 84,
+    "dy": 38,
+    "dz": 70.5
+   },
+   {
+    "step": 2,
+    "id": "E05",
+    "name": "Orta bavul",
+    "x": 0.0,
+    "y": 38.0,
+    "z": 0.0,
+    "dx": 65,
+    "dy": 27,
+    "dz": 45
+   },
+   {
+    "step": 3,
+    "id": "E01",
+    "name": "Ayakkabı kutusu",
+    "x": 84.0,
+    "y": 0.0,
+    "z": 0.0,
+    "dx": 12.3,
+    "dy": 32.6,
+    "dz": 22.3
+   },
+   {
+    "step": 4,
+    "id": "E02",
+    "name": "Küçük kargo kutusu",
+    "x": 84.0,
+    "y": 0.0,
+    "z": 22.3,
+    "dx": 10.8,
+    "dy": 28.6,
+    "dz": 21.1
+   },
+   {
+    "step": 5,
+    "id": "E04",
+    "name": "Kabin bavulu",
+    "x": 65.0,
+    "y": 38.0,
+    "z": 0.0,
+    "dx": 35,
+    "dy": 23.5,
+    "dz": 54
+   },
+   {
+    "step": 6,
+    "id": "E08",
+    "name": "Yassı kutu",
+    "x": 0.0,
+    "y": 38.0,
+    "z": 45.0,
+    "dx": 53.1,
+    "dy": 22.4,
+    "dz": 6.2
+   }
+  ],
+  "suggest": [
+   "Suggestion(item_id='E03', item_name='Koli', cabin_place='Arka koltuk (emniyet kemeriyle sabitleyin)', removals=[])"
+  ]
+ },
+ "S4": {
+  "items": 9,
+  "fit": 8,
+  "unplaced": [
+   "E03 Koli"
+  ],
+  "ms": 1001,
+  "viol": [],
+  "fill": 83.8,
+  "steps": [
+   {
+    "step": 1,
+    "id": "E10",
+    "name": "Sırt çantası",
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0,
+    "dx": 10,
+    "dy": 30,
+    "dz": 40
+   },
+   {
+    "step": 2,
+    "id": "E07",
+    "name": "Büyük koli",
+    "x": 10.0,
+    "y": 0.0,
+    "z": 0.0,
+    "dx": 84,
+    "dy": 38,
+    "dz": 70.5
+   },
+   {
+    "step": 3,
+    "id": "E04",
+    "name": "Kabin bavulu",
+    "x": 0.0,
+    "y": 38.0,
+    "z": 0.0,
+    "dx": 54,
+    "dy": 23.5,
+    "dz": 35
+   },
+   {
+    "step": 4,
+    "id": "E05",
+    "name": "Orta bavul",
+    "x": 54.0,
+    "y": 38.0,
+    "z": 0.0,
+    "dx": 45,
+    "dy": 27,
+    "dz": 65
+   },
+   {
+    "step": 5,
+    "id": "E09",
+    "name": "Yassı kutu 2",
+    "x": 0.0,
+    "y": 38.0,
+    "z": 35.0,
+    "dx": 50,
+    "dy": 6.6,
+    "dz": 31.3
+   },
+   {
+    "step": 6,
+    "id": "E08",
+    "name": "Yassı kutu",
+    "x": 0.0,
+    "y": 44.6,
+    "z": 35.0,
+    "dx": 53.1,
+    "dy": 6.2,
+    "dz": 22.4
+   },
+   {
+    "step": 7,
+    "id": "E01",
+    "name": "Ayakkabı kutusu",
+    "x": 0.0,
+    "y": 50.8,
+    "z": 35.0,
+    "dx": 32.6,
+    "dy": 12.3,
+    "dz": 22.3
+   },
+   {
+    "step": 8,
+    "id": "E02",
+    "name": "Küçük kargo kutusu",
+    "x": 32.6,
+    "y": 50.8,
+    "z": 35.0,
+    "dx": 21.1,
+    "dy": 10.8,
+    "dz": 28.6
+   }
+  ],
+  "suggest": [
+   "Suggestion(item_id='E03', item_name='Koli', cabin_place='Arka koltuk (emniyet kemeriyle sabitleyin)', removals=[])"
+  ]
+ },
+ "S5": {
+  "items": 9,
+  "fit": 7,
+  "unplaced": [
+   "E03 Koli",
+   "E06 Büyük bavul"
+  ],
+  "ms": 1001,
+  "viol": [],
+  "fill": 59.4,
+  "steps": [
+   {
+    "step": 1,
+    "id": "E07",
+    "name": "Büyük koli",
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0,
+    "dx": 84,
+    "dy": 38,
+    "dz": 70.5
+   },
+   {
+    "step": 2,
+    "id": "E08",
+    "name": "Yassı kutu",
+    "x": 84.0,
+    "y": 0.0,
+    "z": 0.0,
+    "dx": 6.2,
+    "dy": 53.1,
+    "dz": 22.4
+   },
+   {
+    "step": 3,
+    "id": "E01",
+    "name": "Ayakkabı kutusu",
+    "x": 0.0,
+    "y": 38.0,
+    "z": 0.0,
+    "dx": 32.6,
+    "dy": 22.3,
+    "dz": 12.3
+   },
+   {
+    "step": 4,
+    "id": "E10",
+    "name": "Sırt çantası",
+    "x": 32.6,
+    "y": 38.0,
+    "z": 0.0,
+    "dx": 40,
+    "dy": 10,
+    "dz": 30
+   },
+   {
+    "step": 5,
+    "id": "E11",
+    "name": "Küçük kutu",
+    "x": 32.6,
+    "y": 48.0,
+    "z": 0.0,
+    "dx": 35,
+    "dy": 12.4,
+    "dz": 19.7
+   },
+   {
+    "step": 6,
+    "id": "E02",
+    "name": "Küçük kargo kutusu",
+    "x": 0.0,
+    "y": 38.0,
+    "z": 12.3,
+    "dx": 28.6,
+    "dy": 21.1,
+    "dz": 10.8
+   },
+   {
+    "step": 7,
+    "id": "E09",
+    "name": "Yassı kutu 2",
+    "x": 90.2,
+    "y": 0.0,
+    "z": 0.0,
+    "dx": 6.6,
+    "dy": 50,
+    "dz": 31.3
+   }
+  ],
+  "suggest": [
+   "Suggestion(item_id='E03', item_name='Koli', cabin_place='Arka koltuk (emniyet kemeriyle sabitleyin)', removals=[])",
+   "Suggestion(item_id='E06', item_name='Büyük bavul', cabin_place=None, removals=[])"
+  ]
+ }
+}
