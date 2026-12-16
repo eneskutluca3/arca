@@ -284,6 +284,7 @@ struct PointCanvas: View {
             .onTapGesture(coordinateSpace: .named("canvas")) { loc in
                 guard points.count < 4, fit.contains(loc) else { return }
                 points.append(toImage(loc))
+                if points.count == 4 { Haptics.success() } else { Haptics.point() }
             }
         }
     }

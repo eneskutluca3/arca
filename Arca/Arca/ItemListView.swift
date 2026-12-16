@@ -466,6 +466,7 @@ struct ItemListView: View {
             withAnimation(.easeOut(duration: 0.2)) { planProgress = 1 }
             try? await Task.sleep(for: .milliseconds(250))
             planResult = result
+            if result.unplaced.isEmpty { Haptics.success() } else { Haptics.warning() }
             showPlan = true
         } catch {
             errorMessage = error.localizedDescription

@@ -198,6 +198,7 @@ final class MeasureController {
         if points.count == 3 { p.x = points[2].x; p.z = points[2].z }   // üst köşe tam dikey doğruda
         points.append(p)
         recent.removeAll()
+        if points.count < 4 { Haptics.point() }
 
         // Alt köşeler sarı, üst köşe mavi; köşeler arası kalıcı çizgi
         let color: UIColor = points.count <= 3 ? .systemYellow : .systemBlue
@@ -212,6 +213,7 @@ final class MeasureController {
 
         if points.count == 4 {
             result = Geometry.boxDimensions(points[0], points[1], points[2], top: points[3])
+            Haptics.success()
             message = "Ölçüm tamamlandı. Çerçeve eşyanın üstüne oturuyor mu? Oturmuyorsa Sıfırla."
             live = ""
             addWireframe()

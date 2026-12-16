@@ -191,7 +191,7 @@ struct LoadingModeView: View {
         guard !done else { return }
         withAnimation(.spring(duration: 0.35)) { current += 1 }
         if done {
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            EngineStartHaptic.play()       // yükleme bitti: açılıştaki motor titreşimi, yolculuk başlıyor
         } else {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         }

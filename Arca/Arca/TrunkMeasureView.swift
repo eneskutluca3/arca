@@ -125,6 +125,7 @@ final class TrunkMeasureController: ARPointPicking {
             return
         }
         points.append(p)
+        if points.count < 5 { Haptics.point() }
         let colors: [UIColor] = [.systemYellow, .systemYellow, .systemOrange, .systemOrange, .systemBlue, .systemGreen, .systemGreen]
         let marker = ModelEntity(mesh: .generateSphere(radius: 0.006),
                                  materials: [SimpleMaterial(color: colors[points.count - 1], isMetallic: false)])
@@ -137,6 +138,7 @@ final class TrunkMeasureController: ARPointPicking {
             result = Geometry.trunkDimensions(leftWall: points[0], rightWall: points[1],
                                               seatBase: points[2], sill: points[3], top: points[4])
             message = "Ölçüm tamamlandı"
+            Haptics.success()
             live = ""
         } else if points.count == 7 {
             let w = Geometry.horizontalDistanceCM(points[5], points[6])
