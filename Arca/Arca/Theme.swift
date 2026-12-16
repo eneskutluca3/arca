@@ -35,21 +35,19 @@ struct ThemePalette {
 }
 
 enum AppTheme: String, CaseIterable, Identifiable {
-    // 16.12 akşam: temalar yeniden: nötr zemin + tek vurgu rengi. 'arca' anahtarı artık Orman; varsayılan Lacivert;
-    // kaldırılan temaları (Klasik, Gül, Güneş, Sıcak gece, Mor gece) seçmiş olan Orman'a döner.
-    case arca, kum, grafit, lacivert, pembe
+    // 16.12 akşam: nötr zemin + tek vurgu rengi. 'arca' anahtarı Orman; varsayılan Lacivert. Kaldırılan
+    // temaları (Klasik, Gül, Güneş, Sıcak gece, Mor gece, Kum) seçmiş olan Lacivert'e döner.
+    case siyahBeyaz, arca, grafit, lacivert, pembe
 
     var id: String { rawValue }
     static let storageKey = "appTheme"
 
-    /// Seçili tema. ThemeStore gözlemlenebilir olduğu için renkleri okuyan her ekran tema değişince
-    /// kendiliğinden yeniden çizilir (16.12: Ayarlar açıkken de anında uygulanır).
     static var current: AppTheme { ThemeStore.shared.theme }
 
     var title: String {
         switch self {
+        case .siyahBeyaz: "Siyah beyaz"
         case .arca: "Orman"
-        case .kum: "Kum"
         case .grafit: "Grafit"
         case .lacivert: "Lacivert"
         case .pembe: "Pembe"
@@ -58,66 +56,60 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
     var subtitle: String {
         switch self {
+        case .siyahBeyaz: "Renk yok: siyah, beyaz ve griler"
         case .arca: "Derin yeşil, sakin nötr zemin"
-        case .kum: "Sıcak kum, kiremit vurgu"
-        case .grafit: "Gri tonlar, çelik mavisi"
-        case .lacivert: "Mürekkep laciverti ve grafit"
+        case .grafit: "Gri tonlar, antrasit"
+        case .lacivert: "Mürekkep laciverti, nötr zemin"
         case .pembe: "Gül kurusu, nötr zemin"
+        }
+    }
+
+    /// Renk çubuğunda yeri olmayan nötr tema (renk tonu yok)
+    var isNeutral: Bool { self == .siyahBeyaz }
+
+    /// Seçicideki daire: açık ve koyu modda aynı, orta tonlu temsil rengi (16.12)
+    var dot: Color {
+        switch self {
+        case .siyahBeyaz: Color(hex: 0x222222)
+        case .arca: Color(hex: 0x3F8A64)
+        case .grafit: Color(hex: 0x6B747C)
+        case .lacivert: Color(hex: 0x3B4E7A)
+        case .pembe: Color(hex: 0xC0637F)
         }
     }
 
     var palette: ThemePalette {
         switch self {
+        case .siyahBeyaz:
+            ThemePalette(background: Pair(light: 0xF2F2F2, dark: 0x000000), card: Pair(light: 0xFFFFFF, dark: 0x1C1C1C),
+                         bar: Pair(light: 0xF2F2F2, dark: 0x000000), accent: Pair(light: 0x111111, dark: 0xF2F2F2),
+                         action: Pair(light: 0x111111, dark: 0xF2F2F2), onAction: Pair(light: 0xFFFFFF, dark: 0x000000),
+                         sceneTop: Pair(light: 0xFAFAFA, dark: 0x202020), sceneBottom: Pair(light: 0xE2E2E2, dark: 0x080808))
         case .arca:
-            ThemePalette(background: Pair(light: 0xEEF2EF, dark: 0x0E1411), card: Pair(light: 0xFFFFFF, dark: 0x18201B),
-                         bar: Pair(light: 0xEEF2EF, dark: 0x0E1411), accent: Pair(light: 0x2E6B4F, dark: 0x93C2A6),
-                         action: Pair(light: 0x2E6B4F, dark: 0x6FA88A), onAction: Pair(light: 0xFFFFFF, dark: 0x0E1411),
-                         sceneTop: Pair(light: 0xF6F8F6, dark: 0x1C2620), sceneBottom: Pair(light: 0xDCE3DE, dark: 0x0A0F0C))
-        case .kum:
-            ThemePalette(background: Pair(light: 0xF3EEE6, dark: 0x191613), card: Pair(light: 0xFFFCF7, dark: 0x24201C),
-                         bar: Pair(light: 0xF3EEE6, dark: 0x191613), accent: Pair(light: 0xA9502A, dark: 0xE0906A),
-                         action: Pair(light: 0xA9502A, dark: 0xD47E55), onAction: Pair(light: 0xFFFFFF, dark: 0x191613),
-                         sceneTop: Pair(light: 0xFBF8F3, dark: 0x2A251F), sceneBottom: Pair(light: 0xE6DED2, dark: 0x12100E))
+            ThemePalette(background: Pair(light: 0xEEF2EF, dark: 0x101211), card: Pair(light: 0xFFFFFF, dark: 0x1C1F1D),
+                         bar: Pair(light: 0xEEF2EF, dark: 0x101211), accent: Pair(light: 0x2F7A57, dark: 0x6DB08A),
+                         action: Pair(light: 0x2F7A57, dark: 0x5FA07D), onAction: Pair(light: 0xFFFFFF, dark: 0x101211),
+                         sceneTop: Pair(light: 0xF6F8F6, dark: 0x222624), sceneBottom: Pair(light: 0xDCE3DE, dark: 0x090A09))
         case .grafit:
-            ThemePalette(background: Pair(light: 0xF2F2F0, dark: 0x111214), card: Pair(light: 0xFFFFFF, dark: 0x1C1D20),
-                         bar: Pair(light: 0xF2F2F0, dark: 0x111214), accent: Pair(light: 0x4A5560, dark: 0xB4BCC3),
-                         action: Pair(light: 0x2A2E33, dark: 0xDADDE0), onAction: Pair(light: 0xFFFFFF, dark: 0x111214),
-                         sceneTop: Pair(light: 0xF8F8F7, dark: 0x2A2B2F), sceneBottom: Pair(light: 0xDFDFDC, dark: 0x0B0C0D))
+            ThemePalette(background: Pair(light: 0xF2F2F0, dark: 0x121213), card: Pair(light: 0xFFFFFF, dark: 0x1E1E20),
+                         bar: Pair(light: 0xF2F2F0, dark: 0x121213), accent: Pair(light: 0x4A5560, dark: 0xA3ABB3),
+                         action: Pair(light: 0x2A2E33, dark: 0xDADDE0), onAction: Pair(light: 0xFFFFFF, dark: 0x121213),
+                         sceneTop: Pair(light: 0xF8F8F7, dark: 0x242426), sceneBottom: Pair(light: 0xDFDFDC, dark: 0x0A0A0B))
         case .lacivert:
-            ThemePalette(background: Pair(light: 0xF1F1F3, dark: 0x0E1016), card: Pair(light: 0xFFFFFF, dark: 0x1A1D26),
-                         bar: Pair(light: 0xF1F1F3, dark: 0x0E1016), accent: Pair(light: 0x2F3C5C, dark: 0xA6B2CC),
-                         action: Pair(light: 0x232B40, dark: 0xCDD4E2), onAction: Pair(light: 0xFFFFFF, dark: 0x0E1016),
-                         sceneTop: Pair(light: 0xF7F7F9, dark: 0x262A36), sceneBottom: Pair(light: 0xDCDDE3, dark: 0x090A0F))
+            ThemePalette(background: Pair(light: 0xF1F1F3, dark: 0x111214), card: Pair(light: 0xFFFFFF, dark: 0x1D1E22),
+                         bar: Pair(light: 0xF1F1F3, dark: 0x111214), accent: Pair(light: 0x34497A, dark: 0x8299CC),
+                         action: Pair(light: 0x2A3B63, dark: 0x7F95C8), onAction: Pair(light: 0xFFFFFF, dark: 0x111214),
+                         sceneTop: Pair(light: 0xF7F7F9, dark: 0x24252A), sceneBottom: Pair(light: 0xDCDDE3, dark: 0x09090B))
         case .pembe:
-            ThemePalette(background: Pair(light: 0xF6F1F1, dark: 0x161213), card: Pair(light: 0xFFFFFF, dark: 0x221B1D),
-                         bar: Pair(light: 0xF6F1F1, dark: 0x161213), accent: Pair(light: 0x9C4560, dark: 0xE3A1B3),
-                         action: Pair(light: 0x9C4560, dark: 0xD98CA2), onAction: Pair(light: 0xFFFFFF, dark: 0x161213),
-                         sceneTop: Pair(light: 0xFBF7F7, dark: 0x2E2427), sceneBottom: Pair(light: 0xE9DEDF, dark: 0x0E0B0C))
+            ThemePalette(background: Pair(light: 0xF6F1F1, dark: 0x131112), card: Pair(light: 0xFFFFFF, dark: 0x201D1E),
+                         bar: Pair(light: 0xF6F1F1, dark: 0x131112), accent: Pair(light: 0xB0506E, dark: 0xD97A97),
+                         action: Pair(light: 0xB0506E, dark: 0xD06F8D), onAction: Pair(light: 0xFFFFFF, dark: 0x131112),
+                         sceneTop: Pair(light: 0xFBF7F7, dark: 0x262224), sceneBottom: Pair(light: 0xE9DEDF, dark: 0x0A0909))
         }
     }
 
-    /// Eşya renk takımı: 3B plandaki eşyalar (valiz, koli, çanta, şekil alan) ve gerçek sorunlar için uyarı rengi
-    /// (sığmadı, bagaj taştı). Listede ikonlar tek renk (vurgu); "ağır/kırılgan" renksiz.
-    var kit: ItemKit {
-        switch self {
-        case .arca: ItemKit(suitcase: 0x5FC59F, box: 0x629BF0, bag: 0x9C7BF7, soft: 0x8CA3CC,
-                              warning: Pair(light: 0xB54A1F, dark: 0xF08A5D), warningFill: 0xF08A5D)
-        case .kum: ItemKit(suitcase: 0xC0623A, box: 0xD9A066, bag: 0x8E6E58, soft: 0xB8A898,
-                              warning: Pair(light: 0xB42318, dark: 0xF47066), warningFill: 0xF47066)
-        case .grafit: ItemKit(suitcase: 0x6B7680, box: 0x9AA3AB, bag: 0x4A5058, soft: 0xBFC4C8,
-                              warning: Pair(light: 0xC2410C, dark: 0xFB923C), warningFill: 0xFB923C)
-        case .lacivert: ItemKit(suitcase: 0x3E4C6E, box: 0x6F7FA0, bag: 0x9AA6BD, soft: 0xB8BFCC,
-                              warning: Pair(light: 0xB45309, dark: 0xFBBF24), warningFill: 0xFBBF24)
-        case .pembe: ItemKit(suitcase: 0xB85C78, box: 0xE3A1B3, bag: 0x8E6A8A, soft: 0xC9B3BA,
-                              warning: Pair(light: 0xB45309, dark: 0xF5B84E), warningFill: 0xF5B84E)
-        }
-    }
-
-    /// Tema seçicideki renk dairesi: temanın vurgu rengi (açık/koyu görünüme göre).
-    var dot: Color {
-        let pair = palette.accent
-        return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: pair.dark) : UIColor(hex: pair.light) })
-    }
+    /// Eşya ve uyarı renkleri ThemeStore.kit içinde temanın vurgusundan türetilir.
+    var kit: ItemKit { ThemeGen.kit(hue) }
 
     /// Temanın vurgu renginin tonu (renk çubuğundaki yeri)
     var hue: Double {
@@ -191,7 +183,7 @@ final class ThemeStore {
 
     /// Çubukta kaydırılan yer: hazır temanın tonuna çok yakınsa o temaya oturur, değilse o tondan tema üretilir.
     func pick(hue h: Double) {
-        if let th = AppTheme.allCases.min(by: { abs($0.hue - h) < abs($1.hue - h) }), abs(th.hue - h) < 0.012 {
+        if let th = AppTheme.allCases.filter({ !$0.isNeutral }).min(by: { abs($0.hue - h) < abs($1.hue - h) }), abs(th.hue - h) < 0.012 {
             if theme != th || hue != nil { choose(th) }
         } else {
             hue = h
@@ -210,14 +202,14 @@ enum ThemeGen {
         return c(r) << 16 | c(g) << 8 | c(bl)
     }
     static func palette(_ h: Double) -> ThemePalette {
-        let bg = Pair(light: hex(h, 0.05, 0.955), dark: hex(h, 0.25, 0.075))
+        let bg = Pair(light: hex(h, 0.05, 0.955), dark: hex(h, 0.07, 0.075))
         let accent = Pair(light: hex(h, 0.62, 0.60), dark: hex(h, 0.52, 0.80))
-        return ThemePalette(background: bg, card: Pair(light: 0xFFFFFF, dark: hex(h, 0.18, 0.13)),
+        return ThemePalette(background: bg, card: Pair(light: 0xFFFFFF, dark: hex(h, 0.07, 0.125)),
                             bar: bg, accent: accent,
                             action: Pair(light: accent.light, dark: hex(h, 0.55, 0.72)),
                             onAction: Pair(light: 0xFFFFFF, dark: bg.dark),
-                            sceneTop: Pair(light: hex(h, 0.02, 0.975), dark: hex(h, 0.15, 0.16)),
-                            sceneBottom: Pair(light: hex(h, 0.07, 0.89), dark: hex(h, 0.25, 0.05)))
+                            sceneTop: Pair(light: hex(h, 0.02, 0.975), dark: hex(h, 0.06, 0.15)),
+                            sceneBottom: Pair(light: hex(h, 0.07, 0.89), dark: hex(h, 0.06, 0.04)))
     }
     static func kit(_ h: Double) -> ItemKit {
         // uyarı rengi vurguyla karışmasın: turuncu tonlarda kırmızı, kırmızı/pembe tonlarda kehribar, diğerlerinde turuncu

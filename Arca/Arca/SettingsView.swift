@@ -32,14 +32,23 @@ struct SettingsView: View {
     /// Paint'teki kalem rengi gibi: daireye dokununca tema hemen uygulanır (16.12).
     private var themeDots: some View {
         HStack(spacing: 0) {
-            // çubuktaki sırayla aynı: tona göre (Kum, Orman, Grafit, Lacivert, Pembe)
-            ForEach(AppTheme.allCases.sorted { $0.hue < $1.hue }) { th in
+            // önce Siyah beyaz, sonra çubuktaki sırayla (Orman, Grafit, Lacivert, Pembe)
+            ForEach(AppTheme.allCases.sorted { ($0.isNeutral ? -1 : $0.hue) < ($1.isNeutral ? -1 : $1.hue) }) { th in
                 let on = themeStore.isPreset && themeStore.theme == th
                 Button {
                     withAnimation(.easeInOut(duration: 0.25)) { themeStore.choose(th) }
                 } label: {
-                    Circle()
-                        .fill(th.dot)
+                    Group {
+                        if th.isNeutral {
+                            // yarısı siyah yarısı beyaz
+                            Circle().fill(LinearGradient(stops: [.init(color: .black, location: 0.5),
+                                                                 .init(color: .white, location: 0.5)],
+                                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+                                .overlay(Circle().stroke(Color.secondary.opacity(0.4), lineWidth: 1))
+                        } else {
+                            Circle().fill(th.dot)
+                        }
+                    }
                         .frame(width: 34, height: 34)
                         .padding(4)
                         .overlay(Circle().stroke(on ? Color.primary : .clear, lineWidth: 2))
@@ -66,13 +75,13 @@ struct SettingsView: View {
                     .fill(LinearGradient(colors: stops, startPoint: .leading, endPoint: .trailing))
                     .frame(width: w, height: 12)
                     .offset(x: inset)
-                ForEach(AppTheme.allCases) { th in
+                ForEach(AppTheme.allCases.filter { !$0.isNeutral }) { th in
                     Circle().fill(Color.white.opacity(0.9))
                         .frame(width: 4, height: 4)
                         .offset(x: inset + th.hue * w - 2)
                 }
                 Circle()
-                    .fill(ThemeGen.preview(themeStore.currentHue))
+                    .fill(themeStore.isPreset && themeStore.theme.isNeutral ? Color.gray : ThemeGen.preview(themeStore.currentHue))
                     .frame(width: 26, height: 26)
                     .overlay(Circle().stroke(Color.white, lineWidth: 3))
                     .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
