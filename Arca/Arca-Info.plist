@@ -13,6 +13,10 @@
 	</dict>
 	<!-- Açılış (launch) ekranı: beyaz yerine açılış animasyonunun lacivert zemini; uygulama açılırken
 	     beyaz ekran parlaması olmaz (16.12) -->
+	<!-- Başlangıç anında üstteki saat beyaz (lacivert zemin üstünde); telefon açık moddayken bir an
+	     siyah görünmesin (16.12 gece) -->
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleLightContent</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
