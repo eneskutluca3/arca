@@ -61,9 +61,8 @@ struct SplashView: View {
 
     // Renkler (tasarım görselinden ölçüldü)
     // 16.12: yeni logoya göre gece laciverti ailesi (eski kral mavisi #071B55… aynı dönüşümle sadeleştirildi)
-    // 16.12: açılış ekranı uygulamanın o anki görünümüne uyar: koyuda gece laciverti, açıkta açık gri-mavi
-    @Environment(\.colorScheme) private var scheme
-    private var isDark: Bool { scheme == .dark }
+    // 16.12: açılış ekranı her zaman gece laciverti (açık sürüm denendi, beğenilmedi; renkler yerinde duruyor)
+    private var isDark: Bool { true }
     private func c(_ hex: UInt32) -> Color { Color(hex: hex) }
     private var navy: Color { isDark ? c(0x101B30) : c(0xE9EDF5) }
     private var navyDeep: Color { isDark ? c(0x0E182D) : c(0xE1E6EF) }   // köşeler
