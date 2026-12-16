@@ -130,6 +130,9 @@ struct SettingsView: View {
                             Text(v.ad).tag(trunkPresetId)
                         }
                     }
+                    // menü seçicinin rengi UIKit'te ilk açılışta sabitleniyor: tema değişince yeniden kurulur (16.12)
+                    .tint(Brand.accent)
+                    .id(themeStore.key)
                     NavigationLink {
                         VehiclePickerView(selectedId: selectedVehicle?.id) { v in
                             trunkPresetId = "vehicle:" + v.id
@@ -235,6 +238,8 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } }
             }
         }
+        // ayrı sayfa olduğu için tema rengi burada da verilir; böylece sayfadaki her öğe anında değişir
+        .tint(Brand.accent)
         // Ayarlar ayrı bir sayfa olarak açıldığı için görünüm modu burada da uygulanır; yoksa sayfa kapanana
         // kadar eski modda kalıyordu (16.12)
         // görünüm pencere düzeyinde uygulanır: bu sayfa ve arkadaki ekran birlikte değişir

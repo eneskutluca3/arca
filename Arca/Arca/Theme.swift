@@ -176,6 +176,8 @@ final class ThemeStore {
     }
     var title: String { hue == nil ? theme.title : "Özel renk" }
     var isPreset: Bool { hue == nil }
+    /// Tema her değiştiğinde değişen anahtar: UIKit tabanlı denetimleri (menü seçici vb.) yeniden kurmak için
+    var key: String { "\(theme.rawValue)-\(hue ?? -1)" }
     /// Çubuktaki tutamacın yeri
     var currentHue: Double { hue ?? theme.hue }
 
