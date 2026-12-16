@@ -66,7 +66,10 @@ struct SettingsView: View {
     /// Renk çubuğu: tutamacı kaydırdığın yerdeki renk temaya hemen uygulanır. Üstündeki küçük
     /// noktalar hazır temaların yeri; oraya gelince tutamaç o temaya oturur (16.12).
     private var hueBar: some View {
-        GeometryReader { geo in
+        // tema bilgisi GeometryReader'ın dışında okunur ki değişiklik her zaman izlensin (16.12)
+        let current = themeStore.currentHue
+        let thumb = themeStore.isPreset && themeStore.theme.isNeutral ? Color.gray : ThemeGen.preview(current)
+        return GeometryReader { geo in
             let inset: CGFloat = 14
             let w = max(geo.size.width - inset * 2, 1)
             let stops = (0...24).map { ThemeGen.preview(Double($0) / 24) }
@@ -81,11 +84,11 @@ struct SettingsView: View {
                         .offset(x: inset + th.hue * w - 2)
                 }
                 Circle()
-                    .fill(themeStore.isPreset && themeStore.theme.isNeutral ? Color.gray : ThemeGen.preview(themeStore.currentHue))
+                    .fill(thumb)
                     .frame(width: 26, height: 26)
                     .overlay(Circle().stroke(Color.white, lineWidth: 3))
                     .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
-                    .offset(x: inset + themeStore.currentHue * w - 13)
+                    .offset(x: inset + current * w - 13)
             }
             // hizalama solda: yoksa çubuk ortalanıp üstüne bir de kaydırma eklendiği için sağa kayıyordu
             .frame(width: geo.size.width, height: 34, alignment: .leading)

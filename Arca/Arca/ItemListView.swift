@@ -216,11 +216,14 @@ struct ItemListView: View {
                         .lineLimit(1)
                     // 16.12: doluluk araç kartında (bagajın bilgisi): çubuk + yüzde + litre
                     if !store.items.isEmpty {
+                        // renk GeometryReader'ın dışında okunur: içeride okunan tema rengi değişikliği izlenmiyor,
+                        // çubuk uygulama kapanana kadar eski renkte kalıyordu (16.12)
+                        let barColor = fillColor
                         HStack(spacing: 12) {
                             GeometryReader { g in
                                 ZStack(alignment: .leading) {
                                     Capsule().fill(Color(.systemGray5))
-                                    Capsule().fill(fillColor)
+                                    Capsule().fill(barColor)
                                         .frame(width: g.size.width * min(1, fillRatio))
                                 }
                             }
@@ -335,9 +338,10 @@ struct ItemListView: View {
             .buttonBorderShape(.roundedRectangle(radius: 14))
             // Arama ~2 s sürer (H2 süre sınırı): düğmenin içi soldan sağa dolar, "ne kadar kaldı" görünür (15.12)
             .overlay(alignment: .leading) {
+                let progressColor = Brand.onAction.opacity(0.18)   // tema değişince yenilensin diye dışarıda
                 GeometryReader { g in
                     Rectangle()
-                        .fill(Brand.onAction.opacity(0.18))
+                        .fill(progressColor)
                         .frame(width: g.size.width * planProgress)
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
