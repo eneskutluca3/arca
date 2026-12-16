@@ -17,7 +17,8 @@ Ayrıntılı deney adımları: "Arca - Deney Kılavuzu" belgesi.
       Bitince ⋯ → "Ölçüm verisini paylaş (H1)" → CSV'yi AirDrop'la Mac'e (Developer → arca → experiments → H1).
 - [ ] **15 Aralık · A4** (30 dk): H1'deki kutulardan 3-5 tanesi, + → "Fotoğraftan ölç (A4 kâğıdı)".
 - [ ] **16-17 Aralık · H4** (yaklaşık 3 saat): yerde Duster düzeneği (100 × 66,5 cm, yükseklik 70,6 cm),
-      5 senaryo × elle / plan. Plan turunda ilk çıkan "Önerilen" plan kullanılır. Tablonun ve turların fotoğrafları →
+      5 senaryo × elle / plan (formda en az 5). Her turda: sığan eşya, DENEME SAYISI (her koyuş 1, düzeltme +1),
+      başarı (hepsi kurallara uygun sığdı mı), süre, ihlal. Plan turunda ilk çıkan "Önerilen" plan kullanılır. Tablonun ve turların fotoğrafları →
       experiments → H4.
 - [ ] **Araç bulursan · H5** (30 dk): Aracımı ekle → Bagajı kamerayla ölç (isteğe bağlı en geniş yer adımı dahil)
       + şerit metre.
