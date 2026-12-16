@@ -59,8 +59,8 @@ enum TrunkSceneBuilder {
             return shade(c, -tone)
         }
         let kind = ItemKind.from(name: b.name)
-        // Arca teması: önceki renkler aynen (yerleştirme ekranı değişmedi)
-        if AppTheme.current == .arca && ThemeStore.shared.isPreset {
+        // Varsayılan tema (Lacivert) ve Orman: önceki renkler aynen (yerleştirme ekranı değişmedi)
+        if ThemeStore.shared.isPreset && (AppTheme.current == .lacivert || AppTheme.current == .arca) {
             switch kind {
             case .suitcase: return adjust(Brand.greenUI)
             case .backpack, .duffel: return adjust(Brand.lilacUI)

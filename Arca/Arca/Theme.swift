@@ -35,7 +35,7 @@ struct ThemePalette {
 }
 
 enum AppTheme: String, CaseIterable, Identifiable {
-    // 16.12 akşam: temalar yeniden: nötr zemin + tek vurgu rengi. 'arca' anahtarı artık Orman (varsayılan);
+    // 16.12 akşam: temalar yeniden: nötr zemin + tek vurgu rengi. 'arca' anahtarı artık Orman; varsayılan Lacivert;
     // kaldırılan temaları (Klasik, Gül, Güneş, Sıcak gece, Mor gece) seçmiş olan Orman'a döner.
     case arca, kum, grafit, lacivert, pembe
 
@@ -160,7 +160,7 @@ final class ThemeStore {
         didSet { UserDefaults.standard.set(hue ?? -1, forKey: Self.hueKey) }
     }
     private init() {
-        theme = AppTheme(rawValue: UserDefaults.standard.string(forKey: AppTheme.storageKey) ?? "") ?? .arca
+        theme = AppTheme(rawValue: UserDefaults.standard.string(forKey: AppTheme.storageKey) ?? "") ?? .lacivert
         let h = UserDefaults.standard.object(forKey: Self.hueKey) as? Double ?? -1
         hue = h >= 0 ? h : nil
     }
@@ -203,10 +203,10 @@ enum ThemeGen {
     }
     static func palette(_ h: Double) -> ThemePalette {
         let bg = Pair(light: hex(h, 0.05, 0.955), dark: hex(h, 0.25, 0.075))
-        let accent = Pair(light: hex(h, 0.60, 0.50), dark: hex(h, 0.40, 0.84))
+        let accent = Pair(light: hex(h, 0.62, 0.60), dark: hex(h, 0.52, 0.80))
         return ThemePalette(background: bg, card: Pair(light: 0xFFFFFF, dark: hex(h, 0.18, 0.13)),
                             bar: bg, accent: accent,
-                            action: Pair(light: accent.light, dark: hex(h, 0.48, 0.70)),
+                            action: Pair(light: accent.light, dark: hex(h, 0.55, 0.72)),
                             onAction: Pair(light: 0xFFFFFF, dark: bg.dark),
                             sceneTop: Pair(light: hex(h, 0.02, 0.975), dark: hex(h, 0.15, 0.16)),
                             sceneBottom: Pair(light: hex(h, 0.07, 0.89), dark: hex(h, 0.25, 0.05)))
@@ -227,11 +227,9 @@ enum ThemeGen {
         UIColor(hex: c).getHue(&h, saturation: &s, brightness: &b, alpha: &a)
         return hex(Double(h), min(Double(s) * sm, 1), min(Double(b) * bm, 1))
     }
-    /// Çubuktaki renk: o tondan üretilecek temanın vurgu rengi
-    static func preview(_ h: Double) -> Color {
-        let p = palette(h).accent
-        return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: p.dark) : UIColor(hex: p.light) })
-    }
+    /// Çubuktaki renk: açık ve koyu modda aynı, orta parlaklıkta dolgun ton (16.12: açıkta fazla koyu,
+    /// koyuda pastel duruyordu)
+    static func preview(_ h: Double) -> Color { Color(hex: hex(h, 0.55, 0.74)) }
 }
 
 /// Görünüm modu: telefonun ayarına uy, hep açık ya da hep koyu
