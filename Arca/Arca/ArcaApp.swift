@@ -71,8 +71,9 @@ struct RootView: View {
                 // ana ekran altından belirir. Kısa ve sade; dikkat içerikte kalır.
                 SplashView { openApp() }
                     .task {
-                        // açılış ekranı çizildikten hemen sonra ana ekranı arkada hazırla
-                        try? await Task.sleep(for: .milliseconds(300))
+                        // ana ekran, açılış animasyonu durduktan sonra (stoplar yandıktan sonraki kısa
+                        // bekleme) kurulur: animasyon sırasında kurulunca açılış takılıyordu
+                        try? await Task.sleep(for: .milliseconds(2280))
                         mainReady = true
                     }
                     .scaleEffect(1 + 0.04 * reveal)

@@ -242,7 +242,7 @@ struct SplashView: View {
         // 1,45–2,25 ışıklar
         withAnimation(.easeInOut(duration: 0.8)) { lightsOn = true }
         await wait(0.8)
-        await wait(0.3)                                                    // ~2,6 s
+        await wait(0.45)                     // ~2,7 s; bu sırada ana ekran arkada kurulur (ArcaApp)
         finish()
     }
 
