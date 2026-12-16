@@ -147,21 +147,10 @@ struct SplashView: View {
     }
 
     @ViewBuilder private func logo(width w: CGFloat) -> some View {
-        Image("ArcaYazi")
-            .renderingMode(.template)
-            .resizable()
-            .scaledToFit()
+        // 16.12 gece: yazı harf iskeletinden, orta kalınlıkta ve aralıklı çizilir (ana ekranla aynı);
+        // "kalemle çizilme" doğrudan çizginin ilerlemesiyle
+        ArcaWordmarkView(width: w * 0.9, progress: draw)
             .foregroundStyle(wordmark)
-            .frame(width: w, height: w * ArcaWordmarkPath.aspect)
-            .mask {
-                if draw < 1 {
-                    ArcaWordmarkPath()
-                        .trim(from: 0, to: draw)
-                        .stroke(style: StrokeStyle(lineWidth: w * 0.05, lineCap: .round, lineJoin: .round))
-                } else {
-                    Rectangle()
-                }
-            }
             .opacity(logoBright ? 1 : 0.82)
             .shadow(color: .white.opacity(logoBright && isDark ? 0.18 : 0), radius: 6)
     }
