@@ -36,8 +36,8 @@ struct ThemePalette {
 
 enum AppTheme: String, CaseIterable, Identifiable {
     // 16.12 akşam: temalar yeniden: nötr zemin + tek vurgu rengi. 'arca' anahtarı artık Orman (varsayılan);
-    // kaldırılan temaları (Klasik, Gül, Güneş, Sıcak gece) seçmiş olan Orman'a döner.
-    case arca, kum, grafit, lacivert, pembe, morGece
+    // kaldırılan temaları (Klasik, Gül, Güneş, Sıcak gece, Mor gece) seçmiş olan Orman'a döner.
+    case arca, kum, grafit, lacivert, pembe
 
     var id: String { rawValue }
     static let storageKey = "appTheme"
@@ -53,7 +53,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .grafit: "Grafit"
         case .lacivert: "Lacivert"
         case .pembe: "Pembe"
-        case .morGece: "Mor gece"
         }
     }
 
@@ -64,7 +63,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .grafit: "Gri tonlar, çelik mavisi"
         case .lacivert: "Mürekkep laciverti ve grafit"
         case .pembe: "Gül kurusu, nötr zemin"
-        case .morGece: "Lavanta ve pembe tonlar (Dracula esinli)"
         }
     }
 
@@ -95,11 +93,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
                          bar: Pair(light: 0xF6F1F1, dark: 0x161213), accent: Pair(light: 0x9C4560, dark: 0xE3A1B3),
                          action: Pair(light: 0x9C4560, dark: 0xD98CA2), onAction: Pair(light: 0xFFFFFF, dark: 0x161213),
                          sceneTop: Pair(light: 0xFBF7F7, dark: 0x2E2427), sceneBottom: Pair(light: 0xE9DEDF, dark: 0x0E0B0C))
-        case .morGece:
-            ThemePalette(background: Pair(light: 0xE9E6F5, dark: 0x21222C), card: Pair(light: 0xF7F5FD, dark: 0x343746),
-                         bar: Pair(light: 0xE9E6F5, dark: 0x21222C), accent: Pair(light: 0xA8367A, dark: 0xF29BCB),
-                         action: Pair(light: 0x7354D6, dark: 0xA88CF5), onAction: Pair(light: 0xFFFFFF, dark: 0x1E1F29),
-                         sceneTop: Pair(light: 0xF5F3FC, dark: 0x3B3E51), sceneBottom: Pair(light: 0xD9D4EE, dark: 0x1A1B23))
         }
     }
 
@@ -117,9 +110,13 @@ enum AppTheme: String, CaseIterable, Identifiable {
                               warning: Pair(light: 0xB05A12, dark: 0xF0A35E), warningFill: 0xF0A35E)
         case .pembe: ItemKit(suitcase: 0xB85C78, box: 0xE3A1B3, bag: 0x8E6A8A, soft: 0xC9B3BA,
                               warning: Pair(light: 0x9A5B12, dark: 0xE9B26A), warningFill: 0xE9B26A)
-        case .morGece: ItemKit(suitcase: 0xA88CF5, box: 0x8BE9FD, bag: 0xF29BCB, soft: 0x9AA0BF,
-                              warning: Pair(light: 0x7A6A00, dark: 0xF1FA8C), warningFill: 0xE6EE7A)
         }
+    }
+
+    /// Tema seçicideki renk dairesi: temanın vurgu rengi (açık/koyu görünüme göre).
+    var dot: Color {
+        let pair = palette.accent
+        return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: pair.dark) : UIColor(hex: pair.light) })
     }
 
     var swatch: [Color] {

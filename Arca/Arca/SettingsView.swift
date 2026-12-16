@@ -29,29 +29,28 @@ struct SettingsView: View {
     @State private var testState: TestState = .idle
     enum TestState: Equatable { case idle, testing, ok, failed(String) }
 
-    private func themeRow(_ th: AppTheme) -> some View {
-        HStack(spacing: 12) {
-            // o anki görünümdeki küçük önizleme: zemin, kart, vurgu, düğme
-            HStack(spacing: 0) {
-                ForEach(Array(th.swatch.enumerated()), id: \.offset) { _, c in c }
+    /// Paint'teki kalem rengi gibi: daireye dokununca tema hemen uygulanır (16.12).
+    private var themeDots: some View {
+        HStack(spacing: 0) {
+            ForEach(AppTheme.allCases) { th in
+                let on = themeStore.theme == th
+                Button {
+                    withAnimation(.easeInOut(duration: 0.25)) { themeStore.theme = th }
+                } label: {
+                    Circle()
+                        .fill(th.dot)
+                        .frame(width: 34, height: 34)
+                        .padding(4)
+                        .overlay(Circle().stroke(on ? Color.primary : .clear, lineWidth: 2))
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(th.title)
+                .accessibilityAddTraits(on ? .isSelected : [])
             }
-            .frame(width: 64, height: 30)
-            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(.secondary.opacity(0.3)))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(th.title).font(.body.weight(.semibold))
-                Text(th.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-            }
-            Spacer(minLength: 0)
-            // işaret yeri her satırda hep ayrılır: seçince yazı alt satıra kaymaz (16.12)
-            Image(systemName: "checkmark.circle.fill")
-                .font(.title3)
-                .foregroundStyle(Brand.accent)
-                .opacity(themeStore.theme == th ? 1 : 0)
-                .frame(width: 24)
         }
-        .contentShape(Rectangle())
-        .accessibilityAddTraits(themeStore.theme == th ? .isSelected : [])
+        .padding(.vertical, 2)
     }
 
     var body: some View {
@@ -59,10 +58,8 @@ struct SettingsView: View {
             Form {
                 Group {
                 Section {
-                    ForEach(AppTheme.allCases) { th in
-                        Button { withAnimation(.easeInOut(duration: 0.25)) { themeStore.theme = th } } label: { themeRow(th) }
-                            .buttonStyle(.plain)
-                    }
+                    themeDots
+                    LabeledContent("Seçili", value: themeStore.theme.title)
                     Picker("Görünüm", selection: $appearanceRaw) {
                         ForEach(AppearanceMode.allCases) { m in Text(m.title).tag(m.rawValue) }
                     }
@@ -70,7 +67,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Tema")
                 } footer: {
-                    Text("Logo ve eşya renkleri her temada aynı kalır.")
+                    Text("Bir renge dokun, bütün uygulama o renge geçer.")
                 }
                 .listRowBackground(Brand.card)
 
