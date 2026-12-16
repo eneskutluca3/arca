@@ -222,7 +222,7 @@ struct SplashView: View {
         withAnimation(.easeOut(duration: 0.5)) { cornersIn = true }
         await wait(0.05)
         // 0,05–0,6 yazı
-        withAnimation(.easeInOut(duration: 0.55)) { draw = 1 }
+        withAnimation(.easeInOut(duration: 0.7)) { draw = 1 }
         await wait(0.35)
         // 0,4–1,4 araba (yazı bitmeden gelmeye başlar)
         withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 1.0)) { carIn = true }

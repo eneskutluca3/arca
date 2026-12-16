@@ -10,6 +10,8 @@
 import SwiftUI
 
 struct ArcaWordmark: Shape {
+    /// Yalnız bu harf (0: A, 1: R, 2: C, 3: A); nil ise hepsi
+    var letter: Int? = nil
     /// Harf aralığı (özgün yazının genişliğine oranla)
     static let gap: CGFloat = 0.045
     /// Çizgi kalınlığı: yazı genişliğine oranla ("orta")
@@ -25,6 +27,7 @@ struct ArcaWordmark: Shape {
         let s = rect.width / span
         var p = Path()
         for (i, stroke) in ArcaWordmarkPath.strokes.enumerated() {
+            if let letter, Self.letterOf[i] != letter { continue }
             let dx = CGFloat(Self.letterOf[i]) * Self.gap
             func pt(_ q: CGPoint) -> CGPoint {
                 CGPoint(x: rect.minX + (q.x + dx - Self.minX) * s, y: rect.minY + (q.y - Self.minY) * s)
@@ -38,15 +41,32 @@ struct ArcaWordmark: Shape {
 }
 
 /// Belirli genişlikte, çizgisi kalınlığa göre içeriden taşmayacak şekilde çizilmiş ARCA yazısı.
-struct ArcaWordmarkView: View {
+/// progress 0→1 iken dört harf neredeyse aynı anda, soldan sağa küçük gecikmeyle çizilir (16.12 gece).
+/// Animatable: ilerleme her karede yeniden hesaplanır, gecikme bu sayede görünür.
+struct ArcaWordmarkView: View, Animatable {
     var width: CGFloat
     var progress: CGFloat = 1
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+    private static let stagger: CGFloat = 0.12      // harfler arası gecikme (toplam sürenin oranı)
+
+    private func letterProgress(_ k: Int) -> CGFloat {
+        let span = 1 - 3 * Self.stagger
+        return min(max((progress - CGFloat(k) * Self.stagger) / span, 0), 1)
+    }
+
     var body: some View {
         let lw = width * ArcaWordmark.weight
-        ArcaWordmark()
-            .trim(from: 0, to: progress)
-            .stroke(style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
-            .frame(width: width, height: width * ArcaWordmark.aspect)
-            .padding(lw / 2)
+        ZStack {
+            ForEach(0..<4, id: \.self) { k in
+                ArcaWordmark(letter: k)
+                    .trim(from: 0, to: letterProgress(k))
+                    .stroke(style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
+            }
+        }
+        .frame(width: width, height: width * ArcaWordmark.aspect)
+        .padding(lw / 2)
     }
 }
