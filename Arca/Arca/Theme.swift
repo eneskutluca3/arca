@@ -101,15 +101,15 @@ enum AppTheme: String, CaseIterable, Identifiable {
     var kit: ItemKit {
         switch self {
         case .arca: ItemKit(suitcase: 0x5FC59F, box: 0x629BF0, bag: 0x9C7BF7, soft: 0x8CA3CC,
-                              warning: Pair(light: 0xA8541A, dark: 0xE8A15E), warningFill: 0xE8A15E)
+                              warning: Pair(light: 0xB54A1F, dark: 0xF08A5D), warningFill: 0xF08A5D)
         case .kum: ItemKit(suitcase: 0xC0623A, box: 0xD9A066, bag: 0x8E6E58, soft: 0xB8A898,
-                              warning: Pair(light: 0x8C6400, dark: 0xE6B85C), warningFill: 0xE6B85C)
+                              warning: Pair(light: 0xB42318, dark: 0xF47066), warningFill: 0xF47066)
         case .grafit: ItemKit(suitcase: 0x5B7FA3, box: 0x8FA9C2, bag: 0x6E6E78, soft: 0xA8ACB4,
-                              warning: Pair(light: 0xB4531A, dark: 0xF0A35E), warningFill: 0xF0A35E)
+                              warning: Pair(light: 0xC2410C, dark: 0xFB923C), warningFill: 0xFB923C)
         case .lacivert: ItemKit(suitcase: 0x3A4560, box: 0x6F7FA0, bag: 0x9AA6BD, soft: 0xB8BFCC,
-                              warning: Pair(light: 0xB05A12, dark: 0xF0A35E), warningFill: 0xF0A35E)
+                              warning: Pair(light: 0xB45309, dark: 0xFBBF24), warningFill: 0xFBBF24)
         case .pembe: ItemKit(suitcase: 0xB85C78, box: 0xE3A1B3, bag: 0x8E6A8A, soft: 0xC9B3BA,
-                              warning: Pair(light: 0x9A5B12, dark: 0xE9B26A), warningFill: 0xE9B26A)
+                              warning: Pair(light: 0xB45309, dark: 0xF5B84E), warningFill: 0xF5B84E)
         }
     }
 

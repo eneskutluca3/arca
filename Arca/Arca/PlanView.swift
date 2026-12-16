@@ -347,7 +347,7 @@ struct PlanView: View {
         marks.enumerated().reduce(Text("")) { acc, e in
             let t = Text((e.offset > 0 ? " · " : "") + e.element.label)
             switch e.element {
-            case .fragile, .fragileLight, .fragileCareful, .heavy: return acc + t.foregroundColor(.primary).fontWeight(.semibold)
+            case .fragile, .fragileLight, .fragileCareful, .heavy: return acc + t.foregroundColor(Brand.accent).fontWeight(.semibold)
             default: return acc + t.foregroundColor(.secondary)
             }
         }
