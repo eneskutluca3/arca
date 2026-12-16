@@ -31,21 +31,21 @@ enum Brand {
     static let lilac = Color(red: 156 / 255, green: 123 / 255, blue: 247 / 255)
 
     /// Seçili temanın eşya renkleri (16.12)
-    static var kitSuitcase: Color { Color(hex: AppTheme.current.kit.suitcase) }
-    static var kitBox: Color { Color(hex: AppTheme.current.kit.box) }
-    static var kitBag: Color { Color(hex: AppTheme.current.kit.bag) }
-    static var kitSoft: Color { Color(hex: AppTheme.current.kit.soft) }
-    static var kitSuitcaseUI: UIColor { UIColor(hex: AppTheme.current.kit.suitcase) }
-    static var kitBoxUI: UIColor { UIColor(hex: AppTheme.current.kit.box) }
-    static var kitBagUI: UIColor { UIColor(hex: AppTheme.current.kit.bag) }
-    static var kitSoftUI: UIColor { UIColor(hex: AppTheme.current.kit.soft) }
+    static var kitSuitcase: Color { Color(hex: ThemeStore.shared.kit.suitcase) }
+    static var kitBox: Color { Color(hex: ThemeStore.shared.kit.box) }
+    static var kitBag: Color { Color(hex: ThemeStore.shared.kit.bag) }
+    static var kitSoft: Color { Color(hex: ThemeStore.shared.kit.soft) }
+    static var kitSuitcaseUI: UIColor { UIColor(hex: ThemeStore.shared.kit.suitcase) }
+    static var kitBoxUI: UIColor { UIColor(hex: ThemeStore.shared.kit.box) }
+    static var kitBagUI: UIColor { UIColor(hex: ThemeStore.shared.kit.bag) }
+    static var kitSoftUI: UIColor { UIColor(hex: ThemeStore.shared.kit.soft) }
     /// Uyarı (dikkat) rengi: temanın kendi turuncusu; hata hâlâ kırmızı
-    static var warning: Color { let w = AppTheme.current.kit.warning; return dyn(w.light, w.dark) }
-    static var warningUI: UIColor { UIColor(hex: AppTheme.current.kit.warningFill) }
+    static var warning: Color { let w = ThemeStore.shared.kit.warning; return dyn(w.light, w.dark) }
+    static var warningUI: UIColor { UIColor(hex: ThemeStore.shared.kit.warningFill) }
 
     /// Seçili temanın açık/koyu renk çifti
     private static func t(_ k: KeyPath<ThemePalette, Pair>, alpha: CGFloat = 1) -> Color {
-        let p = AppTheme.current.palette[keyPath: k]
+        let p = ThemeStore.shared.palette[keyPath: k]
         return dyn(p.light, p.dark, alpha: alpha)
     }
 
@@ -75,7 +75,7 @@ enum Brand {
     static let skyUI = UIColor(red: 98 / 255, green: 155 / 255, blue: 240 / 255, alpha: 1)
     static let greenUI = UIColor(red: 95 / 255, green: 197 / 255, blue: 159 / 255, alpha: 1)
     static let lilacUI = UIColor(red: 156 / 255, green: 123 / 255, blue: 247 / 255, alpha: 1)
-    static var accentUI: UIColor { UIColor(hex: AppTheme.current.palette.accent.light) }
+    static var accentUI: UIColor { UIColor(hex: ThemeStore.shared.palette.accent.light) }
 }
 
 /// Ekran zemini — düz renk, koyu moddaki gibi 3 renkli düzen (15.12):

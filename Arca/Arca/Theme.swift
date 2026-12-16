@@ -119,6 +119,13 @@ enum AppTheme: String, CaseIterable, Identifiable {
         return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: pair.dark) : UIColor(hex: pair.light) })
     }
 
+    /// Temanın vurgu renginin tonu (renk çubuğundaki yeri)
+    var hue: Double {
+        var h: CGFloat = 0
+        UIColor(hex: palette.accent.light).getHue(&h, saturation: nil, brightness: nil, alpha: nil)
+        return Double(h)
+    }
+
     var swatch: [Color] {
         let p = palette
         // görünüme göre açık ya da koyu tonları gösterir (16.12)
@@ -144,11 +151,73 @@ extension UIColor {
 @Observable
 final class ThemeStore {
     static let shared = ThemeStore()
+    static let hueKey = "themeHue"
     var theme: AppTheme {
         didSet { UserDefaults.standard.set(theme.rawValue, forKey: AppTheme.storageKey) }
     }
+    /// Renk çubuğundan seçilen ton (0…1). nil ise hazır temalardan biri kullanılır (16.12).
+    var hue: Double? {
+        didSet { UserDefaults.standard.set(hue ?? -1, forKey: Self.hueKey) }
+    }
     private init() {
         theme = AppTheme(rawValue: UserDefaults.standard.string(forKey: AppTheme.storageKey) ?? "") ?? .arca
+        let h = UserDefaults.standard.object(forKey: Self.hueKey) as? Double ?? -1
+        hue = h >= 0 ? h : nil
+    }
+
+    var palette: ThemePalette { hue.map(ThemeGen.palette) ?? theme.palette }
+    var kit: ItemKit { hue.map(ThemeGen.kit) ?? theme.kit }
+    var title: String { hue == nil ? theme.title : "Özel renk" }
+    var isPreset: Bool { hue == nil }
+    /// Çubuktaki tutamacın yeri
+    var currentHue: Double { hue ?? theme.hue }
+
+    func choose(_ th: AppTheme) { theme = th; hue = nil }
+
+    /// Çubukta kaydırılan yer: hazır temanın tonuna çok yakınsa o temaya oturur, değilse o tondan tema üretilir.
+    func pick(hue h: Double) {
+        if let th = AppTheme.allCases.min(by: { abs($0.hue - h) < abs($1.hue - h) }), abs(th.hue - h) < 0.012 {
+            if theme != th || hue != nil { choose(th) }
+        } else {
+            hue = h
+        }
+    }
+}
+
+/// Tek bir tondan tema üretir: neredeyse nötr zemin, o tonda tek vurgu rengi (hazır temalarla aynı mantık).
+enum ThemeGen {
+    static func hex(_ h: Double, _ s: Double, _ b: Double) -> UInt32 {
+        var x = h.truncatingRemainder(dividingBy: 1); if x < 0 { x += 1 }
+        var r: CGFloat = 0, g: CGFloat = 0, bl: CGFloat = 0, a: CGFloat = 0
+        UIColor(hue: CGFloat(x), saturation: CGFloat(s), brightness: CGFloat(b), alpha: 1)
+            .getRed(&r, green: &g, blue: &bl, alpha: &a)
+        func c(_ v: CGFloat) -> UInt32 { UInt32((min(max(v, 0), 1) * 255).rounded()) }
+        return c(r) << 16 | c(g) << 8 | c(bl)
+    }
+    static func palette(_ h: Double) -> ThemePalette {
+        let bg = Pair(light: hex(h, 0.05, 0.955), dark: hex(h, 0.25, 0.075))
+        let accent = Pair(light: hex(h, 0.60, 0.50), dark: hex(h, 0.40, 0.84))
+        return ThemePalette(background: bg, card: Pair(light: 0xFFFFFF, dark: hex(h, 0.18, 0.13)),
+                            bar: bg, accent: accent,
+                            action: Pair(light: accent.light, dark: hex(h, 0.48, 0.70)),
+                            onAction: Pair(light: 0xFFFFFF, dark: bg.dark),
+                            sceneTop: Pair(light: hex(h, 0.02, 0.975), dark: hex(h, 0.15, 0.16)),
+                            sceneBottom: Pair(light: hex(h, 0.07, 0.89), dark: hex(h, 0.25, 0.05)))
+    }
+    static func kit(_ h: Double) -> ItemKit {
+        // uyarı rengi vurguyla karışmasın: turuncu tonlarda kırmızı, kırmızı/pembe tonlarda kehribar, diğerlerinde turuncu
+        let w: Pair
+        if h >= 0.03 && h < 0.15 { w = Pair(light: 0xB42318, dark: 0xF47066) }
+        else if h < 0.03 || h >= 0.88 { w = Pair(light: 0xB45309, dark: 0xFBBF24) }
+        else { w = Pair(light: 0xC2410C, dark: 0xFB923C) }
+        return ItemKit(suitcase: hex(h, 0.50, 0.70), box: hex(h + 0.07, 0.38, 0.82),
+                       bag: hex(h - 0.07, 0.35, 0.55), soft: hex(h, 0.12, 0.76),
+                       warning: w, warningFill: w.dark)
+    }
+    /// Çubuktaki renk: o tondan üretilecek temanın vurgu rengi
+    static func preview(_ h: Double) -> Color {
+        let p = palette(h).accent
+        return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: p.dark) : UIColor(hex: p.light) })
     }
 }
 

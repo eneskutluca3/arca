@@ -33,9 +33,9 @@ struct SettingsView: View {
     private var themeDots: some View {
         HStack(spacing: 0) {
             ForEach(AppTheme.allCases) { th in
-                let on = themeStore.theme == th
+                let on = themeStore.isPreset && themeStore.theme == th
                 Button {
-                    withAnimation(.easeInOut(duration: 0.25)) { themeStore.theme = th }
+                    withAnimation(.easeInOut(duration: 0.25)) { themeStore.choose(th) }
                 } label: {
                     Circle()
                         .fill(th.dot)
@@ -53,13 +53,48 @@ struct SettingsView: View {
         .padding(.vertical, 2)
     }
 
+    /// Renk çubuğu: tutamacı kaydırdığın yerdeki renk temaya hemen uygulanır. Üstündeki küçük
+    /// noktalar hazır temaların yeri; oraya gelince tutamaç o temaya oturur (16.12).
+    private var hueBar: some View {
+        GeometryReader { geo in
+            let inset: CGFloat = 14
+            let w = max(geo.size.width - inset * 2, 1)
+            let stops = (0...24).map { ThemeGen.preview(Double($0) / 24) }
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(LinearGradient(colors: stops, startPoint: .leading, endPoint: .trailing))
+                    .frame(width: w, height: 12)
+                    .offset(x: inset)
+                ForEach(AppTheme.allCases) { th in
+                    Circle().fill(Color.white.opacity(0.9))
+                        .frame(width: 4, height: 4)
+                        .offset(x: inset + th.hue * w - 2)
+                }
+                Circle()
+                    .fill(ThemeGen.preview(themeStore.currentHue))
+                    .frame(width: 26, height: 26)
+                    .overlay(Circle().stroke(Color.white, lineWidth: 3))
+                    .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                    .offset(x: inset + themeStore.currentHue * w - 13)
+            }
+            .frame(width: geo.size.width, height: 34)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).onChanged { v in
+                themeStore.pick(hue: min(max((v.location.x - inset) / w, 0), 0.999))
+            })
+        }
+        .frame(height: 34)
+        .accessibilityLabel("Tema rengi")
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 Group {
                 Section {
                     themeDots
-                    LabeledContent("Seçili", value: themeStore.theme.title)
+                    hueBar
+                    LabeledContent("Seçili", value: themeStore.title)
                     Picker("Görünüm", selection: $appearanceRaw) {
                         ForEach(AppearanceMode.allCases) { m in Text(m.title).tag(m.rawValue) }
                     }
@@ -67,7 +102,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Tema")
                 } footer: {
-                    Text("Bir renge dokun, bütün uygulama o renge geçer.")
+                    Text("Bir renge dokun ya da çubukta kaydır; bütün uygulama o renge geçer.")
                 }
                 .listRowBackground(Brand.card)
 
