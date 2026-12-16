@@ -133,6 +133,8 @@ struct SettingsView: View {
                     // menü seçicinin rengi UIKit'te ilk açılışta sabitleniyor: tema değişince yeniden kurulur (16.12)
                     .tint(Brand.accent)
                     .id(themeStore.key)
+                    // yeniden kurulurken satır kayma/solma animasyonu olmasın: renk anında değişir (16.12)
+                    .transaction { $0.animation = nil; $0.disablesAnimations = true }
                     NavigationLink {
                         VehiclePickerView(selectedId: selectedVehicle?.id) { v in
                             trunkPresetId = "vehicle:" + v.id
