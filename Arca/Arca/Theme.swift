@@ -68,13 +68,16 @@ enum AppTheme: String, CaseIterable, Identifiable {
     var isNeutral: Bool { self == .siyahBeyaz }
 
     /// Seçicideki daire: açık ve koyu modda aynı, orta tonlu temsil rengi (16.12)
+    /// Renk çubuğunda yeri olan tema (renkli olanlar). Siyah beyaz ve Grafit nötr: çubukta yerleri yok.
+    var onBar: Bool { self != .siyahBeyaz && self != .grafit }
+
+    /// Seçicideki daire (16.12 gece): renkli temaların dairesi renk çubuğunun o temanın yerindeki rengiyle
+    /// birebir aynı; böylece daireler çubuktan alınmış gibi durur. Nötr temalar sabit gri/siyah.
     var dot: Color {
         switch self {
         case .siyahBeyaz: Color(hex: 0x222222)
-        case .arca: Color(hex: 0x3F8A64)
         case .grafit: Color(hex: 0x6B747C)
-        case .lacivert: Color(hex: 0x3B4E7A)
-        case .pembe: Color(hex: 0xC0637F)
+        default: ThemeGen.preview(hue)
         }
     }
 
@@ -185,7 +188,7 @@ final class ThemeStore {
 
     /// Çubukta kaydırılan yer: hazır temanın tonuna çok yakınsa o temaya oturur, değilse o tondan tema üretilir.
     func pick(hue h: Double) {
-        if let th = AppTheme.allCases.filter({ !$0.isNeutral }).min(by: { abs($0.hue - h) < abs($1.hue - h) }), abs(th.hue - h) < 0.012 {
+        if let th = AppTheme.allCases.filter({ $0.onBar }).min(by: { abs($0.hue - h) < abs($1.hue - h) }), abs(th.hue - h) < 0.012 {
             if theme != th || hue != nil { choose(th) }
         } else {
             hue = h
@@ -231,7 +234,7 @@ enum ThemeGen {
     }
     /// Çubuktaki renk: açık ve koyu modda aynı, orta parlaklıkta dolgun ton (16.12: açıkta fazla koyu,
     /// koyuda pastel duruyordu)
-    static func preview(_ h: Double) -> Color { Color(hex: hex(h, 0.55, 0.74)) }
+    static func preview(_ h: Double) -> Color { Color(hex: hex(h, 0.50, 0.60)) }
 }
 
 /// Görünüm modu: telefonun ayarına uy, hep açık ya da hep koyu

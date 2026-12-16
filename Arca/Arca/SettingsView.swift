@@ -38,8 +38,8 @@ struct SettingsView: View {
     /// Paint'teki kalem rengi gibi: daireye dokununca tema hemen uygulanır (16.12).
     private var themeDots: some View {
         HStack(spacing: 0) {
-            // önce Siyah beyaz, sonra çubuktaki sırayla (Orman, Grafit, Lacivert, Pembe)
-            ForEach(AppTheme.allCases.sorted { ($0.isNeutral ? -1 : $0.hue) < ($1.isNeutral ? -1 : $1.hue) }) { th in
+            // önce nötrler (Siyah beyaz, Grafit), sonra çubuktaki sırayla (Orman, Lacivert, Pembe)
+            ForEach(AppTheme.allCases.sorted { ($0.onBar ? $0.hue : ($0.isNeutral ? -2 : -1)) < ($1.onBar ? $1.hue : ($1.isNeutral ? -2 : -1)) }) { th in
                 let on = themeStore.isPreset && themeStore.theme == th
                 Button {
                     withAnimation(.easeInOut(duration: 0.25)) { themeStore.choose(th) }
@@ -75,7 +75,7 @@ struct SettingsView: View {
         // tema bilgisi GeometryReader'ın dışında okunur ki değişiklik her zaman izlensin (16.12)
         let current = themeStore.currentHue
         let thumb = themeStore.isPreset ? themeStore.theme.dot : ThemeGen.preview(current)
-        let showThumb = !(themeStore.isPreset && themeStore.theme.isNeutral)
+        let showThumb = !(themeStore.isPreset && !themeStore.theme.onBar)
         return GeometryReader { geo in
             let inset: CGFloat = 14
             let w = max(geo.size.width - inset * 2, 1)
