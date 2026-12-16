@@ -35,8 +35,9 @@ struct ThemePalette {
 }
 
 enum AppTheme: String, CaseIterable, Identifiable {
-    // 16.12: Sıcak gece ve Güneş kaldırıldı; onları seçmiş olan Arca'ya döner
-    case arca, klasik, morGece, gul
+    // 16.12 akşam: temalar yeniden: nötr zemin + tek vurgu rengi. 'arca' anahtarı artık Orman (varsayılan);
+    // kaldırılan temaları (Klasik, Gül, Güneş, Sıcak gece) seçmiş olan Orman'a döner.
+    case arca, kum, grafit, lacivert, pembe, morGece
 
     var id: String { rawValue }
     static let storageKey = "appTheme"
@@ -47,64 +48,77 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .arca: "Arca"
-        case .klasik: "Klasik"
+        case .arca: "Orman"
+        case .kum: "Kum"
+        case .grafit: "Grafit"
+        case .lacivert: "Lacivert"
+        case .pembe: "Pembe"
         case .morGece: "Mor gece"
-        case .gul: "Gül"
         }
     }
 
     var subtitle: String {
         switch self {
-        case .arca: "Logodan: lacivert ve su yeşili"
-        case .klasik: "Nötr gri ve mavi (VS Code Dark+ esinli)"
+        case .arca: "Derin yeşil, sakin nötr zemin"
+        case .kum: "Sıcak kum, kiremit vurgu"
+        case .grafit: "Gri tonlar, çelik mavisi"
+        case .lacivert: "Mürekkep laciverti ve grafit"
+        case .pembe: "Gül kurusu, nötr zemin"
         case .morGece: "Lavanta ve pembe tonlar (Dracula esinli)"
-        case .gul: "Pudra ve gül pembesi (Rosé Pine esinli)"
         }
     }
 
     var palette: ThemePalette {
         switch self {
         case .arca:
-            ThemePalette(background: Pair(light: 0xD2E0F5, dark: 0x030B26), card: Pair(light: 0xE6EEFB, dark: 0x0C1A45),
-                         bar: Pair(light: 0xD2E0F5, dark: 0x0A1638), accent: Pair(light: 0x2B67DB, dark: 0x3F82EE),
-                         action: Pair(light: 0x5FC59F, dark: 0x36A27E), onAction: Pair(light: 0x0B1A45, dark: 0xFFFFFF),
-                         sceneTop: Pair(light: 0xEAF1FC, dark: 0x13245A), sceneBottom: Pair(light: 0xC8D8F1, dark: 0x050E2E))
-        case .klasik:
-            ThemePalette(background: Pair(light: 0xEDEDED, dark: 0x1E1E1E), card: Pair(light: 0xFAFAFA, dark: 0x2A2A2C),
-                         bar: Pair(light: 0xEDEDED, dark: 0x252526), accent: Pair(light: 0x005FB8, dark: 0x3794FF),
-                         action: Pair(light: 0x007ACC, dark: 0x0E639C), onAction: Pair(light: 0xFFFFFF, dark: 0xFFFFFF),
-                         sceneTop: Pair(light: 0xF6F6F6, dark: 0x37373D), sceneBottom: Pair(light: 0xDCDCDC, dark: 0x18181A))
+            ThemePalette(background: Pair(light: 0xEEF2EF, dark: 0x0E1411), card: Pair(light: 0xFFFFFF, dark: 0x18201B),
+                         bar: Pair(light: 0xEEF2EF, dark: 0x0E1411), accent: Pair(light: 0x2E6B4F, dark: 0x7CC4A0),
+                         action: Pair(light: 0x2E6B4F, dark: 0x4FA27C), onAction: Pair(light: 0xFFFFFF, dark: 0x0E1411),
+                         sceneTop: Pair(light: 0xF6F8F6, dark: 0x1C2620), sceneBottom: Pair(light: 0xDCE3DE, dark: 0x0A0F0C))
+        case .kum:
+            ThemePalette(background: Pair(light: 0xF3EEE6, dark: 0x191613), card: Pair(light: 0xFFFCF7, dark: 0x24201C),
+                         bar: Pair(light: 0xF3EEE6, dark: 0x191613), accent: Pair(light: 0xA9502A, dark: 0xE0906A),
+                         action: Pair(light: 0xA9502A, dark: 0xD47E55), onAction: Pair(light: 0xFFFFFF, dark: 0x191613),
+                         sceneTop: Pair(light: 0xFBF8F3, dark: 0x2A251F), sceneBottom: Pair(light: 0xE6DED2, dark: 0x12100E))
+        case .grafit:
+            ThemePalette(background: Pair(light: 0xF2F2F0, dark: 0x111214), card: Pair(light: 0xFFFFFF, dark: 0x1C1D20),
+                         bar: Pair(light: 0xF2F2F0, dark: 0x111214), accent: Pair(light: 0x2F5F8A, dark: 0x8DB3D9),
+                         action: Pair(light: 0x1F2937, dark: 0xE5E7EB), onAction: Pair(light: 0xFFFFFF, dark: 0x111214),
+                         sceneTop: Pair(light: 0xF8F8F7, dark: 0x2A2B2F), sceneBottom: Pair(light: 0xDFDFDC, dark: 0x0B0C0D))
+        case .lacivert:
+            ThemePalette(background: Pair(light: 0xF1F1F3, dark: 0x0E1016), card: Pair(light: 0xFFFFFF, dark: 0x1A1D26),
+                         bar: Pair(light: 0xF1F1F3, dark: 0x0E1016), accent: Pair(light: 0x3A4560, dark: 0xAEB6C8),
+                         action: Pair(light: 0x1E2638, dark: 0xD5DAE5), onAction: Pair(light: 0xFFFFFF, dark: 0x0E1016),
+                         sceneTop: Pair(light: 0xF7F7F9, dark: 0x262A36), sceneBottom: Pair(light: 0xDCDDE3, dark: 0x090A0F))
+        case .pembe:
+            ThemePalette(background: Pair(light: 0xF6F1F1, dark: 0x161213), card: Pair(light: 0xFFFFFF, dark: 0x221B1D),
+                         bar: Pair(light: 0xF6F1F1, dark: 0x161213), accent: Pair(light: 0x9C4560, dark: 0xE3A1B3),
+                         action: Pair(light: 0x9C4560, dark: 0xD98CA2), onAction: Pair(light: 0xFFFFFF, dark: 0x161213),
+                         sceneTop: Pair(light: 0xFBF7F7, dark: 0x2E2427), sceneBottom: Pair(light: 0xE9DEDF, dark: 0x0E0B0C))
         case .morGece:
             ThemePalette(background: Pair(light: 0xE9E6F5, dark: 0x21222C), card: Pair(light: 0xF7F5FD, dark: 0x343746),
-                         bar: Pair(light: 0xE9E6F5, dark: 0x282A36), accent: Pair(light: 0xA8367A, dark: 0xF29BCB),
+                         bar: Pair(light: 0xE9E6F5, dark: 0x21222C), accent: Pair(light: 0xA8367A, dark: 0xF29BCB),
                          action: Pair(light: 0x7354D6, dark: 0xA88CF5), onAction: Pair(light: 0xFFFFFF, dark: 0x1E1F29),
                          sceneTop: Pair(light: 0xF5F3FC, dark: 0x3B3E51), sceneBottom: Pair(light: 0xD9D4EE, dark: 0x1A1B23))
-        case .gul:
-            ThemePalette(background: Pair(light: 0xF2E4E4, dark: 0x191724), card: Pair(light: 0xFFF7F6, dark: 0x26233A),
-                         bar: Pair(light: 0xF2E4E4, dark: 0x1F1D2E), accent: Pair(light: 0xA4506A, dark: 0xEBBCBA),
-                         action: Pair(light: 0xE58FA6, dark: 0xEB6F92), onAction: Pair(light: 0x2A1E2E, dark: 0x191724),
-                         sceneTop: Pair(light: 0xFCF3F2, dark: 0x2D2A45), sceneBottom: Pair(light: 0xE6CFD1, dark: 0x13111C))
         }
     }
 
-    /// Ayarlar'daki küçük önizleme için (zemin, kart, vurgu, düğme) — koyu hâlleri
-    /// Eşya renk takımı (16.12): valiz, koli, çanta, şekil alan + tek uyarı rengi. Liste ikonları, rozetler,
-    /// uyarılar ve 3B sahnedeki eşyalar bu takımdan boyanır; tema başına 5 renkten fazlası yok.
-    /// Arca'nın takımı uygulamanın önceki renkleriyle birebir aynı (yerleştirme ekranı değişmesin diye).
-    // 16.12: uyarı rengi temanın kendi paletinden: Arca turuncu (logodaki stop lambaları), Klasik VS Code
-    // uyarı sarısı, Mor gece Dracula sarısı, Gül Rosé Pine altını.
-    // Yazı olarak kullanılan tonların kart üstünde kontrastı ≥ 4,5 (Güneş koyu 5,0).
+    /// Eşya renk takımı: 3B plandaki eşyalar (valiz, koli, çanta, şekil alan) ve gerçek sorunlar için uyarı rengi
+    /// (sığmadı, bagaj taştı). Listede ikonlar tek renk (vurgu); "ağır/kırılgan" renksiz.
     var kit: ItemKit {
         switch self {
-        case .arca:      ItemKit(suitcase: 0x5FC59F, box: 0x629BF0, bag: 0x9C7BF7, soft: 0x8CA3CC,
-                                 warning: Pair(light: 0xAD4A08, dark: 0xF59E3B), warningFill: 0xF28C26)
-        case .klasik:    ItemKit(suitcase: 0x4EC9B0, box: 0x569CD6, bag: 0xC586C0, soft: 0x9DA5B4,
-                                 warning: Pair(light: 0x8A6A00, dark: 0xCCA700), warningFill: 0xCCA700)
-        case .morGece:   ItemKit(suitcase: 0xA88CF5, box: 0x8BE9FD, bag: 0xF29BCB, soft: 0x9AA0BF,
-                                 warning: Pair(light: 0x7A6A00, dark: 0xF1FA8C), warningFill: 0xE6EE7A)
-        case .gul:       ItemKit(suitcase: 0xD7827E, box: 0x56949F, bag: 0x907AA9, soft: 0x9893A5,
-                                 warning: Pair(light: 0x8F5E17, dark: 0xF6C177), warningFill: 0xEA9D34)
+        case .arca: ItemKit(suitcase: 0x5FC59F, box: 0x629BF0, bag: 0x9C7BF7, soft: 0x8CA3CC,
+                              warning: Pair(light: 0xA8541A, dark: 0xE8A15E), warningFill: 0xE8A15E)
+        case .kum: ItemKit(suitcase: 0xC0623A, box: 0xD9A066, bag: 0x8E6E58, soft: 0xB8A898,
+                              warning: Pair(light: 0x8C6400, dark: 0xE6B85C), warningFill: 0xE6B85C)
+        case .grafit: ItemKit(suitcase: 0x5B7FA3, box: 0x8FA9C2, bag: 0x6E6E78, soft: 0xA8ACB4,
+                              warning: Pair(light: 0xB4531A, dark: 0xF0A35E), warningFill: 0xF0A35E)
+        case .lacivert: ItemKit(suitcase: 0x3A4560, box: 0x6F7FA0, bag: 0x9AA6BD, soft: 0xB8BFCC,
+                              warning: Pair(light: 0xB05A12, dark: 0xF0A35E), warningFill: 0xF0A35E)
+        case .pembe: ItemKit(suitcase: 0xB85C78, box: 0xE3A1B3, bag: 0x8E6A8A, soft: 0xC9B3BA,
+                              warning: Pair(light: 0x9A5B12, dark: 0xE9B26A), warningFill: 0xE9B26A)
+        case .morGece: ItemKit(suitcase: 0xA88CF5, box: 0x8BE9FD, bag: 0xF29BCB, soft: 0x9AA0BF,
+                              warning: Pair(light: 0x7A6A00, dark: 0xF1FA8C), warningFill: 0xE6EE7A)
         }
     }
 

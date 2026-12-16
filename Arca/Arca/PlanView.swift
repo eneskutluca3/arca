@@ -347,7 +347,7 @@ struct PlanView: View {
         marks.enumerated().reduce(Text("")) { acc, e in
             let t = Text((e.offset > 0 ? " · " : "") + e.element.label)
             switch e.element {
-            case .fragile, .fragileLight, .fragileCareful, .heavy: return acc + t.foregroundColor(Brand.warning)
+            case .fragile, .fragileLight, .fragileCareful, .heavy: return acc + t.foregroundColor(.primary).fontWeight(.semibold)
             default: return acc + t.foregroundColor(.secondary)
             }
         }
@@ -361,7 +361,7 @@ struct PlanView: View {
                 Circle().stroke(Color.secondary.opacity(0.2), lineWidth: 5)
                 Circle()
                     .trim(from: 0, to: u)
-                    .stroke(AppTheme.current == .arca ? Brand.green : Brand.greenDeep, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .stroke(Brand.greenDeep, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Text("%\(Int((u * 100).rounded()))")
                     .font(.system(size: 12, weight: .bold, design: .rounded))

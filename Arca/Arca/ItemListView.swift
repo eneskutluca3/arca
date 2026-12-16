@@ -298,7 +298,7 @@ struct ItemListView: View {
 
     private var fillColor: Color {
         if fillRatio > 0.85 { return Brand.warning }  // dikkat: temanın uyarı rengi; sığmıyor: kırmızı
-        return AppTheme.current == .arca ? Brand.green : Brand.greenDeep
+        return Brand.greenDeep
     }
 
     private var planBar: some View {
@@ -534,7 +534,7 @@ struct ItemListView: View {
                           + (it.agirlik > 0 ? String(format: " · %.1f kg", locale: .tr, it.agirlik) : ""))
         for m in ms {
             let label = Text(" · " + Self.shortLabel(m).lowercased(with: .tr))
-            detail = detail + (Self.isCaution(m) ? label.foregroundColor(Brand.warning) : label)
+            detail = detail + (Self.isCaution(m) ? label.foregroundColor(.primary).fontWeight(.medium) : label)
         }
         return HStack(spacing: 12) {
             Image(systemName: Self.icon(for: kind))
