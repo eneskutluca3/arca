@@ -383,7 +383,13 @@ struct ItemListView: View {
                     Button(role: .destructive) {
                         store.removeAll()
                     } label: {
-                        Label("Tüm eşyaları sil", systemImage: "trash")
+                        // ikon da kırmızı: menüde tema rengi ikonu boyuyordu (16.12)
+                        Label {
+                            Text("Tüm eşyaları sil")
+                        } icon: {
+                            Image(uiImage: UIImage(systemName: "trash")?
+                                .withTintColor(.systemRed, renderingMode: .alwaysOriginal) ?? UIImage())
+                        }
                     }
                 }
             } label: {
