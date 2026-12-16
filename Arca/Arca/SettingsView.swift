@@ -78,7 +78,8 @@ struct SettingsView: View {
                     .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
                     .offset(x: inset + themeStore.currentHue * w - 13)
             }
-            .frame(width: geo.size.width, height: 34)
+            // hizalama solda: yoksa çubuk ortalanıp üstüne bir de kaydırma eklendiği için sağa kayıyordu
+            .frame(width: geo.size.width, height: 34, alignment: .leading)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { v in
                 themeStore.pick(hue: min(max((v.location.x - inset) / w, 0), 0.999))
