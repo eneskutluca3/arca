@@ -61,11 +61,16 @@ struct SplashView: View {
 
     // Renkler (tasarım görselinden ölçüldü)
     // 16.12: yeni logoya göre gece laciverti ailesi (eski kral mavisi #071B55… aynı dönüşümle sadeleştirildi)
-    private let navy = Color(red: 16 / 255, green: 27 / 255, blue: 48 / 255)          // #101B30
-    private let navyDeep = Color(red: 14 / 255, green: 24 / 255, blue: 45 / 255)      // köşeler #0E182D
-    private let navyMid = Color(red: 18 / 255, green: 31 / 255, blue: 58 / 255)       // orta #121F3A
-    private let ambient = Color(red: 39 / 255, green: 62 / 255, blue: 111 / 255)      // ortadaki ışık #273E6F
-    private let band = Color(red: 22 / 255, green: 38 / 255, blue: 70 / 255)          // köşe desenleri #162646
+    // 16.12: açılış ekranı uygulamanın o anki görünümüne uyar: koyuda gece laciverti, açıkta açık gri-mavi
+    @Environment(\.colorScheme) private var scheme
+    private var isDark: Bool { scheme == .dark }
+    private func c(_ hex: UInt32) -> Color { Color(hex: hex) }
+    private var navy: Color { isDark ? c(0x101B30) : c(0xE9EDF5) }
+    private var navyDeep: Color { isDark ? c(0x0E182D) : c(0xE1E6EF) }   // köşeler
+    private var navyMid: Color { isDark ? c(0x121F3A) : c(0xE9EDF5) }    // orta (araç görselinin zemini)
+    private var ambient: Color { isDark ? c(0x273E6F) : c(0xFFFFFF) }    // ortadaki ışık
+    private var band: Color { isDark ? c(0x162646) : c(0xDCE2EC) }       // köşe desenleri
+    private var wordmark: Color { isDark ? .white : c(0x13213F) }
     private let orange = Color(red: 1.0, green: 0.42, blue: 0.08)
 
     var body: some View {
@@ -143,7 +148,7 @@ struct SplashView: View {
             .renderingMode(.template)
             .resizable()
             .scaledToFit()
-            .foregroundStyle(.white)
+            .foregroundStyle(wordmark)
             .frame(width: w, height: w * ArcaWordmarkPath.aspect)
             .mask {
                 if draw < 1 {
@@ -155,7 +160,7 @@ struct SplashView: View {
                 }
             }
             .opacity(logoBright ? 1 : 0.82)
-            .shadow(color: .white.opacity(logoBright ? 0.18 : 0), radius: 6)
+            .shadow(color: .white.opacity(logoBright && isDark ? 0.18 : 0), radius: 6)
     }
 
     /// Araba görseli 1800 px karede: ortadaki 1024 px asıl çizim, çevresi zeminin yumuşatılmış devamı.
