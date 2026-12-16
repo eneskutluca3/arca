@@ -155,6 +155,14 @@ final class ThemeStore {
         didSet { UserDefaults.standard.set(hue ?? -1, forKey: Self.hueKey) }
     }
     private init() {
+        // 16.12 gece (bir kez): yeni varsayılanlara dön — tema Lacivert, görünüm Telefona göre
+        let d = UserDefaults.standard
+        if !d.bool(forKey: "defaults_1612") {
+            d.set(AppTheme.lacivert.rawValue, forKey: AppTheme.storageKey)
+            d.set(-1.0, forKey: Self.hueKey)
+            d.set(AppearanceMode.system.rawValue, forKey: AppearanceMode.storageKey)
+            d.set(true, forKey: "defaults_1612")
+        }
         theme = AppTheme(rawValue: UserDefaults.standard.string(forKey: AppTheme.storageKey) ?? "") ?? .lacivert
         let h = UserDefaults.standard.object(forKey: Self.hueKey) as? Double ?? -1
         hue = h >= 0 ? h : nil
