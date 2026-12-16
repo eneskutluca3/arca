@@ -225,23 +225,24 @@ struct SplashView: View {
             carIn = true; lightsOn = true
             await wait(1.0); finish(); return
         }
-        // 0,0–0,6 zemin
+        // 16.12 gece: zemin artık ilk kareden dolu olduğu için başta boş lacivert beklenmez; yazı hemen
+        // çizilmeye başlar, araba yazıyla üst üste biner. Toplam ~2,7 s.
         withAnimation(.easeOut(duration: 0.6)) { bgIn = true }
         withAnimation(.easeOut(duration: 0.9)) { glowIn = true }
-        withAnimation(.easeOut(duration: 0.6).delay(0.15)) { cornersIn = true }
-        await wait(0.6)
-        // 0,6–1,3 yazı
+        withAnimation(.easeOut(duration: 0.5)) { cornersIn = true }
+        await wait(0.05)
+        // 0,05–0,6 yazı
         withAnimation(.easeInOut(duration: 0.55)) { draw = 1 }
-        await wait(0.55)
+        await wait(0.35)
+        // 0,4–1,4 araba (yazı bitmeden gelmeye başlar)
+        withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 1.0)) { carIn = true }
+        await wait(0.2)
         withAnimation(.easeOut(duration: 0.3)) { logoBright = true }
-        await wait(0.15)                                                   // 1,3 s
-        // 1,3–2,5 araba
-        withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 1.2)) { carIn = true }
-        await wait(1.2)                                                    // 2,5 s
-        // 2,5–3,5 ışıklar
-        withAnimation(.easeInOut(duration: 1.0)) { lightsOn = true }
-        await wait(1.0)                                                    // 3,5 s
-        await wait(0.3)                                                    // 3,8 s
+        await wait(0.85)                                                   // 1,45 s
+        // 1,45–2,25 ışıklar
+        withAnimation(.easeInOut(duration: 0.8)) { lightsOn = true }
+        await wait(0.8)
+        await wait(0.3)                                                    // ~2,6 s
         finish()
     }
 
