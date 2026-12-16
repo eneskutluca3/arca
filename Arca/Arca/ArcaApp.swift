@@ -9,10 +9,29 @@ import SwiftUI
 
 @main
 struct ArcaApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     var body: some Scene {
         WindowGroup {
             RootView()
         }
+    }
+}
+
+/// 16.12 gece: açılış ekranı her zaman koyu. Pencere sahnesi daha ilk kare çizilmeden koyuya ayarlanır;
+/// yoksa açılışta üstteki saat bir an siyah olup sonra beyaza dönüyordu. Kullanıcının görünüm seçimi
+/// (Açık / Koyu / Telefona göre) açılış bitince uygulanır (RootView.openApp).
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let c = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        c.delegateClass = SplashSceneDelegate.self
+        return c
+    }
+}
+
+final class SplashSceneDelegate: NSObject, UIWindowSceneDelegate {
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        (scene as? UIWindowScene)?.traitOverrides.userInterfaceStyle = .dark
     }
 }
 
@@ -33,7 +52,6 @@ struct RootView: View {
 
     var body: some View {
         themedStack
-            .onAppear { AppearanceMode.apply(rawValue: appearance, animated: false) }
             .onChange(of: appearance) { _, new in AppearanceMode.apply(rawValue: new) }
     }
 
@@ -55,6 +73,11 @@ struct RootView: View {
     }
 
     private func openApp() {
+        // açılış bitti: sahnedeki geçici "koyu" kaldırılır, kullanıcının görünüm seçimi uygulanır
+        for scene in UIApplication.shared.connectedScenes {
+            (scene as? UIWindowScene)?.traitOverrides.remove(UITraitUserInterfaceStyle.self)
+        }
+        AppearanceMode.apply(rawValue: appearance, animated: false)
         withAnimation(.easeOut(duration: 0.4)) { reveal = 1 }
         // animasyon bitince açılış ekranını hiyerarşiden kaldır
         Task { @MainActor in
