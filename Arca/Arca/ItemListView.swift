@@ -539,7 +539,7 @@ struct ItemListView: View {
         return HStack(spacing: 12) {
             Image(systemName: Self.icon(for: kind))
                 .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(Self.iconColor(for: kind))
+                .foregroundStyle(Brand.accent)        // 16.12: listede tek renk (temanın vurgusu); tür renkleri 3B planda
                 .frame(width: 30)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
