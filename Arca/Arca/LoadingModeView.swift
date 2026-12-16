@@ -264,8 +264,8 @@ struct MarkChips: View {
         marks.enumerated().reduce(Text("")) { acc, e in
             let t = Text((e.offset > 0 ? " · " : "") + e.element.label)
             switch e.element {
-            case .fragile, .fragileLight, .fragileCareful, .heavy: return acc + t.foregroundStyle(Brand.accent).fontWeight(.semibold)
-            default: return acc + t.foregroundStyle(.secondary)
+            case .fragile, .fragileLight, .fragileCareful, .heavy: return Text("\(acc)\(t.foregroundStyle(Brand.accent).fontWeight(.semibold))")
+            default: return Text("\(acc)\(t.foregroundStyle(.secondary))")
             }
         }
         .font(.subheadline.weight(.medium))

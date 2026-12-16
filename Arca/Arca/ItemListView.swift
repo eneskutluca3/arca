@@ -542,7 +542,8 @@ struct ItemListView: View {
                           + (it.agirlik > 0 ? String(format: " · %.1f kg", locale: .tr, it.agirlik) : ""))
         for m in ms {
             let label = Text(" · " + Self.shortLabel(m).lowercased(with: .tr))
-            detail = detail + (Self.isCaution(m) ? label.foregroundStyle(Brand.accent).fontWeight(.semibold) : label)
+            let part = Self.isCaution(m) ? label.foregroundStyle(Brand.accent).fontWeight(.semibold) : label
+            detail = Text("\(detail)\(part)")
         }
         return HStack(spacing: 12) {
             Image(systemName: Self.icon(for: kind))

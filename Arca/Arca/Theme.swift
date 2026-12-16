@@ -168,7 +168,10 @@ final class ThemeStore {
         hue = h >= 0 ? h : nil
     }
 
-    var palette: ThemePalette { hue.map(ThemeGen.palette) ?? theme.palette }
+    var palette: ThemePalette {
+        if let h = hue { return ThemeGen.palette(h) }
+        return theme.palette
+    }
     /// Uyarı (bagaj dolu, sığmadı) ayrı bir turuncu/kırmızı değil: temanın kendi vurgusunun daha koyu ve
     /// doygun hâli (açıkta) / daha parlak hâli (koyuda). Böylece her temada o temanın rengine uyar (16.12).
     var kit: ItemKit {
