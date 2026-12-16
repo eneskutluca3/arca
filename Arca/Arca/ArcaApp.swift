@@ -47,6 +47,9 @@ struct RootView: View {
     }
 
     @State private var showSplash = true
+    /// Ana ekran açılış animasyonu başladıktan sonra kurulur (16.12 gece): ilk karede ana ekranın
+    /// (eşya listesi, araç verisi, 3B hazırlığı) kurulması açılışı geciktiriyordu
+    @State private var mainReady = false
     @State private var reveal: CGFloat = 0          // 0: açılış ekranı tam, 1: ana ekran tamamen açıldı
     @AppStorage(AppearanceMode.storageKey) private var appearance = AppearanceMode.system.rawValue
 
@@ -58,13 +61,20 @@ struct RootView: View {
     private var themedStack: some View {
         ZStack {
             // Ana ekran arkada hazır bekler; açılırken çok hafifçe büyüyerek yerine oturur
-            ContentView()
-                .tint(Brand.accent)                           // tema renkleri gözlemlenir, değişince anında yenilenir
-                .scaleEffect(0.97 + 0.03 * reveal)
+            if mainReady {
+                ContentView()
+                    .tint(Brand.accent)                       // tema renkleri gözlemlenir, değişince anında yenilenir
+                    .scaleEffect(0.97 + 0.03 * reveal)
+            }
             if showSplash {
                 // Geçiş (15.12): Instagram / WhatsApp tarzı — açılış ekranı hızlıca solar, hafifçe büyür;
                 // ana ekran altından belirir. Kısa ve sade; dikkat içerikte kalır.
                 SplashView { openApp() }
+                    .task {
+                        // açılış ekranı çizildikten hemen sonra ana ekranı arkada hazırla
+                        try? await Task.sleep(for: .milliseconds(300))
+                        mainReady = true
+                    }
                     .scaleEffect(1 + 0.04 * reveal)
                     .opacity(1 - reveal)
                     .zIndex(1)
@@ -73,6 +83,7 @@ struct RootView: View {
     }
 
     private func openApp() {
+        mainReady = true
         // açılış bitti: sahnedeki geçici "koyu" kaldırılır, kullanıcının görünüm seçimi uygulanır
         for scene in UIApplication.shared.connectedScenes {
             (scene as? UIWindowScene)?.traitOverrides.remove(UITraitUserInterfaceStyle.self)
