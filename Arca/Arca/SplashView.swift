@@ -82,6 +82,9 @@ struct SplashView: View {
             let carW = W * 0.913
 
             ZStack {
+                // düz lacivert zemin ilk kareden itibaren tam opak: arkadaki ana ekran bir an bile görünmez
+                // (açılış [launch] ekranıyla aynı renk, geçiş fark edilmez) (16.12)
+                navyMid
                 background(size: geo.size)
                 car(width: carW)
                     .position(x: W / 2, y: top + boxH * 0.514)
