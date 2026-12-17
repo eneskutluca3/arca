@@ -363,6 +363,15 @@ GOVDE = [
           "konacak ve şekil alır işaretleri vardır. Tasarım kararları kullanıcı geri bildirimiyle şekillenmiştir: "
           "laptop çantasının ezilmemesi gerektiği gözlemi yumuşak eşya kuralını, beğenilmeyen yerleşimler "
           "alternatif ve yönlendirme özelliklerini doğurmuştur."),
+    ("p", "Son haftada arayüz sadeleştirilmiştir: her temada nötr bir zemin ve tek bir vurgu rengi kullanılır; liste "
+          "ikonları tek renktir; uyarı rengi yalnız gerçek sorunlarda (bagaj dolmak üzere, eşya sığmadı) görünür ve "
+          "temanın kendi renginin koyu tonudur. Kullanıcı beş hazır tema (Siyah beyaz, Grafit, Orman, Lacivert, "
+          "Pembe) arasından seçebilir ya da bir renk çubuğunda kaydırarak kendi rengini belirler; seçim anında tüm "
+          "uygulamaya, 3B plandaki eşya renkleri dahil, uygulanır. Görünüm açık, koyu ya da telefona göre "
+          "seçilebilir. Logo yalnız renkleri güncellenerek gece laciverti zemine alınmış, ARCA yazısı harf "
+          "iskeletinden çizilerek her boyutta okunur hâle getirilmiştir. Açılış animasyonunda stop lambaları yanarken "
+          "motor çalışmasını andıran bir titreşim verilir; uygulama içinde titreşim yalnız ölçüm noktası alındığında, "
+          "ölçüm ve plan tamamlandığında, sığmayan eşya olduğunda ve yükleme bittiğinde kullanılır."),
     ("p", "[[Buraya uygulamanın eşya listesi, ölçüm, 3B plan ve yükleme modu ekran görüntüleri şekil olarak "
           "eklenecek.]]"),
 
@@ -394,7 +403,7 @@ GOVDE = [
       ["23-30 Kasım", "EMS kod çözücüsü, dalışlar, paralel portföy, kurallı CP-SAT; sıkıştırılabilir yumuşak eşya; çok dolu bagaj deneyleri"],
       ["1-8 Aralık", "Yükleme modu; kırılgan eşyada üstüne yük seçeneği; kasa tipine göre bagaj üstü; topluluk araçları ve doğrulama; AR ölçüm v4; deney kılavuzu"],
       ["9-14 Aralık", "Alternatif yerleşimler ve yönlendirme; yan cepler; \"bu bagajda olmalı\"; şekil alabilen eşyalar; H2 ve H3'ün son sürümle yeniden ölçülmesi"],
-      ["14-17 Aralık", "H1 ve A4 deneyleri (14 Aralık); kayıtlı eşyalar, seçerek ekleme, açılış ekranı ve marka renkleri; [[H4 deneyi]]"]],
+      ["14-17 Aralık", "H1 ve A4 deneyleri (14 Aralık); kayıtlı eşyalar, seçerek ekleme, açılış ekranı; arayüz sadeleştirme, temalar ve renk seçici, logo, titreşimler (16 Aralık); H4 deneyi (17 Aralık)"]],
      [3.0, 13.0], None),
     ("p", "**Yapay zekâ kullanım beyanı (Kurallar 2.5 ve 9.3).** Projede üretken yapay zekâ aracı olarak Claude "
           "(Anthropic) kod yazımında, birim testlerinde, hata ayıklamada, deney betiklerinde ve rapor taslağında "
@@ -564,7 +573,7 @@ GOVDE = [
         "depodaki experiments klasöründedir.",
         "**Cihaz ve kullanıcı testleri:** Uygulama iOS simülatöründe ve iPhone 13'te denenmiş; 36 otomatik iOS "
         "testinin (34 birim, 2 arayüz) hepsi telefonda geçmiştir. H1 ve A4 gerçek eşyalarla ölçülmüştür; "
-        "[[H4 düzenekte yapılacaktır]].",
+        "H4 gerçek boyutlu düzenekte yapılmıştır.",
     ]),
     ("p", "Algoritma deneyleri 4 çekirdekli bir Linux bilgisayarda, servisin uygulamadaki ayarıyla (3 işçi süreç, "
           "süre sınırı 2 s) çalıştırılmıştır. Servisin kullanıldığı MacBook Air'de 8 çekirdek vardır; bu nedenle "
@@ -575,7 +584,7 @@ GOVDE = [
      [["T-H1", "11 eşya × 3 kamera ölçümü, şerit metreyle karşılaştırma", "Ortalama mutlak hata < 3 cm", "0,64 cm (90 ölçüm) - sağlandı"],
       ["T-H2", "60 rastgele örnek, 5/10/15 eşya, iki bagaj, uçtan uca servis işlevi", "En kötü süre < 3 s", "En kötü 2,62 s - sağlandı"],
       ["T-H3", "60 küçük örnek (4-8 eşya), CP-SAT kesin çözümüyle", "Ortalama fark < 10 puan", "Geometri 0,00; kurallı 4,18 puan - sağlandı"],
-      ["T-H4", "5 senaryo, Duster düzeneği, elle ve planla", "En az 4 senaryoda plan ≥ elle, ihlal yok", "[[Deney sonrası]]"],
+      ["T-H4", "5 senaryo, Duster düzeneği, elle ve planla", "En az 4 senaryoda plan: ≤ deneme, ≥ eşya, ihlal yok", "[[Tablo 20]]"],
       ["T-H5", "Veritabanı ve kendi bagajını ölçme", "≥ 20 model; ölçüm akışı", "29 model - sağlandı; [[araç ölçümü]]"],
       ["T-H6", "Sığmayan eşyalı planlar", "Her sığmayana öneri", "Sağlandı (öneri testleri, senaryolar)"],
       ["T-SEN", "10 gerçekçi senaryo, gerçek bagajlar", "Üst sınır kadar eşya, ihlal yok", "10/10, 0 ihlal"],
@@ -692,14 +701,49 @@ GOVDE = [
           "daha iyi sonucu, 1'inde bir eşya eksik sonuç alınmıştır."),
     ("h3", "6.2.6 H4: Planla yükleme ve elle yükleme"),
     ("p", "Araç erişimi olmadığı için Dacia Duster (3. nesil) bagajının gerçek boyutlu bir düzeneği kurulmuştur: yerde "
-          "100 × 66,5 cm'lik bir alan ve 70,6 cm yükseklik sınırı. Eşyalar H1'de uygulamayla ölçülen ölçüleriyle "
-          "kullanılmıştır. Beş senaryo (doluluk %70, %80, %85, %90 ve kırılgan, ağır, dik ve yumuşak eşyalı %90) "
-          "her biri iki kez yüklenmiştir: planı görmeden elle ve uygulamanın ilk önerdiği planla. Öğrenme etkisini "
-          "dengelemek için ilk yöntem senaryodan senaryoya değiştirilmiştir. Her turda sığan eşya sayısı, süre, "
-          "deneme sayısı (bir eşyanın çıkarılıp yeniden konması) ve kural ihlalleri kaydedilmiştir. Ölçüt: en az 4 "
-          "senaryoda plan, elle yüklemeden en az o kadar eşya sığdırır ve hiç kural ihlali olmaz."),
-    ("p", "[[Tablo: senaryolara göre elle ve planla sığan eşya, süre, deneme sayısı, ihlal; fotoğraflar ve yorum "
-          "deneyden sonra eklenecek.]]"),
+          "100 × 66,5 cm'lik bir alan ve 70,6 cm yükseklik sınırı. Eşyalar H1'de şerit metreyle ölçülen 11 eşyadır. "
+          "Beş senaryo kurulmuştur (Tablo 18): doluluk yaklaşık %70, %80, %85, %90 ve kırılgan ve ağır eşyalı %90. "
+          "Her senaryo iki kez yüklenmiştir: planı görmeden elle ve uygulamanın planıyla (yükleme modu izlenerek). "
+          "Öğrenme etkisini dengelemek için ilk yöntem senaryodan senaryoya değiştirilmiştir. Öneri formundaki "
+          "tanıma uygun olarak her turda sığan eşya sayısı, deneme sayısı (eşyanın bagaja her konuşu 1; yer "
+          "değiştirme, çevirme ya da çıkarıp yeniden koyma +1) ve yerleştirme başarısı (senaryonun tüm eşyaları "
+          "kurallara uygun sığdı mı) kaydedilmiş; ek olarak süre ve kural ihlalleri not edilmiştir. Ölçüt: en az 4 "
+          "senaryoda plan, elle yüklemeden daha az ya da eşit denemeyle en az aynı sayıda eşya sığdırır ve hiç "
+          "kural ihlali olmaz."),
+    ("tablo", 18, "H4 Senaryoları ve Uygulamanın Planı",
+     ["Senaryo", "Eşyalar", "Eşya hacmi / bagaj", "Planda sığan", "Sığmayan", "Plan süresi (s)", "Planın öngördüğü deneme"],
+     [["S1", "Ayakkabı kutusu, küçük kargo, koli, kabin bavulu, büyük koli, yassı kutu ×2", "%71", "7 / 7", "—", "0,52", "7"],
+      ["S2", "S1 − kabin bavulu + orta bavul, sırt çantası", "%81", "8 / 8", "—", "0,57", "8"],
+      ["S3", "Ayakkabı kutusu, küçük kargo, koli, kabin ve orta bavul, büyük koli, yassı kutu", "%86", "6 / 7", "Koli", "1,00", "6"],
+      ["S4", "S3 + yassı kutu 2, sırt çantası", "%90", "8 / 9", "Koli", "1,00", "8"],
+      ["S5", "Ayakkabı kutusu, küçük kargo, koli*, büyük bavul**, büyük koli, yassı kutu ×2, sırt çantası, küçük kutu*", "%90", "7 / 9", "Koli, büyük bavul", "1,00", "7"]],
+     [1.3, 6.2, 1.8, 1.6, 2.0, 1.6, 2.0],
+     "* kırılgan, ** ağır. Plan, servisin uygulamadaki ayarıyla düzeneğin ölçülerine göre hesaplanmıştır; bağımsız "
+     "kural denetiminde (quality.py) tüm planlarda ihlal sayısı 0'dır. Ağırlıklar tahminidir (bavullar 7, 12, 20 kg)."),
+    ("sekil", 3, "H4: Uygulamanın Beş Senaryo İçin Planı", "fig/h4_planlar.png", 15.0,
+     "Bagaj ağzından bakış; numaralar yükleme sırasıdır."),
+    ("p", "Planın sığdıramadığı eşyaların kaçınılmaz olup olmadığı, kuralsız (yalnız geometri) CP-SAT modeliyle "
+          "kontrol edilmiştir (Tablo 19). S3 ve S4'te çözücü, eşyaların tamamının hiçbir dizilimle sığmadığını "
+          "kanıtlamış; uygulamanın planı bu en iyi sayıya ulaşmıştır. S5'te kurallar olmadan 8 eşya sığabilirken "
+          "plan 7 eşya yerleştirmiştir: aradaki fark, kırılgan eşyaların üstünün boş kalması kuralının bedelidir. "
+          "Sığmayan eşyalar için uygulama koliye arka koltuğu (emniyet kemeriyle) önermiş; ağır büyük bavul için "
+          "kabin önerisi verilmemiş, tek bir eşyayı çıkararak yer açılamadığından genel uyarı gösterilmiştir. Birden "
+          "çok eşyanın birlikte çıkarılmasını öneren bir seçenek gelecek çalışmalara bırakılmıştır."),
+    ("tablo", 19, "H4: Planın Kesin Çözücünün Üst Sınırıyla Karşılaştırılması",
+     ["Senaryo", "Plan (kurallı)", "En fazla (kuralsız, kanıtlı)", "Yorum"],
+     [["S3", "6 / 7", "6 / 7", "En iyi sayı"], ["S4", "8 / 9", "8 / 9", "En iyi sayı"],
+      ["S5", "7 / 9", "8 / 9", "Fark kırılganlık kuralından"]],
+     [1.6, 2.6, 4.0, 5.0], "CP-SAT, 50 s; üç senaryoda da en iyilik kanıtlanmıştır (OPTIMAL)."),
+    ("p", "Düzenekte elle ve planla yüklemenin ölçüm sonuçları Tablo 20'de verilmiştir."),
+    ("tablo", 20, "H4: Elle ve Planla Yüklemenin Ölçüm Sonuçları",
+     ["Senaryo", "Yöntem", "Sığan eşya", "Deneme sayısı", "Yerleştirme başarısı", "Süre (dk)", "İhlal"],
+     [["S1", "Elle", "", "", "", "", ""], ["S1", "Arca", "", "", "", "", ""],
+      ["S2", "Elle", "", "", "", "", ""], ["S2", "Arca", "", "", "", "", ""],
+      ["S3", "Elle", "", "", "", "", ""], ["S3", "Arca", "", "", "", "", ""],
+      ["S4", "Elle", "", "", "", "", ""], ["S4", "Arca", "", "", "", "", ""],
+      ["S5", "Elle", "", "", "", "", ""], ["S5", "Arca", "", "", "", "", ""]],
+     [1.6, 1.8, 2.2, 2.4, 3.2, 2.0, 1.6], None),
+    ("p", "[[Tablo 20'nin yorumu ve ölçütün sağlanıp sağlanmadığı öğrenci tarafından eklenecektir.]]"),
     ("h3", "6.2.7 H5: Araç veritabanı ve kendi bagajını ölçme"),
     ("p", "Veritabanı 29 modelle hedefi (≥ 20) aşmıştır. Her kayıt üretici kaynağına bağlıdır; yüksekliği kaynakta "
           "olmayan beş model için yükseklik, aynı platformdaki araçlardan tahmin edilmiş ve kayıtta \"tahmin\" "
@@ -708,10 +752,10 @@ GOVDE = [
     ("h2", "6.3 Performans Değerlendirmesi"),
     ("p", "H2'de servisin plan işlevi uçtan uca ölçülmüştür: paralel portföy (2 s) ve sığmayan eşyalar varsa öneri "
           "üretimi; ağ gecikmesi hariçtir. Örnekler rastgele üretilmiştir (en 15-60, boy 15-50, yükseklik 10-40 "
-          "cm; ağırlık 1-25 kg; %15 kırılgan, %20 dik durmalı). Sonuçlar Şekil 3 ve Tablo 18'dedir."),
-    ("sekil", 3, "H2: Eşya Sayısına Göre Plan Üretme Süresi", "fig/h2_sure.png", 14.5,
+          "cm; ağırlık 1-25 kg; %15 kırılgan, %20 dik durmalı). Sonuçlar Şekil 4 ve Tablo 21'dedir."),
+    ("sekil", 4, "H2: Eşya Sayısına Göre Plan Üretme Süresi", "fig/h2_sure.png", 14.5,
      "Noktalar 10 örneğin ortalaması, çizgiler en küçük ve en büyük süredir. Kesik çizgi H2 sınırıdır (3 s)."),
-    ("tablo", 18, "H2: Plan Üretme Süresi ve Hacim Kullanımı",
+    ("tablo", 21, "H2: Plan Üretme Süresi ve Hacim Kullanımı",
      ["Bagaj", "Eşya", "Ortalama süre (s)", "En kötü süre (s)", "Ort. yerleşen", "Hacim kullanımı (%)"],
      [["Geniş (100×90×50)", "5", "0,51", "0,55", "5,0 / 5", "40,0"], ["Geniş (100×90×50)", "10", "1,97", "2,62", "9,5 / 10", "63,9"],
       ["Geniş (100×90×50)", "15", "2,61", "2,62", "11,1 / 15", "75,7"], ["Küçük (80×60×45)", "5", "1,91", "2,15", "3,2 / 5", "53,5"],
@@ -731,8 +775,8 @@ GOVDE = [
     ("h1", "7. SONUÇ VE ÖNERİLER"),
     ("h2", "7.1 Sonuçlar"),
     ("p", "Proje kapsamında, eşyaları telefonla ölçüp araç bagajı için kurallı ve adım adım bir yükleme planı "
-          "üreten çalışan bir sistem geliştirilmiştir. Hedeflerin durumu Tablo 19'de özetlenmiştir."),
-    ("tablo", 19, "Hedeflerin Durumu",
+          "üreten çalışan bir sistem geliştirilmiştir. Hedeflerin durumu Tablo 22'de özetlenmiştir."),
+    ("tablo", 22, "Hedeflerin Durumu",
      ["Hedef", "Ölçüt", "Sonuç", "Durum"],
      [["H1", "Ortalama mutlak hata < 3 cm", "0,64 cm (11 eşya, 90 ölçüm)", "Sağlandı"],
       ["H2", "15 eşyaya kadar plan < 3 s", "En kötü 2,62 s", "Sağlandı"],
