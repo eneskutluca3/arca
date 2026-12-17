@@ -1,41 +1,80 @@
 # Yapay Zekâ Kullanım Günlüğü
 
 Proje öneri formu Madde 2.5 ve 9.3 gereği, projede yapay zekâ destekli araçların nerede ve nasıl kullanıldığı burada kayıt altına alınır.
-Kullanılan araç: Claude (Anthropic), sohbet ve kod yazma asistanı olarak. Logo görseli için ChatGPT kullanılmıştır.
 
-## Projede benim yaptıklarım (özet)
+**Kullanılan araçlar:** Claude (Anthropic), sohbet ve kod yazma asistanı olarak; ChatGPT, logo görseli için.
 
-- **Konu ve kapsam:** Bagaj yükleme asistanı konusunu seçtim, öneri formunu danışmanımın istediği düzeltmelerle son hâline getirdim, projeye Arca adını verdim; kapsamı küçültmeme ve öneri formundaki her hedefi (H1–H6 ve A4 ölçümü) gerçekleştirme kararını verdim.
-- **Ürün kararları:** Uygulamanın asıl değerinin çok dolu bagajda olduğunu belirledim; 3B görünümde araç modeli değil yalnız bagaj olmasına, yükleme modunun ve önerilerin nasıl çalışacağına karar verdim.
-- **Önerdiğim kural ve özellikler:** "Mutlaka bagaja" önceliği, küçük eşyaların kabine alınması, kırılganın üstüne ne konabileceği, "Kapağa yakın" kuralı, laptop çantasının ezilmemesi (yumuşak eşya kuralı), yan cepli bagaj, alternatif yerleşimler, "bunun yeri burası olmasın" yönlendirmesi, "Bu bagajda olmalı" düğmesi, poşet gibi şekil alabilen eşyalar, kullanıcı araçlarının doğrulanması.
-- **Test ve hata bulma:** Uygulamayı her aşamada iPhone 13'te ve simülatörde denedim; ölçüm hatası, mantıksız planlar, kırılgan kuralının açığı, dik konan laptoplar, yanlış çizilen koltuklar, açılış ekranı ve tema sorunları gibi hataları ben buldum.
-- **Deneyler:** H1 ve A4 ölçümlerinin tamamını (şerit metre, kamera, A4 kâğıdı) yaptım; H4 düzeneğini kurdum, elle ve planla yüklemeyi ölçtüm, H4 sonuçlarını yazdım.
-- **Tasarım:** ARCA yazısını tasarladım; ikonu ChatGPT ile üretip seçtim; açılış ekranının, renklerin ve temaların nasıl olacağını belirledim.
-- **Rapor ve sunum:** Ara raporu ve final raporunu kontrol edip düzenledim; H4 bölümünü yazdım; sunumu ben yapacağım.
+**Çalışma biçimi:** Projenin konusunu, kapsamını, kurallarını ve tasarımını ben belirledim. Kod, bu kararlara göre Claude ile yazıldı. Çıkan her sürümü iPhone 13'te ve simülatörde denedim, hataları bulup düzelttirdim. H1, A4 ve H4 deneylerinin fiziksel ölçümlerini kendim yaptım.
 
-## Ayrıntılı kayıt
+## 1. Projeye katkım
 
-| Tarih | Bölüm | YZ ne yaptı | Ben ne yaptım / kontrol ettim |
+### Problem, kapsam ve ürün kararları
+
+- Üç proje önerisi hazırlayıp danışmanıma sundum, bagaj yükleme asistanını seçtim, öneri formunu istenen düzeltmelerle son hâline getirdim ve projeye Arca adını verdim.
+- Kapsamı küçültmemeye ve öneri formundaki her hedefi (H1–H6 ve A4 ölçümü) gerçekleştirmeye karar verdim.
+- Uygulamanın asıl değerinin çok dolu bagajda olduğunu belirledim; algoritma çalışmasını bu yöne çevirdim.
+- 3B görünümde araç modeli yerine yalnız bagajın gösterilmesine, yükleme modunun ve önerilerin nasıl çalışacağına karar verdim.
+
+### Yazılımın geliştirilmesindeki rolüm
+
+Kodu Claude yazdı; neyin, hangi kurala göre yazılacağını ve sonucun kabul edilip edilmeyeceğini ben belirledim.
+
+- Xcode, GitHub ve iPhone kurulumunu yaptım; derleme hatalarını takip ettim, testleri Xcode'da çalıştırdım.
+- Mesafe fonksiyonunun test örneklerini elle hesaplayıp doğruladım.
+- Uç nokta algoritmasının mantığını ve matematiğini öğrendim; bagajın nasıl modelleneceğine karar verdim.
+- Yerleştirme planlarını inceleyip mantıksız sonuçları sorguladım. Algoritmadaki birçok kural bu incelemelerden çıktı:
+
+| Gözlemim veya önerim | Projedeki karşılığı |
+|---|---|
+| Kırılgan kutunun neden dışarıda kaldığını sorguladım | "Mutlaka bagaja" önceliği |
+| Küçük eşyaların kabine alınmasını önerdim | Öneri motorunun çıkış noktası |
+| Kırılgan kutunun laptop çantasının üstüne konduğunu gördüm, çantanın ezilmemesi gerektiğini belirttim | Yumuşak eşya kuralı ve kırılgan için sert zemin kuralı |
+| Planların doğal görünmediğini fark ettim | Doğallık ölçütü |
+| Asıl değerin çok dolu bagajda olduğunu belirledim | Yoğun bagaj yöntemleri ve yumuşak eşya sıkıştırma |
+| Kırılgan çantanın üstüne eşya konabildiğini ve laptopların dik konduğunu buldum | Kırılgan ve yerleşim hatalarının düzeltilmesi |
+| iPhone 13'te ölçümün yavaş ve yaklaşık 10 cm hatalı olduğunu buldum | AR ölçümünün yeni sürümü |
+
+Önerdiğim diğer özellikler: "Kırılganın üstüne ne konabilir" seçeneği, "Kapağa yakın" kuralı, yan cepli bagaj, alternatif yerleşimler, "bunun yeri burası olmasın" yönlendirmesi, "Bu bagajda olmalı" düğmesi, poşet gibi şekil alabilen eşyalar, kullanıcıların paylaştığı araçların doğrulanması.
+
+### Deneyler
+
+- **H1 ve A4:** Ölçümlerin tamamını şerit metre, kamera ve A4 kâğıdıyla yaptım. Büyük kutularda yüksekliğin yarıya düştüğü hatayı bu ölçümlerde buldum.
+- **H4:** Düzeneği kurdum, eşyaları seçip ölçtüm; elle ve planla yüklemeyi, deneme sayısını, süreyi ve ihlalleri ölçtüm. Tablo 20'yi ve sonuç metnini yazdım.
+
+### Tasarım
+
+- ARCA yazısını (RC harflerinin >< biçimi) tasarladım; kalınlığını, harf aralığını ve animasyonunu seçtim.
+- İkonu ChatGPT ile üretip seçtim; renklerini tarif ettim, çizim hatalarını bulup düzelttirdim.
+- Tema sisteminin nasıl çalışacağını, açılış ekranını, renkleri ve titreşimin hangi anlarda olacağını belirledim.
+
+### Rapor ve sunum
+
+- Ara raporu kontrol edip teslim ettim; final raporu taslağını okuyup düzelttim, H4 bölümünü (sonuçlar, özet ve abstract dahil) yazdım.
+- Sunumu ben yapacağım.
+
+## 2. Ayrıntılı kayıt
+
+| Tarih | Bölüm | Benim katkım | Yapay zekânın katkısı |
 |---|---|---|---|
-| Ekim 2026 | Konu ve öneri formu | Konu fikirleri ve öneri formu taslaklarında yardım etti | Üç proje önerisini hazırlayıp danışmanıma sundum; bagaj yükleme asistanını seçtim; danışmanımın istediği düzeltmeleri (kısa problem tanımı, algoritma şeması, isim) yaptım; Arca adını verdim |
-| 06.11.2026 | Planlama | Haftalık plan ve risk listesi önerdi | Proje konusunu ve kapsamını ben belirledim; kapsamı küçültmeme ve A4 ölçümünü dahil etme kararını verdim |
-| 09.11.2026 | Kurulum | Kurulum adımlarını anlattı; mesafe fonksiyonunu ve testlerini yazdı | Xcode, GitHub ve iPhone kurulumunu yaptım; test örneklerini elle hesaplayıp doğruladım |
-| 12.11.2026 | Ölçüm (H1) | AR ölçüm ekranını ve kutu ölçümünü kodladı | Telefonda denedim, "yüzey bulunamadı" sorununu buldum; ilk doğrulama ölçümünü yaptım (MacBook Air: gerçek 30,41 cm, ölçülen 30,5 cm) |
-| 12.11.2026 | Algoritma, servis, uygulama | Uç nokta algoritmasını, eşya listesini, servisi ve testlerini kodladı; bagaj ölçüsü kaynaklarını araştırdı | Algoritmanın mantığını ve matematiğini öğrendim; derleme hatalarını bildirdim; bagajın nasıl modelleneceğine karar verdim |
-| 13.11.2026 | Algoritma, H2/H3 | Kuralları, kesin modeli (CP-SAT), benzetimli tavlamayı ve deney betiklerini kodladı | Kırılgan kutunun neden dışarıda kaldığını sorguladım, "mutlaka bagaja" önceliği bu geri bildirimden çıktı; küçük eşyaların kabine alınmasını önerdim (öneri motorunun çıkış noktası); demodaki davlumbazların abartılı olduğunu fark ettim |
-| 14.11.2026 | Plan kalitesi, 3B | Doğallık ölçütünü ve 3B plan ekranını kodladı | Planların doğal görünmediğini fark edip düzeltilmesini istedim; 3B görünümde ne olacağını belirledim ve sonucu görsel üzerinden değerlendirdim |
-| 18–19.11.2026 | Bağlantı, ara rapor | iPhone–servis bağlantısını kodladı; ara rapor formunu verdiğim belgelere göre doldurdu | Vize demosunun akışını istedim; hocanın şablonunu ve kurallarını verdim; ara raporu kontrol edip teslim ettim |
-| 19.11.2026 | Veritabanı, A4, kurallar | 22 aracın bagaj ölçülerini kaynaklarıyla topladı; A4 homografi ölçümünü, hata benzetimini ve yeni kuralları kodladı | Simülatörde planı mantıksız buldum (kırılgan kutu laptop çantasının üstünde); laptop çantasının ezilmemesi gerektiğini söyledim, yumuşak eşya ve kırılgan için sert zemin kuralları bu gözlemden çıktı; uygulamanın asıl değerinin çok dolu bagajda olduğunu belirledim |
-| 22–23.11.2026 | Veritabanı, yoğun bagaj | 7 araç daha ekledi; yoğun bagaj için yeni yöntemleri ve paralel portföyü kodladı | Daha fazla araç istedim; algoritmanın çok dolu bagajlara odaklanmasını istedim; yükleme animasyonunun gerçek bir insan hareketine benzemesini istedim ve geri bildirim verdim |
-| 30.11.2026 | Çok dolu bagaj | Gerçek eşyalarla kıyas yaptı; yumuşak eşya sıkıştırmayı ve kurallı CP-SAT'ı kodladı | Düşük dolulukta uygulamaya gerek olmadığını, asıl değerin zor koşullarda olduğunu belirledim |
-| 02.12.2026 | 3B, kırılgan kuralı | Bagaj görünümünü yeniden çizdi; bildirdiğim hataları düzeltti | Araç modelini istemedim; kırılgan çantanın üstüne eşya konabildiği ve laptopların dik konduğu hatalarını ben buldum; ana ekranın yeniden tasarlanmasını istedim |
-| 03.12.2026 | Kendi aracı, yükleme modu | Araç ekleme ve paylaşmayı, yükleme modunu, yeni kuralları ve AR ölçümünün yeni sürümünü kodladı | "Kırılganın üstüne ne konabilir" seçeneğini, "Kapağa yakın" kuralını, paylaşılan araçların doğrulanmasını ve eşya ayrıntılarını (bavul tekerleği, çanta sapları) ben önerdim; koltuğun her araçta yanlış çizildiğini fark ettim; iPhone 13'te ölçümün yavaş ve yaklaşık 10 cm hatalı olduğunu bulup bildirdim |
-| 09–11.12.2026 | Yeni özellikler | Önerdiğim özellikleri kodladı | Yan cepli bagajı, alternatif yerleşimleri, "bunun yeri burası olmasın" yönlendirmesini, "Bu bagajda olmalı" düğmesini ve poşet gibi şekil alabilen eşyaları ben önerdim |
-| 14.12.2026 | Deneyler, rapor | Deney kılavuzunu güncelledi; H2/H3'ü yeniden çalıştırdı; final raporu taslağını yazdı | H1 ve A4 ölçümlerinin hepsini şerit metre, kamera ve A4 kâğıdıyla ben yaptım; büyük kutularda yüksekliğin yarıya düştüğü hatayı ölçerken buldum; düz zeminin sınırlılık, otomatik ölçümün gelecek çalışma olmasına karar verdim; taslağı okuyup düzelttim |
-| 14–15.12.2026 | Logo, açılış, arayüz | Logo için ChatGPT istemi yazdı; açılış ekranını ve arayüz düzeltmelerini kodladı | İkonu ChatGPT ile ürettim ve seçtim; ARCA yazısını tasarladım; açılış ekranının tasarımını verdim; renk, başlık ve geçiş kararlarını verdim; testleri Xcode'da çalıştırdım |
-| 15–16.12.2026 | Tema sistemi | Tema sisteminin kodunu yazdı (5 tema, renk çubuğu, renklerin temadan türetilmesi) | Tema sistemini ben istedim ve nasıl çalışacağını belirledim: Paint'teki gibi renk seçme, kaydırmalı renk çubuğu, dolu ve ağır/kırılgan uyarılarının temaya uyması, 3B eşya renklerinin temanın tonlarında olması, temaların sırası, varsayılanın Lacivert ve "Telefona göre" olması. Her değişikliği iPhone 13'te deneyip hataları buldum (eski renkte kalan ekranlar, kayan renk çubuğu, animasyonlu bagaj satırı) |
-| 16.12.2026 | Logo | İkonu benim tarif ettiğim renklere göre yeniden renklendirdi | ChatGPT ile ürettiğim ikonun korunmasına, gece laciverti zemine ve mavi tonlu eşyalara ben karar verdim; stop lambalarındaki halkaları, kayan üst kutuyu ve ortalanmamış bavul sapını ben fark edip düzeltilmesini istedim; açık temalı logo yerine koyu logoyu ben seçtim |
-| 16.12.2026 | ARCA yazısı | Tasarladığım yazıyı kodda çizilebilir hâle getirdi ve çizilme animasyonunu kodladı | ARCA yazısını ben tasarladım (RC harflerinin >< biçimi); kalınlığını, harf aralığını ve animasyonu ben seçtim |
-| 16.12.2026 | Açılış ve titreşim | Bildirdiğim açılış sorunlarını düzeltti; titreşimleri kodladı | Açılıştaki beyaz ekranı, saatin anlık siyaha dönmesini ve takılmayı iPhone 13'te ben buldum; sentezlenmiş motor sesini beğenmeyip yerine titreşimi ben seçtim ve titreşimin hangi anlarda olacağına karar verdim |
-| 16–17.12.2026 | H4 deneyi | Uygulamanın 5 senaryo için planlarını çıkardı ve kuralsız CP-SAT ile üst sınırları hesapladı | Düzeneği ben kurdum; eşyaları ben seçip ölçtüm; elle ve planla yüklemeyi, deneme sayısını, süreyi ve ihlalleri ben ölçtüm; Tablo 20'yi ve H4 sonuç metnini (sonuçlar, özet, abstract dahil) ben yazdım |
-| 17.12.2026 | Rapor ve sunum | Ekran görüntülerini alıp Ek C'ye ekledi, biçim düzeltmeleri yaptı, slayt taslağını hazırladı | Raporu kendim düzenledim ve kontrol ettim; ekran görüntülerinin rapora eklenmesine, depo bağlantısına ve deponun herkese açılmasına ben karar verdim; slaytlardaki H4 sonuçlarını ben dolduracağım |
+| Ekim 2026 | Konu ve öneri formu | Üç proje önerisini hazırlayıp danışmanıma sundum; bagaj yükleme asistanını seçtim; istenen düzeltmeleri (kısa problem tanımı, algoritma şeması, isim) yaptım; Arca adını verdim | Konu fikirleri ve öneri formu taslaklarında yardım etti |
+| 06.11.2026 | Planlama | Konuyu ve kapsamı belirledim; kapsamı küçültmeme ve A4 ölçümünü dahil etme kararını verdim | Haftalık plan ve risk listesi önerdi |
+| 09.11.2026 | Kurulum | Xcode, GitHub ve iPhone kurulumunu yaptım; test örneklerini elle hesaplayıp doğruladım | Kurulum adımlarını anlattı; mesafe fonksiyonunu ve testlerini yazdı |
+| 12.11.2026 | Ölçüm (H1) | Telefonda denedim, "yüzey bulunamadı" sorununu buldum; ilk doğrulama ölçümünü yaptım (MacBook Air: gerçek 30,41 cm, ölçülen 30,5 cm) | AR ölçüm ekranını ve kutu ölçümünü kodladı |
+| 12.11.2026 | Algoritma, servis, uygulama | Bagajın nasıl modelleneceğine karar verdim; algoritmanın mantığını ve matematiğini öğrendim; derleme hatalarını bildirdim | Uç nokta algoritmasını, eşya listesini, servisi ve testlerini kodladı; bagaj ölçüsü kaynaklarını araştırdı |
+| 13.11.2026 | Algoritma, H2/H3 | Kırılgan kutunun neden dışarıda kaldığını sorguladım, "mutlaka bagaja" önceliği bundan çıktı; küçük eşyaların kabine alınmasını önerdim, öneri motoru bundan doğdu; demodaki davlumbazların abartılı olduğunu fark ettim | Kuralları, kesin modeli (CP-SAT), benzetimli tavlamayı ve deney betiklerini kodladı |
+| 14.11.2026 | Plan kalitesi, 3B | Planların doğal görünmediğini fark edip düzelttirdim; 3B görünümde ne olacağını belirledim ve sonucu görsel üzerinden değerlendirdim | Doğallık ölçütünü ve 3B plan ekranını kodladı |
+| 18–19.11.2026 | Bağlantı, ara rapor | Vize demosunun akışını istedim; şablonu ve kuralları verdim; ara raporu kontrol edip teslim ettim | iPhone–servis bağlantısını kodladı; ara rapor formunu verdiğim belgelere göre doldurdu |
+| 19.11.2026 | Veritabanı, A4, kurallar | Simülatörde kırılgan kutunun laptop çantasının üstüne konduğunu buldum; yumuşak eşya ve sert zemin kuralları bu gözlemden çıktı; asıl değerin çok dolu bagajda olduğunu belirledim | 22 aracın bagaj ölçülerini kaynaklarıyla topladı; A4 homografi ölçümünü, hata benzetimini ve yeni kuralları kodladı |
+| 22–23.11.2026 | Veritabanı, yoğun bagaj | Algoritmayı çok dolu bagajlara yönlendirdim; araç sayısının artırılmasını ve yükleme animasyonunun gerçek insan hareketine benzemesini istedim, geri bildirim verdim | 7 araç daha ekledi; yoğun bagaj için yeni yöntemleri ve paralel portföyü kodladı |
+| 30.11.2026 | Çok dolu bagaj | Düşük dolulukta uygulamaya gerek olmadığını, asıl değerin zor koşullarda olduğunu belirledim | Gerçek eşyalarla kıyas yaptı; yumuşak eşya sıkıştırmayı ve kurallı CP-SAT'ı kodladı |
+| 02.12.2026 | 3B, kırılgan kuralı | Kırılgan çantanın üstüne eşya konabildiği ve laptopların dik konduğu hatalarını buldum; araç modelinin kaldırılmasına karar verdim; ana ekranın yeniden tasarlanmasını istedim | Bagaj görünümünü yeniden çizdi; bildirdiğim hataları düzeltti |
+| 03.12.2026 | Kendi aracı, yükleme modu | "Kırılganın üstüne ne konabilir" seçeneğini, "Kapağa yakın" kuralını, paylaşılan araçların doğrulanmasını ve eşya ayrıntılarını (bavul tekerleği, çanta sapları) önerdim; koltuğun her araçta yanlış çizildiğini ve iPhone 13'te ölçümün yavaş ve yaklaşık 10 cm hatalı olduğunu buldum | Araç ekleme ve paylaşmayı, yükleme modunu, yeni kuralları ve AR ölçümünün yeni sürümünü kodladı |
+| 09–11.12.2026 | Yeni özellikler | Yan cepli bagajı, alternatif yerleşimleri, "bunun yeri burası olmasın" yönlendirmesini, "Bu bagajda olmalı" düğmesini ve şekil alabilen eşyaları önerdim | Önerdiğim özellikleri kodladı |
+| 14.12.2026 | Deneyler, rapor | H1 ve A4 ölçümlerinin hepsini yaptım; büyük kutularda yüksekliğin yarıya düştüğü hatayı buldum; düz zeminin sınırlılık, otomatik ölçümün gelecek çalışma olmasına karar verdim; rapor taslağını okuyup düzelttim | Deney kılavuzunu güncelledi; H2/H3'ü yeniden çalıştırdı; final raporu taslağını yazdı |
+| 14–15.12.2026 | Logo, açılış, arayüz | İkonu ChatGPT ile üretip seçtim; ARCA yazısını ve açılış ekranını tasarladım; renk, başlık ve geçiş kararlarını verdim; testleri Xcode'da çalıştırdım | Logo için ChatGPT istemi yazdı; açılış ekranını ve arayüz düzeltmelerini kodladı |
+| 15–16.12.2026 | Tema sistemi | Sistemin nasıl çalışacağını belirledim: Paint'teki gibi renk seçme, kaydırmalı renk çubuğu, uyarıların ve 3B eşya renklerinin temaya uyması, tema sırası, varsayılanın Lacivert ve "Telefona göre" olması; her değişikliği iPhone 13'te deneyip hataları buldum (eski renkte kalan ekranlar, kayan renk çubuğu, animasyonlu bagaj satırı) | Tema sisteminin kodunu yazdı (5 tema, renk çubuğu, renklerin temadan türetilmesi) |
+| 16.12.2026 | Logo | İkonun korunmasına, gece laciverti zemine, mavi tonlu eşyalara ve koyu logoya karar verdim; stop lambalarındaki halkaları, kayan üst kutuyu ve ortalanmamış bavul sapını fark edip düzelttirdim | İkonu tarif ettiğim renklere göre yeniden renklendirdi |
+| 16.12.2026 | ARCA yazısı | Yazıyı tasarladım (RC harflerinin >< biçimi); kalınlığını, harf aralığını ve animasyonu seçtim | Yazıyı kodda çizilebilir hâle getirdi ve çizilme animasyonunu kodladı |
+| 16.12.2026 | Açılış ve titreşim | Açılıştaki beyaz ekranı, saatin anlık siyaha dönmesini ve takılmayı iPhone 13'te buldum; sentezlenmiş motor sesi yerine titreşimi seçtim ve hangi anlarda olacağına karar verdim | Bildirdiğim açılış sorunlarını düzeltti; titreşimleri kodladı |
+| 16–17.12.2026 | H4 deneyi | Düzeneği kurdum; eşyaları seçip ölçtüm; elle ve planla yüklemeyi, deneme sayısını, süreyi ve ihlalleri ölçtüm; Tablo 20'yi ve H4 sonuç metnini (sonuçlar, özet, abstract dahil) yazdım | Uygulamanın 5 senaryo için planlarını çıkardı ve kuralsız CP-SAT ile üst sınırları hesapladı |
+| 17.12.2026 | Rapor ve sunum | Raporu düzenleyip kontrol ettim; ekran görüntülerinin eklenmesine, depo bağlantısına ve deponun herkese açılmasına karar verdim; slaytlardaki H4 sonuçlarını ben dolduracağım | Ekran görüntülerini alıp Ek C'ye ekledi, biçim düzeltmeleri yaptı, slayt taslağını hazırladı |
