@@ -96,6 +96,22 @@ extension View {
         scrollContentBackground(.hidden)
             .background(BrandBackground().ignoresSafeArea())
     }
+
+    /// Form ekranlarında klavyeyi kapatma: kaydırınca kapanır, klavyenin
+    /// üstünde "Bitti" düğmesi olur (rakam klavyesinde Return tuşu yok).
+    func klavyeKapatilabilir() -> some View {
+        scrollDismissesKeyboard(.immediately)
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Bitti") {
+                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                                        to: nil, from: nil, for: nil)
+                    }
+                    .fontWeight(.semibold)
+                }
+            }
+    }
 }
 
 extension Locale {

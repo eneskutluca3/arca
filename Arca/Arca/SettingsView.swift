@@ -228,6 +228,7 @@ struct SettingsView: View {
                 .listRowBackground(Brand.card)
             }
             .brandListBackground()
+            .klavyeKapatilabilir()
             .fullScreenCover(isPresented: $showTrunkMeasure) {
                 TrunkMeasureView { d in
                     // en geniş yer ölçüldüyse bagaj o genişlikte, iki yanda davlumbaz (yan cepler)

@@ -291,6 +291,7 @@ struct AddVehicleView: View {
                 .listRowBackground(Brand.card)
             }
             .brandListBackground()
+            .klavyeKapatilabilir()
             .navigationTitle(editing == nil ? "Aracımı ekle" : "Aracı düzenle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
